@@ -4339,6 +4339,9 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 /* 编辑经期不再接近全屏；超出的症状留在抽屉内部滚动。 */
 #pvSheet{height:auto;max-height:calc(100dvh - 184px);min-height:0;
   padding-top:0;padding-left:24px;padding-right:24px;}
+@media(max-width:1024px), (pointer:coarse){
+  #pvSheet{height:var(--pv-editor-height,auto);max-height:92dvh;}
+}
 .pv-sheet-grab{position:relative;width:72px;height:20px;margin:0 auto;
   flex:0 0 auto;background:transparent;cursor:grab;touch-action:none;
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
@@ -8958,11 +8961,24 @@ window.PV = (function(){
       flowOpen = false; symAllOpen = false; symAddOpen = false; symAddFocus = false;
       symEditName = ''; symEditFocus = false;
       symRows = pickSymRows(y, m, d);
+      sheet.style.removeProperty('--pv-editor-height');
       renderDaySheetBody();
       updateSelectedHighlight();
       document.body.classList.add('pv-sheet-open');
       scrim.classList.add('open');
-      requestAnimationFrame(() => sheet.classList.add('open'));
+      requestAnimationFrame(() => {
+        if (window.matchMedia('(max-width:1024px), (pointer:coarse)').matches) {
+          const title = document.getElementById('pvDayRecordTitle');
+          if (title) {
+            const viewportHeight = window.innerHeight;
+            const top = title.getBoundingClientRect().bottom + 8;
+            const height = Math.min(viewportHeight * .92,
+              Math.max(sheet.offsetHeight, viewportHeight - top));
+            sheet.style.setProperty('--pv-editor-height', height + 'px');
+          }
+        }
+        sheet.classList.add('open');
+      });
     }
 
     function closeDaySheet(commit) {
