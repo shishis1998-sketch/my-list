@@ -3855,6 +3855,12 @@ body.cal-view-period #calViewPeriod .home-header{
       background: #FFFFFF; border: 1px solid var(--line); border-radius: var(--r-md);
       padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.10);
       max-height: 60vh; overflow-y: auto; display: none;}
+#calViewPeriod .home-filter-search {position:sticky;top:-6px;z-index:1;height:38px;
+      width:0;min-width:100%;background:var(--surface,#fff);}
+#calViewPeriod .home-filter-search input {position:absolute;inset:2px 0 6px;width:100%;min-width:0;
+      box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:5px 8px;
+      background:var(--surface-2);color:var(--ink);font:inherit;font-size:var(--fs-caption);}
+#calViewPeriod .home-filter-empty {font-size:var(--fs-caption);color:var(--text-muted);padding:9px 12px;}
 #calViewPeriod .home-filter-item {overflow: hidden; text-overflow: ellipsis;}
 #calViewPeriod .home-filter-menu.show {display: block;}
 #calViewPeriod .home-filter-menu::-webkit-scrollbar {display: none;}
@@ -4343,7 +4349,7 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 .pv-sheet-head{display:flex;align-items:center;gap:10px;margin:8px 0 20px;flex:0 0 auto;}
 .pv-sheet-date{font-size:15px;font-weight:700;color:var(--text-primary);}
 .pv-sheet-head.pv-day-head{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;gap:8px;
-  align-items:center;margin:0;padding:0 0 14px;border-bottom:1px solid var(--border-soft);}
+  align-items:center;margin:0;padding:0 0 14px;border-bottom:0;}
 .pv-day-head .pv-sheet-date{grid-column:2;text-align:center;min-width:0;overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-headline);font-weight:700;color:var(--text-primary);}
 .pv-head-btn{width:auto;height:36px;padding:0 14px;border:0;border-radius:18px;
@@ -7723,9 +7729,21 @@ window.PV = (function(){
       if (!SYMPTOMS_LIB || SYMPTOMS_LIB.length === 0) { wrap.style.display = 'none'; return; }
       wrap.style.display = '';
       const names = ['全部'].concat(SYMPTOMS_LIB);
-      menu.innerHTML = names.map(n =>
+      menu.innerHTML = '<div class="home-filter-search"><input type="search" placeholder="搜索标签" aria-label="搜索症状标签" autocomplete="off"></div>' + names.map(n =>
         `<div class="home-filter-item${n === homeSymFilter ? ' on' : ''}" data-name="${escapeAttr(n)}">${escapeHtml(n)}</div>`
-      ).join('');
+      ).join('') + '<div class="home-filter-empty" hidden>无匹配标签</div>';
+      const search = menu.querySelector('input');
+      search.oninput = () => {
+        const query = search.value.trim().toLocaleLowerCase();
+        let matches = 0;
+        menu.querySelectorAll('.home-filter-item').forEach(el => {
+          const all = el.dataset.name === '全部';
+          const match = el.dataset.name.toLocaleLowerCase().includes(query);
+          el.hidden = !all && !match;
+          if (!all && match) matches++;
+        });
+        menu.querySelector('.home-filter-empty').hidden = matches > 0;
+      };
       menu.querySelectorAll('.home-filter-item').forEach(el => {
         el.onclick = () => { closeHomeFilter(); setHomeSymFilter(el.dataset.name); };
       });
@@ -7747,12 +7765,22 @@ window.PV = (function(){
       const btn = document.getElementById('homeFilterBtn');
       if (!menu) return;
       const open = menu.classList.toggle('show');
+      if (open) {
+        const search = menu.querySelector('input');
+        if (search) { search.value = ''; search.oninput(); }
+        menu.style.width = '';
+        menu.style.boxSizing = 'border-box';
+        menu.style.width = menu.getBoundingClientRect().width + 'px';
+        menu.scrollTop = 0;
+      } else {
+        menu.querySelector('input')?.blur();
+      }
       if (btn) btn.classList.toggle('open', open);
     }
     function closeHomeFilter() {
       const menu = document.getElementById('homeFilterMenu');
       const btn = document.getElementById('homeFilterBtn');
-      if (menu) menu.classList.remove('show');
+      if (menu) { menu.querySelector('input')?.blur(); menu.classList.remove('show'); }
       if (btn) btn.classList.remove('open');
     }
     // 点击下拉之外的地方收起
