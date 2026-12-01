@@ -3855,13 +3855,17 @@ body.cal-view-period #calViewPeriod .home-header{
       background: #FFFFFF; border: 1px solid var(--line); border-radius: var(--r-md);
       padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.10);
       max-height: 60vh; overflow-y: auto; display: none;}
-#calViewPeriod .home-filter-search {position:sticky;top:-6px;z-index:1;height:38px;
-      width:0;min-width:100%;background:var(--surface,#fff);}
-#calViewPeriod .home-filter-search input {position:absolute;inset:2px 0 6px;width:100%;min-width:0;
-      box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:5px 8px;
-      background:var(--surface-2);color:var(--ink);font:inherit;font-size:var(--fs-caption);}
-#calViewPeriod .home-filter-empty {font-size:var(--fs-caption);color:var(--text-muted);padding:9px 12px;}
 #calViewPeriod .home-filter-item {overflow: hidden; text-overflow: ellipsis;}
+#calViewPeriod .pv-sym-search{display:none;}
+#calViewPeriod.pv-sym-searching .pv-sym-search{display:block;}
+#calViewPeriod.pv-sym-searching>:is(.home-header,.pv-cardwrap,#pvExtras,#pvTrend,.pv-arrangebar,#pvHiddenBox,#bottomLegend){display:none!important;}
+#calViewPeriod .pv-sym-search .cal-searchwrap{display:flex;position:sticky;top:0;z-index:10;background:var(--bg);}
+body:has(#calViewPeriod.pv-sym-searching) #pvEditFab{display:none!important;}
+#calViewPeriod .pv-sym-search input{min-width:0;}
+#calViewPeriod .pv-sym-results{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;}
+#calViewPeriod .pv-sym-result{border:0;border-radius:8px;padding:8px 12px;background:var(--brand-soft);color:var(--brand);font:inherit;font-size:var(--fs-caption);cursor:pointer;}
+#calViewPeriod .pv-sym-empty{color:var(--text-muted);font-size:var(--fs-caption);}
+
 #calViewPeriod .home-filter-menu.show {display: block;}
 #calViewPeriod .home-filter-menu::-webkit-scrollbar {display: none;}
 #calViewPeriod .home-filter-item {padding: 9px 12px; border-radius: 8px; font-size: var(--fs-caption);
@@ -6804,6 +6808,9 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
             <button class="pv-navbtn" onclick="PV.navNext()" aria-label="下一页"><svg class="app-chevron nav-chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
           </div>
           <div class="home-header-right">
+            <button type="button" class="cal-navbtn cal-searchbtn" id="pvSymSearchBtn" onclick="PV.openSymSearch()" aria-label="搜索症状">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>
+            </button>
             <div class="home-filter" id="homeFilter">
               <button class="home-filter-btn" id="homeFilterBtn" onclick="PV.toggleHomeFilter(event)" aria-label="筛选标签或食记">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16M7 12h10M10 19h4"/></svg>
@@ -6818,6 +6825,16 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
               <span class="pv-more-ind"></span>
             </button>
           </div>
+        </div>
+        <div class="pv-sym-search">
+          <div class="cal-searchwrap">
+            <div class="cal-sfield">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>
+              <input id="pvSymSearchInput" type="text" placeholder="搜索症状标签" aria-label="搜索症状标签" autocomplete="off" oninput="PV.runSymSearch()" onkeydown="if(event.key==='Enter')this.blur();if(event.key==='Escape')PV.closeSymSearch();">
+              <button type="button" class="cal-scancel" onclick="PV.closeSymSearch()" aria-label="退出症状搜索"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+            </div>
+          </div>
+          <div id="pvSymSearchResults" class="pv-sym-results" aria-live="polite"></div>
         </div>
         <!-- 整理模式的操作条：只在整理中显示（#calViewPeriod.pv-arranging） -->
         <div class="pv-arrangebar" id="pvArrangeBar">
@@ -7729,21 +7746,9 @@ window.PV = (function(){
       if (!SYMPTOMS_LIB || SYMPTOMS_LIB.length === 0) { wrap.style.display = 'none'; return; }
       wrap.style.display = '';
       const names = ['全部'].concat(SYMPTOMS_LIB);
-      menu.innerHTML = '<div class="home-filter-search"><input type="search" placeholder="搜索标签" aria-label="搜索症状标签" autocomplete="off"></div>' + names.map(n =>
+      menu.innerHTML = names.map(n =>
         `<div class="home-filter-item${n === homeSymFilter ? ' on' : ''}" data-name="${escapeAttr(n)}">${escapeHtml(n)}</div>`
-      ).join('') + '<div class="home-filter-empty" hidden>无匹配标签</div>';
-      const search = menu.querySelector('input');
-      search.oninput = () => {
-        const query = search.value.trim().toLocaleLowerCase();
-        let matches = 0;
-        menu.querySelectorAll('.home-filter-item').forEach(el => {
-          const all = el.dataset.name === '全部';
-          const match = el.dataset.name.toLocaleLowerCase().includes(query);
-          el.hidden = !all && !match;
-          if (!all && match) matches++;
-        });
-        menu.querySelector('.home-filter-empty').hidden = matches > 0;
-      };
+      ).join('');
       menu.querySelectorAll('.home-filter-item').forEach(el => {
         el.onclick = () => { closeHomeFilter(); setHomeSymFilter(el.dataset.name); };
       });
@@ -7765,22 +7770,12 @@ window.PV = (function(){
       const btn = document.getElementById('homeFilterBtn');
       if (!menu) return;
       const open = menu.classList.toggle('show');
-      if (open) {
-        const search = menu.querySelector('input');
-        if (search) { search.value = ''; search.oninput(); }
-        menu.style.width = '';
-        menu.style.boxSizing = 'border-box';
-        menu.style.width = menu.getBoundingClientRect().width + 'px';
-        menu.scrollTop = 0;
-      } else {
-        menu.querySelector('input')?.blur();
-      }
       if (btn) btn.classList.toggle('open', open);
     }
     function closeHomeFilter() {
       const menu = document.getElementById('homeFilterMenu');
       const btn = document.getElementById('homeFilterBtn');
-      if (menu) { menu.querySelector('input')?.blur(); menu.classList.remove('show'); }
+      if (menu) menu.classList.remove('show');
       if (btn) btn.classList.remove('open');
     }
     // 点击下拉之外的地方收起
@@ -7788,6 +7783,47 @@ window.PV = (function(){
       const f = document.getElementById('homeFilter');
       if (f && !f.contains(e.target)) closeHomeFilter();
     });
+
+    function openSymSearch() {
+      closeHomeFilter();
+      const host = document.getElementById('calViewPeriod');
+      const input = document.getElementById('pvSymSearchInput');
+      if (!host || !input) return;
+      host.classList.add('pv-sym-searching');
+      input.value = '';
+      runSymSearch();
+      window.scrollTo(0, 0);
+      input.focus();
+    }
+    function closeSymSearch() {
+      document.getElementById('pvSymSearchInput')?.blur();
+      document.getElementById('calViewPeriod')?.classList.remove('pv-sym-searching');
+      setSearchResultFeedback('pvSymSearchInput', '', 0);
+    }
+    function runSymSearch() {
+      const input = document.getElementById('pvSymSearchInput');
+      const results = document.getElementById('pvSymSearchResults');
+      if (!input || !results) return;
+      const query = input.value.trim().toLocaleLowerCase();
+      const names = SYMPTOMS_LIB.filter(name => String(name).toLocaleLowerCase().includes(query));
+      results.replaceChildren();
+      names.forEach(name => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'pv-sym-result';
+        button.textContent = name;
+        button.onclick = () => { closeSymSearch(); setHomeSymFilter(name); };
+        results.appendChild(button);
+      });
+      if (!names.length) {
+        const empty = document.createElement('div');
+        empty.className = 'pv-sym-empty';
+        empty.textContent = '没有匹配的症状';
+        results.appendChild(empty);
+      }
+      setSearchResultFeedback('pvSymSearchInput', query, names.length);
+    }
+
     function setHomeSymFilter(name) {
       homeSymFilter = name;
       if (homeSymFilter !== '全部') labelsExpanded = true;
@@ -10080,7 +10116,7 @@ window.PV = (function(){
     openHeat, renderHeat, toggleHeatFilter, openHeatSearch, setHeatSearch, closeHeatSearch,
     // 供内联 onclick 使用的处理器
     changeYear, openYearPicker, closeYearPicker,
-    toggleHomeFilter, toggleLabelsExpanded, setHomeView, changeViewMonth,
+    toggleHomeFilter, openSymSearch, closeSymSearch, runSymSearch, toggleLabelsExpanded, setHomeView, changeViewMonth,
     navPrev, navNext, heatShift,
     openTagSheet, closeTagSheet, toggleMoreSymptoms,
     openEditFab, closeDaySheet, cancelDaySheet, finishDaySheet, clearDayRecord,
@@ -10154,6 +10190,7 @@ window.onPvHomeViewChange=function(v){
   syncCalToggle(v);
 };
 function setCalView(v){
+  if(window.PV)PV.closeSymSearch();
   // v: 'cal'（日历） | 'month'（经期·月） | 'year'（经期·年） | 'heat'（标签）——合并成一个四段控件
   if(v!=='cal'&&v!=='food'&&v!=='month'&&v!=='year'&&v!=='heat')v='cal';
   const prev=calView;
@@ -16537,6 +16574,7 @@ function openCalendar(view){
   saveLastView();
 }
 function closeCalendar(){
+  if(window.PV)PV.closeSymSearch();
   if(calView==='food')rememberFoodCalendarPosition();
   const inp=document.getElementById('calSearchInput');
   const returnSearch=document.body.classList.contains('cal-searching')?(inp?inp.value:''):null;
