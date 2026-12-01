@@ -5554,7 +5554,8 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
   border-radius:var(--rxl) var(--rxl) 0 0;background:var(--bg);box-shadow:none;}
 #noteTagPicker .mhdr{touch-action:none;cursor:grab;}
 #noteTagPicker .mhdr:active{cursor:grabbing;}
-#noteTagPicker .mbody{min-height:0;}
+#noteTagPicker .mbody{min-height:0;scrollbar-width:none;}
+#noteTagPicker .mbody::-webkit-scrollbar{display:none;}
 .note-tag-picker-label{display:block;margin:0 0 var(--sp-8);font-size:var(--fs-caption);color:var(--text-secondary);}
 #noteTagPicker .tiwrap{flex-wrap:nowrap;min-height:44px;background:var(--surface);border:1px solid var(--border);margin-bottom:var(--sp-20);}
 #noteTagPicker .tiwrap:focus-within{border-color:var(--accent-mid);}
@@ -5567,7 +5568,11 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
   text-align:left;font:inherit;font-size:var(--fs-body);cursor:pointer;}
 .note-tag-option+.note-tag-option{border-top:1px solid var(--border-soft);}
 .note-tag-option span:first-child{flex:1;min-width:0;overflow-wrap:anywhere;}
-.note-tag-option span:last-child{color:var(--accent);}
+.note-tag-option .note-tag-tick{width:22px;height:22px;border-radius:50%;flex:none;
+  box-shadow:inset 0 0 0 1.5px var(--border);transition:background .15s,box-shadow .15s;}
+.note-tag-option[aria-pressed="true"] .note-tag-tick{box-shadow:none;
+  background:var(--accent) center/100% 100% no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6.6 11.25L9.6 14.25L15.4 7.75' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
 .note-tag-option:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
 .note-tag-empty{padding:var(--sp-12);color:var(--text-muted);font-size:var(--fs-caption);}
 #noteModal #memo-local-group>.local-toggle{grid-column:1 / -1;}
@@ -20857,7 +20862,7 @@ function saveNoteTagPicker(){
 function renderNoteTagOptions(){
   noteTagOptions.innerHTML=noteTagChoices.length?noteTagChoices.map((tag,i)=>
     `<button type="button" class="note-tag-option" aria-pressed="${noteTagSelection.has(tag)}" data-index="${i}">
-      <span>${esc(tag)}</span><span aria-hidden="true">${noteTagSelection.has(tag)?'✓':''}</span>
+      <span>${esc(tag)}</span><span class="note-tag-tick" aria-hidden="true"></span>
     </button>`
   ).join(''):'<div class="note-tag-empty">暂无标签</div>';
 }
@@ -20880,7 +20885,6 @@ noteTagOptions.addEventListener('click',event=>{
   const selected=!noteTagSelection.delete(tag);
   if(selected)noteTagSelection.add(tag);
   button.setAttribute('aria-pressed',selected);
-  button.lastElementChild.textContent=selected?'✓':'';
 });
 noteTagPicker.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&!event.isComposing){
