@@ -4416,6 +4416,8 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 .pv-row-ar{color:var(--disabled);font-size:var(--fs-caption);flex:none;
   transition:transform .2s ease;}
 .pv-row.open .pv-row-ar{transform:rotate(90deg);}
+.pv-row-ar{display:inline-flex;align-items:center;justify-content:center;}
+.pv-sym-choose .pv-row-l{font-weight:600;}
 /* 展开出来的子项：只靠内缩表示归属，底色跟其余行一样。
    给它单独铺一层灰会读成「这几行被禁用了」，可它们恰恰是此刻要点的。 */
 .pv-row.sub{padding-left:28px;}
@@ -8691,7 +8693,7 @@ window.PV = (function(){
           `<span class="pv-row-l">流量</span>` +
           (lv ? `<span class="pv-dot" style="background:${p.color || '#ccc'}"></span>` : '') +
           `<span class="pv-row-v">${lv ? (FLOW_CN[lv] || '') : '未记录'}</span>` +
-          `<span class="pv-row-ar">›</span>` +
+          `<span class="pv-row-ar" aria-hidden="true"><svg class="app-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>` +
         `</button>`;
       // 四档与症状用同一种勾选圈。两者语义不同——症状可多选，经血量只能选一个——
       // 但「选中 = 实心勾、没选 = 空心圈」在一屏里只该有一种长相；单选这件事由
@@ -8717,9 +8719,9 @@ window.PV = (function(){
 
       // 第一层仅列已选症状，沿用打钩行；完整症状库保留在第二层。
       const g2 = sel.map(name => symRow(name, true)).join('') +
-        '<button type="button" class="pv-row" data-act="symptoms">' +
-        '<span class="pv-row-l">选择或搜索症状</span>' +
-        '<span class="pv-row-ar">›</span></button>';
+        '<button type="button" class="pv-row pv-sym-choose" data-act="symptoms">' +
+        '<span class="pv-row-l">选择症状</span>' +
+        '<span class="pv-row-ar" aria-hidden="true"><svg class="app-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></button>';
 
       body.innerHTML =
         `<div class="pv-group">${g1}</div>` +
