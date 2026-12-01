@@ -4380,7 +4380,9 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 #pvSymptomScrim{z-index:202;}
 #pvSymptomSheet{z-index:203;height:min(78dvh,680px);}
 #pvSymptomSheet .pv-picker-search{flex:none;padding:12px 0;}
-#pvSymptomSheet .cal-sfield{gap:8px;padding:6px 6px 6px 12px;}
+:root{--symptom-search-outline:var(--accent-mid);}
+#pvSymptomSheet .cal-sfield{gap:8px;padding:6px 6px 6px 12px;border-color:var(--symptom-search-outline);}
+#pvSymptomSheet .cal-sfield:focus-within{border-color:var(--symptom-search-outline);}
 #pvSymptomSheet .cal-sfield input{min-width:0;}
 #pvSymptomSheet [hidden]{display:none!important;}
 .pv-sym-summary{align-items:center;}
@@ -8860,8 +8862,8 @@ window.PV = (function(){
         row.hidden = !match;
         if (match) count++;
       });
-      const empty = body.querySelector('.pv-picker-empty');
-      if (empty) empty.hidden = count > 0;
+      const list = body.querySelector('[data-picker-list]');
+      if (list) list.hidden = count === 0;
       setSearchResultFeedback(input, query, count);
     }
     function renderSymptomPicker() {
@@ -8874,9 +8876,9 @@ window.PV = (function(){
         '<div class="pv-picker-selected">' +
         (sel.length ? sel.map(name => '<button type="button" class="pv-selected-chip" data-remove-sym="' +
           escapeAttr(name) + '">' + escapeHtml(name) + ' ×</button>').join('') : '<span class="pv-row-v">暂未选择症状</span>') +
-        '</div><div class="pv-ghd">全部症状</div><div class="pv-group">' +
+        '</div><div class="pv-ghd">全部症状</div><div class="pv-group" data-picker-list>' +
         rows.map(name => symRow(name, sel.includes(name))).join('') +
-        '<div class="pv-picker-empty pv-gfoot" hidden>没有匹配的症状</div></div>' +
+        '</div>' +
         '<div class="pv-group pv-picker-add"><button type="button" class="pv-row link" data-act="add"><span class="pv-row-l">＋ 新建症状</span></button>';
       if (symAddOpen) html += '<div class="pv-inprow"><input type="text" class="pv-inp" id="pvNewSym" placeholder="输入症状名称" maxlength="20"><button type="button" class="pv-inp-btn" data-act="addok">添加</button></div>';
       body.innerHTML = html + '</div>';
