@@ -16499,7 +16499,7 @@ function openCalendar(view){
   // 手机端打开日历时关闭侧边栏抽屉
   if(isMobileLayout()) toggleSidebar(false);
   measureCalBottomBar();           // 量底栏高度，给网格/抽屉留出空间
-  if(window.PV&&PV.resetPos)PV.resetPos();   // 重新打开日历页：经期视图也回到当前年月（与上面日历重置到今天一致）
+  // 经期视图保留本次会话的年月、选中日、筛选和标签展开态；首次进入由 PV.open 初始化。
   setCalView(initialView==='period'?'month':initialView);   // 恢复上次视图（日历 / 经期月 / 经期年）
   // 本周卡片放在最后画：它摆块要按像素量宽度，得等上面几位把「谁显示谁隐藏」定下来。
   // 早先排在 setCalView 前面，上次停在经期视图时 #calViewCalendar 还挂着上一轮的
