@@ -5102,10 +5102,14 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 /* 标签左侧浅灰细线：跟随整个标签区一起展开、收起和淡出。 */
 #calViewPeriod .calendar-container.month-view .day-meta{
   display:none;height:auto;overflow:visible;position:relative;padding-left:6px;}
-#calViewPeriod .calendar-container.month-view .day-meta:not(:empty)::before{
+#calViewPeriod .calendar-container.month-view .day-meta:not(:empty)::before,
+#calViewPeriod .calendar-container.month-view .day-meta.day-meta-empty::before{
   content:"";position:absolute;left:1px;top:1px;bottom:1px;width:1px;
   border-radius:999px;background:var(--text-muted);opacity:.45;pointer-events:none;}
-#calViewPeriod .calendar-container.month-view.labels-expanded .day-meta:not(:empty){display:flex;}
+#calViewPeriod .calendar-container.month-view.labels-expanded .day-meta:not(:empty),
+#calViewPeriod .calendar-container.month-view.labels-expanded .day-meta.day-meta-empty{display:flex;}
+/* 当前月无匹配标签也保留一行空白和竖线；相邻月份补位日期不占位。 */
+#calViewPeriod .calendar-container.month-view .day-meta.day-meta-empty{min-height:12px;}
 #calViewPeriod .calendar-container.month-view .day-tag{white-space:normal;overflow:visible;overflow-wrap:anywhere;flex-shrink:0;}
 #calViewPeriod #pvLabelsToggle{width:100%;box-sizing:border-box;padding:0;border:0;
   border-top:1px solid var(--border-soft);background:transparent;color:inherit;cursor:pointer;touch-action:manipulation;}
@@ -7704,7 +7708,7 @@ window.PV = (function(){
     }
     function toggleLabelsExpanded() {
       const cal = document.getElementById('calendar');
-      const metas = Array.from(cal.querySelectorAll('.day-meta')).filter(el => el.childElementCount);
+      const metas = Array.from(cal.querySelectorAll('.day-meta')).filter(el => el.childElementCount || el.classList.contains('day-meta-empty'));
       // 连点时从当前屏幕高度继续，避免旧动画完成回调把新状态盖掉。
       const starts = metas.map(el => ({
         height: el.getBoundingClientRect().height,
@@ -7884,7 +7888,7 @@ window.PV = (function(){
       const syms = Array.isArray(list)
         ? list.filter(name => homeSymFilter === '全部' || name === homeSymFilter).sort((a, b) => String(a).localeCompare(String(b), 'zh-CN-u-co-pinyin', { sensitivity: 'base' }))
         : [];
-      if (!syms.length) return '<div class="day-meta"></div>';
+      if (!syms.length) return '<div class="day-meta day-meta-empty"></div>';
       return '<div class="day-meta">'+syms.map(name =>
         '<span class="day-tag">'+escapeHtml(name)+'</span>').join('')+'</div>';
     }
