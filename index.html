@@ -4337,7 +4337,7 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
   font-family:var(--zh);}
 .pv-sheet.open{transform:translateY(0);}
 /* 编辑经期不再接近全屏；超出的症状留在抽屉内部滚动。 */
-#pvSheet{height:calc(100dvh - 184px);max-height:calc(100dvh - 184px);min-height:0;
+#pvSheet{height:auto;max-height:calc(100dvh - 184px);min-height:0;
   padding-top:0;padding-left:24px;padding-right:24px;}
 .pv-sheet-grab{position:relative;width:72px;height:20px;margin:0 auto;
   flex:0 0 auto;background:transparent;cursor:grab;touch-action:none;
@@ -4377,6 +4377,20 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 .pv-sheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;}
 .pv-sheet-body::-webkit-scrollbar{display:none;}
+#pvSymptomScrim{z-index:202;}
+#pvSymptomSheet{z-index:203;height:min(78dvh,680px);}
+#pvSymptomSheet .pv-picker-search{flex:none;padding:12px 0;}
+#pvSymptomSheet .cal-sfield{gap:8px;padding:6px 6px 6px 12px;}
+#pvSymptomSheet .cal-sfield input{min-width:0;}
+#pvSymptomSheet [hidden]{display:none!important;}
+.pv-sym-summary{align-items:center;}
+.pv-sym-chips,.pv-picker-selected{display:flex;flex-wrap:wrap;gap:8px;min-width:0;}
+.pv-sym-chips{flex:1;}
+.pv-selected-chip{display:inline-flex;align-items:center;border:0;border-radius:999px;
+  padding:5px 10px;background:var(--brand-soft);color:var(--brand);font:inherit;font-size:13px;}
+.pv-picker-selected{padding:0 4px;}
+.pv-picker-add{margin-top:16px;}
+
 /* ── 抽屉内容 = 分组列表：一行一件事，左名称右状态 ──
    间距写死在 4px 网格上（design.md 的 12 级阶梯），这里不能用 --sp-*：
    #calViewPeriod 作用域把 --sp-2 重定义成了 8px，跟全局阶梯不是一套值。 */
@@ -6894,6 +6908,24 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
           <div class="pv-sheet-body" id="pvSheetBody"></div>
         </div>
 
+        <div class="pv-sheet-scrim" id="pvSymptomScrim" onclick="PV.closeSymptomPicker()"></div>
+        <div class="pv-sheet" id="pvSymptomSheet" role="dialog" aria-modal="true" aria-label="选择症状">
+          <div class="pv-sheet-grab" role="button" aria-label="向下拖动返回"></div>
+          <div class="pv-sheet-head pv-day-head">
+            <button type="button" class="pv-head-btn pv-head-cancel" onclick="PV.closeSymptomPicker()">返回</button>
+            <span class="pv-sheet-date">选择症状</span>
+            <button type="button" class="pv-head-btn pv-head-done" onclick="PV.closeSymptomPicker()">完成</button>
+          </div>
+          <div class="pv-picker-search">
+            <div class="cal-sfield">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>
+              <input id="pvPickerSearch" placeholder="搜索症状" aria-label="搜索症状" autocomplete="off" oninput="PV.filterSymptomPicker()" onkeydown="if(event.key==='Enter')this.blur();">
+              <button type="button" class="cal-scancel" aria-label="清空搜索" onclick="document.getElementById('pvPickerSearch').value='';PV.filterSymptomPicker();"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+            </div>
+          </div>
+          <div class="pv-sheet-body" id="pvSymptomBody"></div>
+        </div>
+
         <!-- 年历卡片设置 · 底部弹窗（标题栏「⋯」打开）：一行一张卡，开关控制显示/收起。
              壳子直接复用经期记录抽屉那套 .pv-sheet/.pv-group/.pv-row，样式与全站一致 -->
         <div class="pv-sheet-scrim" id="pvCardsScrim" onclick="PV.closeCardsSheet()"></div>
@@ -8543,6 +8575,7 @@ window.PV = (function(){
 
     function setupSheetDrags() {
       bindSheetDrag('pvSheet', 'pvSheetScrim', cancelDaySheet);
+      bindSheetDrag('pvSymptomSheet', 'pvSymptomScrim', closeSymptomPicker);
       bindSheetDrag('pvTagSheet', 'pvTagScrim', closeTagSheet);
       bindSheetDrag('pvCardsSheet', 'pvCardsScrim', closeCardsSheet);
     }
@@ -8587,6 +8620,8 @@ window.PV = (function(){
     let symAddFocus = false;   // 这一次重画要不要把焦点送进输入框（只在刚展开/刚添加完时）
     let symEditName = '';      // 长按后正在原地编辑的已有症状
     let symEditFocus = false;
+    let symptomPickerOpen = false;
+    let symptomPickerQuery = '';
     let symRows = [];          // 这一次打开要列出的症状（打开时定好，之后不再重排）
 
     // 这一屏列哪 5 条症状：已记的一定露出来，其余按最近 60 天用得多少补齐。
@@ -8675,29 +8710,12 @@ window.PV = (function(){
         `</button>`;
       }
 
-      // ── 组二：症状（5 条常用 + 全部 + 新建）──
-      const shown = symRows.slice();
-      const rest = SYMPTOMS_LIB.filter(n => !shown.includes(n));
-      let g2 = shown.map(n => symRow(n, sel.includes(n))).join('');
-      if (symAllOpen) g2 += rest.map(n => symRow(n, sel.includes(n))).join('');
-      // 「全部症状」是普通导航行，不染成品牌红：这一屏红色只留给「新建」和「清除」，
-      // 三行都红的话，那行「清除本日记录」就不再是一眼能认出的危险动作了
-      if (rest.length) {
-        g2 += `<button type="button" class="pv-row${symAllOpen ? ' open' : ''}" data-act="all">` +
-                `<span class="pv-row-l">${symAllOpen ? '收起' : '全部症状'}</span>` +
-                (symAllOpen ? '' : `<span class="pv-row-v">还有 ${rest.length} 条</span>`) +
-                `<span class="pv-row-ar">›</span>` +
-              `</button>`;
-      }
-      g2 += `<button type="button" class="pv-row link${symAddOpen ? ' open' : ''}" data-act="add">` +
-              `<span class="pv-row-l">＋ 新建症状</span>` +
-            `</button>`;
-      if (symAddOpen) {
-        g2 += `<div class="pv-inprow">` +
-                `<input type="text" class="pv-inp" id="pvNewSym" placeholder="例如：头痛、腰酸、情绪低落" maxlength="20">` +
-                `<button type="button" class="pv-inp-btn" data-act="addok">添加</button>` +
-              `</div>`;
-      }
+      // 第一层只显示摘要；完整列表在独立的第二层弹窗。
+      const g2 = '<button type="button" class="pv-row pv-sym-summary" data-act="symptoms">' +
+        '<span class="pv-sym-chips">' +
+        (sel.length ? sel.map(name => '<span class="pv-selected-chip">' + escapeHtml(name) + '</span>').join('')
+          : '<span class="pv-row-v">选择或搜索症状</span>') +
+        '</span><span class="pv-row-ar">›</span></button>';
 
       body.innerHTML =
         `<div class="pv-group">${g1}</div>` +
@@ -8711,6 +8729,7 @@ window.PV = (function(){
       if (clearBtn) clearBtn.disabled = (lv === 0 && sel.length === 0);
 
       bindDaySheetRows(body);
+      if (symptomPickerOpen) renderSymptomPicker();
     }
 
     function bindDaySheetRows(body) {
@@ -8785,7 +8804,10 @@ window.PV = (function(){
     }
 
     function daySheetAction(act) {
-      if (act === 'flow') {
+      if (act === 'symptoms') {
+        openSymptomPicker();
+        return;
+      } else if (act === 'flow') {
         flowOpen = !flowOpen;
       } else if (act === 'all') {
         symAllOpen = !symAllOpen;
@@ -8797,6 +8819,72 @@ window.PV = (function(){
         return;
       }
       renderDaySheetBody();
+    }
+
+
+    function openSymptomPicker() {
+      if (!selectedView) return;
+      symptomPickerOpen = true;
+      symptomPickerQuery = '';
+      symAddOpen = false;
+      symEditName = '';
+      document.getElementById('pvPickerSearch').value = '';
+      renderSymptomPicker();
+      document.getElementById('pvSheet').setAttribute('inert', '');
+      document.getElementById('pvSymptomScrim').classList.add('open');
+      document.getElementById('pvSymptomSheet').classList.add('open');
+      document.getElementById('pvSymptomBody').scrollTop = 0;
+      document.querySelector('#pvSymptomSheet .pv-head-cancel').focus();
+    }
+    function closeSymptomPicker() {
+      const wasOpen = symptomPickerOpen;
+      symptomPickerOpen = false;
+      symptomPickerQuery = '';
+      document.getElementById('pvPickerSearch')?.blur();
+      document.getElementById('pvSymptomSheet')?.classList.remove('open');
+      document.getElementById('pvSymptomScrim')?.classList.remove('open');
+      document.getElementById('pvSheet')?.removeAttribute('inert');
+      setSearchResultFeedback('pvPickerSearch', '', 0);
+      if (wasOpen) document.querySelector('#pvSheet [data-act="symptoms"]')?.focus();
+    }
+    function filterSymptomPicker() {
+      const input = document.getElementById('pvPickerSearch');
+      const body = document.getElementById('pvSymptomBody');
+      if (!input || !body) return;
+      symptomPickerQuery = input.value;
+      const query = symptomPickerQuery.trim().toLocaleLowerCase();
+      let count = 0;
+      body.querySelectorAll('[data-sym],[data-sym-editor]').forEach(row => {
+        const name = row.dataset.sym || row.dataset.symEditor || '';
+        const match = name.toLocaleLowerCase().includes(query);
+        row.hidden = !match;
+        if (match) count++;
+      });
+      const empty = body.querySelector('.pv-picker-empty');
+      if (empty) empty.hidden = count > 0;
+      setSearchResultFeedback(input, query, count);
+    }
+    function renderSymptomPicker() {
+      if (!selectedView) return;
+      const body = document.getElementById('pvSymptomBody');
+      const { y, m, d } = selectedView;
+      const sel = getSym(y, m, d);
+      const rows = [...new Set([...sel, ...SYMPTOMS_LIB])];
+      let html = '<div class="pv-ghd">已选 ' + sel.length + ' 项</div>' +
+        '<div class="pv-picker-selected">' +
+        (sel.length ? sel.map(name => '<button type="button" class="pv-selected-chip" data-remove-sym="' +
+          escapeAttr(name) + '">' + escapeHtml(name) + ' ×</button>').join('') : '<span class="pv-row-v">暂未选择症状</span>') +
+        '</div><div class="pv-ghd">全部症状</div><div class="pv-group">' +
+        rows.map(name => symRow(name, sel.includes(name))).join('') +
+        '<div class="pv-picker-empty pv-gfoot" hidden>没有匹配的症状</div></div>' +
+        '<div class="pv-group pv-picker-add"><button type="button" class="pv-row link" data-act="add"><span class="pv-row-l">＋ 新建症状</span></button>';
+      if (symAddOpen) html += '<div class="pv-inprow"><input type="text" class="pv-inp" id="pvNewSym" placeholder="输入症状名称" maxlength="20"><button type="button" class="pv-inp-btn" data-act="addok">添加</button></div>';
+      body.innerHTML = html + '</div>';
+      bindDaySheetRows(body);
+      body.querySelectorAll('[data-remove-sym]').forEach(button => {
+        button.onclick = () => toggleSym(button.dataset.removeSym);
+      });
+      filterSymptomPicker();
     }
 
     function tagSheetOpen() {
@@ -8876,6 +8964,7 @@ window.PV = (function(){
     }
 
     function closeDaySheet(commit) {
+      closeSymptomPicker();
       const sheet = document.getElementById('pvSheet');
       const scrim = document.getElementById('pvSheetScrim');
       const snapshot = dayEditSnapshot;
@@ -10133,6 +10222,7 @@ window.PV = (function(){
     navPrev, navNext, heatShift,
     openTagSheet, closeTagSheet, toggleMoreSymptoms,
     openEditFab, closeDaySheet, cancelDaySheet, finishDaySheet, clearDayRecord,
+    openSymptomPicker, closeSymptomPicker, filterSymptomPicker,
     // 年视图卡片：设置抽屉（显示/收起）+ 拖动排序
     openCardsSheet, closeCardsSheet, startArrangeFromSheet,
     toggleArrange, exitArrange, showCard, hideCard, resetCardLayout,
@@ -12246,6 +12336,7 @@ const BACK_LAYERS=[
   {id:'yearPickerOverlay',  cls:'show', close:()=>PV.closeYearPicker()},
   {id:'pvTagSheet',         cls:'open', close:()=>PV.closeTagSheet()},
   {id:'pvSheet',            cls:'open', close:()=>PV.closeDaySheet()},
+  {id:'pvSymptomSheet',     cls:'open', close:()=>PV.closeSymptomPicker()},
   {id:'pvCardsSheet',       cls:'open', close:()=>PV.closeCardsSheet()}
 ];
 const backOpen=[];       // 当前开着的浮层，后开的在上面
