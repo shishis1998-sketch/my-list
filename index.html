@@ -3858,8 +3858,9 @@ body.cal-view-period #calViewPeriod .home-header{
 #calViewPeriod .home-filter-item {overflow: hidden; text-overflow: ellipsis;}
 #calViewPeriod .pv-sym-search{display:none;}
 #calViewPeriod.pv-sym-searching .pv-sym-search{display:block;}
-#calViewPeriod.pv-sym-searching>:is(.home-header,.pv-cardwrap,#pvExtras,#pvTrend,.pv-arrangebar){display:none!important;}
+#calViewPeriod.pv-sym-searching>:is(.home-header,.pv-cardwrap,#pvExtras,#pvTrend,.pv-arrangebar,#pvHiddenBox,#bottomLegend){display:none!important;}
 #calViewPeriod .pv-sym-search .cal-searchwrap{display:flex;position:sticky;top:0;z-index:10;background:var(--bg);}
+body:has(#calViewPeriod.pv-sym-searching) #pvEditFab{display:none!important;}
 #calViewPeriod .pv-sym-search input{min-width:0;}
 #calViewPeriod .pv-sym-results{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;}
 #calViewPeriod .pv-sym-result{border:0;border-radius:8px;padding:8px 12px;background:var(--brand-soft);color:var(--brand);font:inherit;font-size:var(--fs-caption);cursor:pointer;}
