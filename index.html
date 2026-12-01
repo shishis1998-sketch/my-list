@@ -5110,6 +5110,9 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 #calViewPeriod .calendar-container.month-view.labels-expanded .day-meta.day-meta-empty{display:flex;}
 /* 当前月无匹配标签也保留一行空白和竖线；相邻月份补位日期不占位。 */
 #calViewPeriod .calendar-container.month-view .day-meta.day-meta-empty{height:12px;}
+/* 允许标签区缩到零，避免 flex 最小内容高度卡住收起动画；禁用日历滚动锚定补偿。 */
+#calViewPeriod .calendar-container.month-view .day-meta{min-height:0;}
+#calViewPeriod .calendar-container.month-view{overflow-anchor:none;}
 #calViewPeriod .calendar-container.month-view .day-tag{white-space:normal;overflow:visible;overflow-wrap:anywhere;flex-shrink:0;}
 #calViewPeriod #pvLabelsToggle{width:100%;box-sizing:border-box;padding:0;border:0;
   border-top:1px solid var(--border-soft);background:transparent;color:inherit;cursor:pointer;touch-action:manipulation;}
@@ -7709,12 +7712,15 @@ window.PV = (function(){
     function toggleLabelsExpanded() {
       const cal = document.getElementById('calendar');
       const metas = Array.from(cal.querySelectorAll('.day-meta')).filter(el => el.childElementCount || el.classList.contains('day-meta-empty'));
-      // 连点时从当前屏幕高度继续，避免旧动画完成回调把新状态盖掉。
-      const starts = metas.map(el => ({
-        height: el.getBoundingClientRect().height,
-        opacity: getComputedStyle(el).display === 'none' ? 0 : +getComputedStyle(el).opacity,
-        margin: getComputedStyle(el).display === 'none' ? 0 : parseFloat(getComputedStyle(el).marginTop)
-      }));
+      // 先统一读取，再统一写入，避免每个日期交替测量/修改造成重复布局。
+      const measure = el => {
+        const style = getComputedStyle(el);
+        const hidden = style.display === 'none';
+        return { height: el.getBoundingClientRect().height,
+          opacity: hidden ? 0 : +style.opacity,
+          margin: hidden ? 0 : parseFloat(style.marginTop) || 0 };
+      };
+      const starts = metas.map(measure);
       metas.forEach(el => {
         if (el._labelAnimation) { el._labelAnimation.cancel(); el._labelAnimation = null; }
         el.style.removeProperty('display');
@@ -7723,15 +7729,14 @@ window.PV = (function(){
       labelsExpanded = !labelsExpanded;
       syncLabelsExpanded();
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const ends = metas.map(el => labelsExpanded ? measure(el) : { height: 0, opacity: 0, margin: 0 });
       metas.forEach((el, i) => {
-        const endHeight = labelsExpanded ? el.getBoundingClientRect().height : 0;
-        const endMargin = labelsExpanded ? parseFloat(getComputedStyle(el).marginTop) : 0;
         el.style.display = 'flex';
         el.style.overflow = 'hidden';
-        const animation = el.animate([
-          { height: starts[i].height + 'px', opacity: starts[i].opacity, marginTop: starts[i].margin + 'px' },
-          { height: endHeight + 'px', opacity: labelsExpanded ? 1 : 0, marginTop: endMargin + 'px' }
-        ], { duration: 250, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'both' });
+        const frame = value => ({ height: value.height + 'px', minHeight: '0px',
+          opacity: value.opacity, marginTop: value.margin + 'px' });
+        const animation = el.animate([frame(starts[i]), frame(ends[i])],
+          { duration: 250, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'both' });
         el._labelAnimation = animation;
         animation.onfinish = () => {
           if (el._labelAnimation !== animation) return;
@@ -7882,13 +7887,13 @@ window.PV = (function(){
       if (!(e.target instanceof Element) || !e.target.closest('.pv-sym-popover')) closeMoreSymptoms();
     },true);
 
-    function dayMetaHtml(y, m, d, list) {
+    function dayMetaHtml(y, m, d, list, emptyMonth = false) {
       // 日期下方标签只筛选和调整展示顺序，不改动实际保存的数据：
       // 中文按拼音 A-Z 排列，英文/数字同样按自然升序。
       const syms = Array.isArray(list)
         ? list.filter(name => homeSymFilter === '全部' || name === homeSymFilter).sort((a, b) => String(a).localeCompare(String(b), 'zh-CN-u-co-pinyin', { sensitivity: 'base' }))
         : [];
-      if (!syms.length) return '<div class="day-meta day-meta-empty"></div>';
+      if (!syms.length) return '<div class="day-meta' + (emptyMonth ? ' day-meta-empty' : '') + '"></div>';
       return '<div class="day-meta">'+syms.map(name =>
         '<span class="day-tag">'+escapeHtml(name)+'</span>').join('')+'</div>';
     }
@@ -7898,6 +7903,10 @@ window.PV = (function(){
       const firstDay = new Date(year, month-1, 1).getDay();
       const daysInMonth = new Date(year, month, 0).getDate();
       const startOffset = firstDay === 0 ? 6 : firstDay - 1;
+      // 只在整月没有当前筛选的标签时显示空白竖线。
+      const emptyMonth = withNav && !Array.from({ length: daysInMonth }, (_, i) =>
+        getSym(year, month, i + 1).some(name => homeSymFilter === '全部' || name === homeSymFilter)
+      ).some(Boolean);
 
       // 月/年度视图都把相邻状态合成色带。同档颜色连续连接，不同流量各自形成胶囊；
       // 排卵日是独立深蓝段，易孕日是浅蓝段；跨星期绝不连接。
@@ -7962,7 +7971,7 @@ window.PV = (function(){
                   `<div data-month="${month}" data-day="${day}"` +
                   ` class="day ${getLevelClass(lv)} ${fcls} ${isToday?'today':''}"` +
                   ` style="user-select:none;-webkit-user-select:none;">${isToday?'今':day}</div>` +
-                  (withNav ? dayMetaHtml(year, month, day, symList)
+                  (withNav ? dayMetaHtml(year, month, day, symList, emptyMonth)
                            : `<div class="dot-slot"><span class="rec-dot"></span></div>`) +
                 `</div>`;
       }
