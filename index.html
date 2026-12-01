@@ -4318,14 +4318,14 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 }
 
 /* ═══ 经期记录 · 底部弹窗（点日期从底部滑出，一次编辑经血量 + 症状）═══ */
-.pv-sheet-scrim{position:fixed;inset:0;background:rgba(20,10,14,.30);
+.pv-sheet-scrim{position:fixed;inset:0;background:rgba(0,0,0,.30);
   opacity:0;pointer-events:none;transition:opacity .28s ease;z-index:200;}
 .pv-sheet-scrim.open{opacity:1;pointer-events:auto;}
 .pv-sheet{position:fixed;left:0;right:0;bottom:0;z-index:201;
   width:100%;max-width:540px;margin:0 auto;
   background:var(--bg);color:var(--text-primary);
   border-radius:20px 20px 0 0;
-  box-shadow:0 -12px 34px -14px rgba(60,20,35,.30);
+  box-shadow:0 -12px 34px -14px rgba(0,0,0,.30);
   /* 收起位移必须是固定像素、且大于阴影往上够到的距离（12+34-14=32px）。
      用百分比不行：102% 是「自身高度的 102%」，抽屉只往下挪自身高度的 2%，
      这条红调阴影会整条留在屏幕底部、压在底栏上。与 .tlsheet / .mfsheet 同因。 */
@@ -8715,12 +8715,11 @@ window.PV = (function(){
         `</button>`;
       }
 
-      // 第一层只显示摘要；完整列表在独立的第二层弹窗。
-      const g2 = '<button type="button" class="pv-row pv-sym-summary" data-act="symptoms">' +
-        '<span class="pv-sym-chips">' +
-        (sel.length ? sel.map(name => '<span class="pv-selected-chip">' + escapeHtml(name) + '</span>').join('')
-          : '<span class="pv-row-v">选择或搜索症状</span>') +
-        '</span><span class="pv-row-ar">›</span></button>';
+      // 第一层仅列已选症状，沿用打钩行；完整症状库保留在第二层。
+      const g2 = sel.map(name => symRow(name, true)).join('') +
+        '<button type="button" class="pv-row" data-act="symptoms">' +
+        '<span class="pv-row-l">选择或搜索症状</span>' +
+        '<span class="pv-row-ar">›</span></button>';
 
       body.innerHTML =
         `<div class="pv-group">${g1}</div>` +
