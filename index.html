@@ -3289,6 +3289,10 @@ mark.shl{
     --edge-height:calc(var(--rlg) + var(--bd));
     display:block;position:sticky;inset-block-start:0;z-index:4;pointer-events:none;
     height:var(--edge-height);margin-block-end:calc(-1 * var(--edge-height));
+    visibility:hidden;
+  }
+  #detailBookNoteCard.desktop-chapter-layout>.desktop-timeline-top-edge.is-stuck{
+    visibility:visible;
   }
   .desktop-timeline-top-edge::before{
     --corner-width:calc(var(--rlg) + var(--bd));
@@ -21528,6 +21532,36 @@ document.addEventListener('touchstart', function(){}, {passive:true});
   window.addEventListener('blur',clear);
   pointer.addEventListener('change',clear);
   new MutationObserver(()=>{if(active&&!active.isConnected)clear();}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<script>
+// 只在章节卡片越过详情滚动区顶边后补画圆角，避免正常位置重复描边。
+(function initDesktopTimelineEdge(){
+  const root=document.getElementById('detailRoot');
+  let frame=0;
+  function update(){
+    frame=0;
+    const card=root.querySelector('#detailBookNoteCard.desktop-chapter-layout');
+    const edge=card?.querySelector(':scope > .desktop-timeline-top-edge');
+    if(!edge)return;
+    const desktop=window.matchMedia('(min-width:1025px) and (pointer:fine)').matches;
+    const top=root.getBoundingClientRect().top+root.clientTop;
+    const rect=card.getBoundingClientRect();
+    const stuck=desktop&&root.classList.contains('open')&&rect.top<top-.5&&
+      rect.bottom>top+edge.getBoundingClientRect().height;
+    edge.classList.toggle('is-stuck',stuck);
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(update);}
+  root.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',schedule,{passive:true});
+  new MutationObserver(schedule).observe(root,{childList:true,subtree:true});
+  new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['class']});
+  if(window.ResizeObserver){
+    const observer=new ResizeObserver(schedule);
+    observer.observe(root);
+    const body=root.querySelector('.dt-body');if(body)observer.observe(body);
+  }
+  schedule();
 })();
 </script>
 </body>
