@@ -6165,7 +6165,7 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
   #syncModal .sync-field:has(#f-gh-pw){order:7;grid-column:1 / -1;}
   #syncModal .sync-clear-card{order:8;grid-column:1 / -1;}
   #syncModal .sync-card{border-radius:var(--r);}
-  #syncModal .sync-cloud-card,#syncModal .sync-readonly-card{height:58px;min-height:58px;}
+  #syncModal .sync-cloud-card,#syncModal .sync-readonly-card{height:48px;min-height:48px;display:flex;align-items:center;}
   #syncModal .sync-field>input{border-radius:var(--r);}
   #syncModal .mftr{padding:var(--sp-14) var(--sp-24);border-top:1px solid var(--border-soft);}
 
@@ -6419,6 +6419,20 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 }
 #nfKeyboardToolbar.keyboard-docked .fmt-hint{display:none;}
 #noteModal.note-toolbar-open .mbody{padding-bottom:64px;scroll-padding-bottom:64px;}
+
+
+/* 电脑端云同步作为右侧内容页，保留左侧导航。 */
+@media(min-width:1025px) and (pointer:fine){
+  body.sync-page-open .app>.main{display:flex!important;flex-direction:column;min-height:0;height:100dvh;overflow:hidden;}
+  body.sync-page-open .app>.main>:not(#syncModal){display:none!important;}
+  body.sync-page-open #syncModal.moverlay.open{position:static;inset:auto;display:flex;flex:1;min-height:0;width:100%;padding:0;background:var(--bg);z-index:auto;align-items:stretch;justify-content:flex-start;backdrop-filter:none;}
+  body.sync-page-open #syncModal.moverlay.open .mbox{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0;animation:none;transform:none;}
+  body.sync-page-open #syncModal .mbody{flex:1;align-content:start;}
+  body.sync-page-open #syncModal .sync-desktop-head strong{font-size:var(--fs-title);}
+  #syncModal .sync-switch-track{transition:background-color 220ms ease;}
+  #syncModal .sync-switch-track::after{transition:transform 220ms cubic-bezier(.2,.8,.2,1);}
+}
+@media(prefers-reduced-motion:reduce){#syncModal .sync-switch-track,#syncModal .sync-switch-track::after{transition:none;}}
 
 </style>
 <script>
@@ -11869,6 +11883,26 @@ async function toggleCloudSync(){
   }
 }
 
+const syncDesktopMedia=window.matchMedia('(min-width:1025px) and (pointer:fine)');
+const syncHomeMarker=document.createComment('sync panel home');
+document.getElementById('syncModal').before(syncHomeMarker);
+function syncCfgPresentation(){
+  const panel=document.getElementById('syncModal');
+  const desktop=syncDesktopMedia.matches&&panel.classList.contains('open');
+  document.body.classList.toggle('sync-page-open',desktop);
+  if(desktop){
+    document.querySelector('.app>.main').append(panel);
+    panel.setAttribute('role','region');panel.removeAttribute('aria-modal');
+  }else{
+    syncHomeMarker.after(panel);
+    panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
+  }
+}
+syncDesktopMedia.addEventListener('change',syncCfgPresentation);
+document.getElementById('appSidebar').addEventListener('click',event=>{
+  if(document.body.classList.contains('sync-page-open')&&event.target.closest('button,a,[onclick]')&&
+    !event.target.closest('[onclick*="openSyncCfg"],[onclick*="toggleSidebar"]'))closeSyncCfg();
+},true);
 function openSyncCfg(){
   renderSyncDifference();
   document.getElementById('f-gh-token').value=getToken();
@@ -11881,12 +11915,14 @@ function openSyncCfg(){
   const sm=document.getElementById('syncModal');
   sm.dispatchEvent(new Event('sync-reset'));
   sm.classList.add('open');
+  syncCfgPresentation();
   // 每次打开将弹窗内容滚回顶部。
   const smBody=sm.querySelector('.mbody');if(smBody)smBody.scrollTop=0;
 }
 function closeSyncCfg(){
   const modal=document.getElementById('syncModal');
   modal.classList.remove('open');
+  syncCfgPresentation();
   modal.dispatchEvent(new Event('sync-reset'));
 }
 
@@ -11987,7 +12023,7 @@ async function saveSyncCfg(){
   try{await persistLocalVault();}
   catch(e){toast('同步设置保存失败，本机密文没有更新');return;}
   toast('设置已保存,开始同步...');
-  closeSyncCfg();
+  if(!syncDesktopMedia.matches)closeSyncCfg();
   // 有 gist id → 先拉取;无 → 直接推送(会自动创建 gist)
   if(g){
     syncPull(false).then(async()=>{
@@ -12019,7 +12055,7 @@ async function syncPullNow(){
   if(enteredPw&&enteredPw!==p){toast('PIN已在本次解锁时输入；这里留空即可');return;}
   _syncTokenMemory=t;_syncGistMemory=g;
   try{await persistLocalVault();}catch(e){toast('同步设置保存失败，本机密文没有更新');return;}
-  closeSyncCfg();
+  if(!syncDesktopMedia.matches)closeSyncCfg();
   syncPull(false);
 }
 
@@ -12068,7 +12104,7 @@ function clearSyncCfg(){
   persistLocalVault();
   lastSyncErr=null;
   toast('已断开同步');
-  closeSyncCfg();
+  if(!syncDesktopMedia.matches)closeSyncCfg();
   updateSyncBadge();
 }
 
