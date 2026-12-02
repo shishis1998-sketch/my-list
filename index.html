@@ -6428,6 +6428,13 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   body.sync-page-open #syncModal.moverlay.open{position:static;inset:auto;display:flex;flex:1;min-height:0;width:100%;padding:0;background:var(--bg);z-index:auto;align-items:stretch;justify-content:flex-start;backdrop-filter:none;}
   body.sync-page-open #syncModal.moverlay.open .mbox{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0;animation:none;transform:none;}
   body.sync-page-open #syncModal .mbody{flex:1;align-content:start;}
+  /* 同步页没有分类归属，暂时隐藏先前页面的选中提示。 */
+  body.sync-page-open #appSidebar :is(.nitem.on,.nitem.parent-on,.nitem-cal){
+    background:transparent!important;color:var(--text-primary)!important;
+    border-color:transparent!important;box-shadow:none!important;font-weight:400!important;
+  }
+  body.sync-page-open #appSidebar #nav-notes{font-weight:600!important;}
+
   body.sync-page-open #syncModal .sync-desktop-head strong{font-size:var(--fs-title);}
   #syncModal .sync-switch-track{transition:background-color 220ms ease;}
   #syncModal .sync-switch-track::after{transition:transform 220ms cubic-bezier(.2,.8,.2,1);}
