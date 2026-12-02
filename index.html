@@ -6299,6 +6299,9 @@ svg.novu-chevron.open{transform:rotate(0deg);}
 /* 日记卡片右上角更多入口，操作图标统一圆润 B。 */
 .note-card[data-diary-menu]{position:relative;}
 .note-card[data-diary-menu] .note-head{padding-right:36px;min-height:24px;}
+/* 收集 / 日记卡片标题与日期统一使用主题灰色。 */
+.note-card.collect .note-title,
+.note-card.collect .note-record-date{color:var(--text-secondary);}
 .diary-more-btn{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:var(--r);background:transparent;color:var(--text-secondary);cursor:pointer;}
 .diary-more-btn svg{width:18px;height:18px;flex:none;}
 .diary-more-btn:active{background:var(--accent-light);color:var(--accent);}
