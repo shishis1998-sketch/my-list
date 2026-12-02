@@ -5824,7 +5824,8 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
     border-left:1px solid var(--border);padding-inline:var(--sp-24);
   }
   .note-month-pane-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-12);padding-block:var(--sp-20) var(--sp-12);flex:none;}
-  .note-month-pane-head h2{font-size:var(--fs-heading);line-height:var(--lh-tight);}
+  body.notes-mode .content>.vhdr>.vtitle{font-size:var(--fs-title);}
+  .note-month-pane-head h2{font-size:var(--fs-title);line-height:var(--lh-tight);}
   .note-month-pane-close{border:0;background:transparent;color:var(--text-secondary);font-size:24px;cursor:pointer;width:32px;height:32px;border-radius:var(--r);}
 
   .note-month-pane-scroll{flex:1;min-height:0;overflow:auto;padding-bottom:var(--sp-20);scrollbar-gutter:stable;}
