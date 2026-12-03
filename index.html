@@ -1904,7 +1904,9 @@ body.cal-searching .cw-card{display:none;}
   /* 日历页：底栏去圆角去阴影、只留 1px 细线（高于日历页 110，始终可点）*/
   body.cal-open .bottombar{z-index:115;border-radius:0;box-shadow:none;border-top:1px solid var(--border);}
   body.cal-open .bb-actions{display:none;}         /* 日历页不需要搜索/排序/添加行 */
-  body.cal-open .bb-tabs{max-height:64px;opacity:1;}
+  /* 日历/统计搜索也保留唯一的切页入口，不受键盘隐藏 tabs 的规则影响。 */
+  body.cal-open .bb-tabs{display:flex;max-height:64px;opacity:1;}
+  body.cal-open.tabs-hidden:not(.kb-open):not(.vv-track) .bottombar{transform:translateY(0);}
   body.cal-open .cal-modal{padding-bottom:var(--calbbh,0px);}  /* 网格给底栏留位 */
   /* body 那 110px 是列表页给固定底栏留的位；日历页由上面的 --calbbh 在 .cal-modal
      内部自己留，两份叠加会让文档比视口高 110px —— 于是日历页又变得能滚，
