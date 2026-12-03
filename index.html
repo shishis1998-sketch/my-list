@@ -6282,6 +6282,12 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
 .bb-tab svg path,.bb-tab svg line{stroke-linecap:round;stroke-linejoin:round;}
 
 
+/* 搜索有结果时保留主题色外框，失焦后也保持。组合框只给外层描边。 */
+input.has-result:not(#mediaSearch):not(#calSearchInput):not(#hmSearchInput),
+.media-search-box.has-result,
+#calViewHeat .hm-searchfield.has-result,
+.cal-sfield.has-result{border-color:var(--accent-mid)!important;}
+
 /* 搜索无结果统一红框反馈，保留各输入框布局。 */
 input.no-result,input.no-result:focus,
 .people-search-field.no-result,.people-search-field.no-result:focus,
@@ -15176,11 +15182,17 @@ let _wasNoResult=false;
 function setSearchResultFeedback(input, query, count){
   if(typeof input==='string')input=document.getElementById(input);
   if(!input)return;
-  const no=!!String(query||'').trim()&&count===0;
+  const term=!!String(query||'').trim();
+  const no=term&&count===0;
+  const has=term&&count>0;
   input.classList.toggle('no-result',no);
+  input.classList.toggle('has-result',has);
   if(no)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');
   const field=input.closest('.media-search-box,.cal-sfield,.hm-searchfield');
-  if(field)field.classList.toggle('no-result',no);
+  if(field){
+    field.classList.toggle('no-result',no);
+    field.classList.toggle('has-result',has);
+  }
 }
 function syncSearchNoResult(count){
   const term=!!(curSearch&&curSearch.trim());
