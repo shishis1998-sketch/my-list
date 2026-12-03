@@ -3688,6 +3688,13 @@ body.cal-open.cal-view-heat .main{overflow:visible;}
   padding:0;background:var(--surface-2);color:var(--text-secondary);display:grid;place-items:center;cursor:pointer;}
 #calViewHeat .hm-searchclear svg{width:13px;height:13px;}
 #calViewHeat .hm-search-summary{margin:0 0 var(--sp-12);font-size:var(--fs-foot);color:var(--text-muted);}
+#calViewHeat .hm-search-year{margin-top:var(--sp-16);}
+#calViewHeat .hm-search-year:first-of-type{margin-top:0;}
+#calViewHeat .hm-search-year-title{display:flex;align-items:center;gap:var(--sp-10);margin:0 0 var(--sp-12);font-size:var(--fs-caption);font-weight:700;color:var(--text-secondary);}
+#calViewHeat .hm-search-year-title::after{content:'';height:1px;flex:1;background:var(--border);}
+#calViewHeat .hm-search-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-16) var(--sp-8);align-items:start;}
+#calViewHeat .hm-search-months .hm-search-group{margin-top:0;min-width:0;}
+#calViewHeat .hm-search-months .hm-cards{grid-template-columns:minmax(0,1fr);row-gap:var(--sp-8);}
 #calViewHeat .hm-search-group{margin-top:var(--sp-16);}
 #calViewHeat .hm-search-group:first-of-type{margin-top:0;}
 #calViewHeat .hm-search-month{margin:0 0 var(--sp-8);font-size:var(--fs-caption);font-weight:700;
@@ -10150,9 +10157,14 @@ window.PV = (function(){
     }
     const resultCount = groups.reduce((sum, group) => sum + group.cards.length, 0);
     box.innerHTML = `<div class="hm-search-summary">找到 ${groups.length} 个月 · ${resultCount} 个结果</div>` +
-      groups.map(group => '<section class="hm-search-group">' +
-        `<h3 class="hm-search-month">${group.year} 年 ${group.month} 月</h3>` +
-        heatCardsHtml(group.cards, group.year, group.month) + '</section>').join('');
+      [...new Set(groups.map(group => group.year))].map(year =>
+        '<section class="hm-search-year">' +
+        `<h3 class="hm-search-year-title">${year} 年</h3>` +
+        '<div class="hm-search-months">' +
+        groups.filter(group => group.year === year).map(group => '<section class="hm-search-group">' +
+          `<h4 class="hm-search-month">${group.month} 月</h4>` +
+          heatCardsHtml(group.cards, group.year, group.month) + '</section>').join('') +
+        '</div></section>').join('');
   }
 
   function renderHeat(){
