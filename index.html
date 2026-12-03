@@ -3692,9 +3692,9 @@ body.cal-open.cal-view-heat .main{overflow:visible;}
 #calViewHeat .hm-search-year:first-of-type{margin-top:0;}
 #calViewHeat .hm-search-year-title{display:flex;align-items:center;gap:var(--sp-10);margin:0 0 var(--sp-12);font-size:var(--fs-caption);font-weight:700;color:var(--text-secondary);}
 #calViewHeat .hm-search-year-title::after{content:'';height:1px;flex:1;background:var(--border);}
-#calViewHeat .hm-search-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-16) var(--sp-8);align-items:start;}
-#calViewHeat .hm-search-months .hm-search-group{margin-top:0;min-width:0;}
-#calViewHeat .hm-search-months .hm-cards{grid-template-columns:minmax(0,1fr);row-gap:var(--sp-8);}
+#calViewHeat .hm-search-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-16) var(--sp-8);align-items:stretch;}
+#calViewHeat .hm-search-months .hm-card{align-self:stretch;}
+#calViewHeat .hm-search-months .hm-search-month{margin:0 0 var(--sp-8);}
 #calViewHeat .hm-search-group{margin-top:var(--sp-16);}
 #calViewHeat .hm-search-group:first-of-type{margin-top:0;}
 #calViewHeat .hm-search-month{margin:0 0 var(--sp-8);font-size:var(--fs-caption);font-weight:700;
@@ -10081,10 +10081,10 @@ window.PV = (function(){
   if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleHeatLayout);
   if (document.fonts) document.fonts.ready.then(scheduleHeatLayout);
 
-  function heatCardsHtml(cardList, cardYear, cardMonth){
+  function heatCardsHtml(cardList, cardYear, cardMonth, searchResult = false){
     const dim = new Date(cardYear, cardMonth, 0).getDate();
     const firstDayOffset = (new Date(cardYear, cardMonth - 1, 1).getDay() + 6) % 7;
-    return '<div class="hm-cards">' + cardList.map(c => {
+    return (searchResult ? '' : '<div class="hm-cards">') + cardList.map(c => {
       const frequency = Number(c.type === '食记' ? c.count : c.days.length) || 0;
       let cells = '<span class="hm-day blank" aria-hidden="true"></span>'.repeat(firstDayOffset);
       for (let d = 1; d <= dim; d++) {
@@ -10094,13 +10094,14 @@ window.PV = (function(){
         const joinNext = column < 6 && d < dim && c.days.includes(d + 1) === on;
         cells += `<span class="hm-day${on ? ' on' : ''}${joinPrev ? ' join-prev' : ''}${joinNext ? ' join-next' : ''}"${on ? ` aria-label="${d}日，有记录"` : ''}>${d}</span>`;
       }
-      return `<div class="hm-card" style="order:${-frequency}" data-frequency="${frequency}">` +
+      return `<div class="hm-card"${searchResult ? '' : ` style="order:${-frequency}"`} data-frequency="${frequency}">` +
+        (searchResult ? `<h4 class="hm-search-month">${cardMonth} 月</h4>` : '') +
         '<div class="hm-card-hd">' +
           `<span class="hm-card-name">${escapeHtml(c.tag)}</span>` +
           `<span class="hm-card-meta">本月 ${c.type === '食记' ? `<b>${c.count}</b> 次 · ` : ''}<b>${c.days.length}</b> 天</span>` +
         '</div>' +
         `<div class="hm-month-grid">${cells}</div></div>`;
-    }).join('') + '</div>';
+    }).join('') + (searchResult ? '' : '</div>');
   }
 
   // 搜索态不受顶部年月限制：扫描全部经期标签与全部食记，再按年月分组。
@@ -10161,9 +10162,8 @@ window.PV = (function(){
         '<section class="hm-search-year">' +
         `<h3 class="hm-search-year-title">${year} 年</h3>` +
         '<div class="hm-search-months">' +
-        groups.filter(group => group.year === year).map(group => '<section class="hm-search-group">' +
-          `<h4 class="hm-search-month">${group.month} 月</h4>` +
-          heatCardsHtml(group.cards, group.year, group.month) + '</section>').join('') +
+        groups.filter(group => group.year === year).map(group =>
+          heatCardsHtml(group.cards, group.year, group.month, true)).join('') +
         '</div></section>').join('');
   }
 
