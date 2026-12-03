@@ -3688,6 +3688,11 @@ body.cal-open.cal-view-heat .main{overflow:visible;}
   padding:0;background:var(--surface-2);color:var(--text-secondary);display:grid;place-items:center;cursor:pointer;}
 #calViewHeat .hm-searchclear svg{width:13px;height:13px;}
 #calViewHeat .hm-search-summary{margin:0 0 var(--sp-12);font-size:var(--fs-foot);color:var(--text-muted);}
+#calViewHeat .hm-search-options{display:flex;flex-direction:column;gap:var(--sp-8);}
+#calViewHeat .hm-search-option{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-8);width:100%;padding:var(--sp-12);border:var(--bd) solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text-primary);font:inherit;text-align:left;cursor:pointer;}
+#calViewHeat .hm-search-option span{min-width:0;overflow-wrap:anywhere;}
+#calViewHeat .hm-search-option small{flex-shrink:0;color:var(--text-muted);font-size:var(--fs-foot);}
+#calViewHeat .hm-search-option:hover,#calViewHeat .hm-search-option:focus-visible{background:var(--accent-light);border-color:var(--accent-mid);}
 #calViewHeat .hm-search-year{margin-top:var(--sp-16);}
 #calViewHeat .hm-search-year:first-of-type{margin-top:0;}
 #calViewHeat .hm-search-year-title{display:flex;align-items:center;gap:var(--sp-10);margin:0 0 var(--sp-12);font-size:var(--fs-caption);font-weight:700;color:var(--text-secondary);}
@@ -9860,6 +9865,7 @@ window.PV = (function(){
   let heatYear = 0, heatMonth = 0, heatPos = false;
   let heatTypeFilter = '全部';
   let heatSearchQuery = '';
+  let heatSearchSelection = null;
 
   // 从「经期 / 年度」切进来 → 跟随那边当前停留的年月；
   // 从「日历」切进来 → 保留自己的位置，本次日历页会话里第一次进入才回到当前月
@@ -9961,11 +9967,13 @@ window.PV = (function(){
   }
 
   function setHeatSearch(value){
+    heatSearchSelection = null;
     heatSearchQuery = String(value || '');
     renderHeat();
   }
 
   function closeHeatSearch(){
+    heatSearchSelection = null;
     heatSearchQuery = '';
     document.getElementById('calViewHeat').classList.remove('is-searching');
     document.getElementById('hmSearchInput').value = '';
@@ -10097,7 +10105,7 @@ window.PV = (function(){
       return `<div class="hm-card"${searchResult ? '' : ` style="order:${-frequency}"`} data-frequency="${frequency}">` +
         (searchResult ? `<h4 class="hm-search-month">${cardMonth} 月</h4>` : '') +
         '<div class="hm-card-hd">' +
-          `<span class="hm-card-name">${escapeHtml(c.tag)}</span>` +
+          (searchResult ? '' : `<span class="hm-card-name">${escapeHtml(c.tag)}</span>`) +
           `<span class="hm-card-meta">本月 ${c.type === '食记' ? `<b>${c.count}</b> 次 · ` : ''}<b>${c.days.length}</b> 天</span>` +
         '</div>' +
         `<div class="hm-month-grid">${cells}</div></div>`;
@@ -10115,6 +10123,7 @@ window.PV = (function(){
     const addDay = (y, m, d, tag, type, count) => {
       if (heatTypeFilter !== '全部' && heatTypeFilter !== type) return;
       if (!String(tag).toLocaleLowerCase().includes(normalizedQuery)) return;
+      if (heatSearchSelection && (tag !== heatSearchSelection.tag || type !== heatSearchSelection.type)) return;
       const month = getMonth(y, m);
       const key = type + '\u0000' + tag;
       if (!month.cards.has(key)) month.cards.set(key, { tag, type, count:0, days:new Set() });
@@ -10154,6 +10163,27 @@ window.PV = (function(){
       box.innerHTML = '<div class="hm-empty"><div class="hm-empty-ic">🌱</div>' +
         `<p>没有找到“${escapeHtml(heatSearchQuery.trim())}”</p>` +
         '<small>试试其他关键词，或切换右上角的筛选范围</small></div>';
+      return;
+    }
+    if (!heatSearchSelection) {
+      const candidates = new Map();
+      groups.forEach(group => group.cards.forEach(card => {
+        const key = card.type + '\u0000' + card.tag;
+        if (!candidates.has(key)) candidates.set(key, {tag:card.tag, type:card.type, months:0});
+        candidates.get(key).months++;
+      }));
+      const items = [...candidates.values()];
+      box.innerHTML = '<div class="hm-search-summary">选择要查看的项目</div><div class="hm-search-options">' +
+        items.map((item, index) => `<button type="button" class="hm-search-option" data-choice="${index}"><span>${escapeHtml(item.tag)}</span><small>${escapeHtml(item.type)} · ${item.months} 个月</small></button>`).join('') + '</div>';
+      box.querySelectorAll('[data-choice]').forEach(button => button.addEventListener('click', () => {
+        const item = items[Number(button.dataset.choice)];
+        heatSearchSelection = {tag:item.tag, type:item.type};
+        heatSearchQuery = item.tag;
+        const input = document.getElementById('hmSearchInput');
+        input.value = item.tag;
+        input.blur();
+        renderHeat();
+      }));
       return;
     }
     const resultCount = groups.reduce((sum, group) => sum + group.cards.length, 0);
