@@ -20475,13 +20475,14 @@ function memoCopy(e,noteId,key){
   const f=n?memoCollectFields(n).find(x=>x.key===key):null;
   if(!f){toast('复制失败');return;}
   const value=f.value;
+  const btn=e.currentTarget; // 事件结束后 currentTarget 会清空，必须在异步复制前保存。
   navigator.clipboard.writeText(value).then(()=>{
-    const btn=e.currentTarget;
+    if(!btn)return;
     const orig=btn.innerHTML;
     btn.innerHTML=MEMO_ICON.check;
     btn.classList.add('copied');
     setTimeout(()=>{btn.innerHTML=orig;btn.classList.remove('copied');},1200);
-  }).catch(()=>toast('复制失败'));
+  },()=>toast('复制失败'));
 }
 
 // ── 备忘编辑器逻辑 ────────────────────────────────────────────
