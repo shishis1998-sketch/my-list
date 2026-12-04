@@ -21571,6 +21571,13 @@ document.addEventListener('touchstart', function(){}, {passive:true});
     target.classList.add('desktop-hover-host');
     if(positioned)target.classList.add('desktop-hover-position');
     layer=document.createElement('span');layer.className='desktop-hover-layer';layer.setAttribute('aria-hidden','true');
+    // 胶囊控件沿用自身圆角，普通控件继续使用统一的悬停圆角。
+    const shape=getComputedStyle(target),bounds=target.getBoundingClientRect();
+    const capsuleRadius=Math.min(bounds.width,bounds.height)/2;
+    const corners=['borderTopLeftRadius','borderTopRightRadius','borderBottomRightRadius','borderBottomLeftRadius'];
+    if(capsuleRadius>0&&corners.every(key=>parseFloat(shape[key])>=capsuleRadius)){
+      layer.style.borderRadius=shape.borderRadius;
+    }
     target.appendChild(layer);
     const rect=layer.getBoundingClientRect();
     if(!reduced.matches&&rect.width&&rect.height){
