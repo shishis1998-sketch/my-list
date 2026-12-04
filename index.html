@@ -6385,6 +6385,19 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 }
 @media(prefers-reduced-motion:reduce){.vhdr>.bb-actions.note-floating-actions>.bb-sbox,.vhdr>.bb-actions.note-floating-actions>.bb-sortbtn{transition:none!important;}}
 
+/* 备忘悬浮操作组件与底部导航共用手势显隐状态。 */
+@media(max-width:1024px), (pointer:coarse){
+ body.notes-mode:has(#nlist[data-memo-view]) .content>.vhdr>.bb-actions.note-floating-actions{
+  transition:transform .25s ease,opacity .25s ease;
+ }
+ body.notes-mode.tabs-hidden:not(.kb-open):not(.vv-track):has(#nlist[data-memo-view]) .content>.vhdr>.bb-actions.note-floating-actions:not(.note-search-open){
+  transform:translateY(calc(150px + env(safe-area-inset-bottom)));opacity:0;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ body.notes-mode:has(#nlist[data-memo-view]) .content>.vhdr>.bb-actions.note-floating-actions{transition:none;}
+}
+
 /* 搜索共用外层胶囊描边，输入框自身不再画第二圈。 */
 @media(max-width:1024px), (pointer:coarse){
  body.notes-mode .content>.vhdr>.bb-actions.note-floating-actions.note-search-open{
