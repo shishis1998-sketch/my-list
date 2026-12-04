@@ -13238,7 +13238,9 @@ function setSortPeople(on){
 }
 function detailTopAction(action,button,event){
   button.closest('.people-more').open=false;
-  if(action==='search-people'){
+  if(action==='edit'){
+    openEdit(detailId);
+  }else if(action==='search-people'){
     setDetailTab('people');
     if(!peopleSearchOpen)togglePeopleSearch();else document.getElementById('peopleSearchInput')?.focus();
   }else if(action==='search-tl'){
@@ -13476,6 +13478,8 @@ function renderDetail(previewBox=null, viewTab=dtTab){
             <div class="people-more-divider" role="separator"></div>
             <button type="button" class="people-more-item" data-timeline-toggle-all onclick="detailTopAction('chapters',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 4-4 4 4M8 18l4 4 4-4M4 10h16M4 14h16"/></svg><span>收起/展开</span></button>
             <button type="button" class="people-more-item" onclick="detailTopAction('booknote',this,event)">${ICON_EDIT_DOC}<span>编辑全文</span></button>
+            <div class="people-more-divider" role="separator"></div>
+            <button type="button" class="people-more-item" onclick="detailTopAction('edit',this)">${ICON_EDIT_DOC}<span>编辑记录</span></button>
           </div>
         </details>
       </div>
