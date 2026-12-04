@@ -10425,6 +10425,7 @@ function setCalView(v){
   closeCalSearch();closeCalFilter();
   calHiddenCats=loadCalHidden();
   document.body.classList.toggle('cal-view-food',v==='food');
+  if(prev!==v&&(v==='food'||v==='cal'))resetCalGridExpansion(v==='food');
   renderCalLegend();renderCal();renderCalDetail();renderWeekCard(true);
   if(!isP&&!isH)flushWeekPills();   // 切回日历视图：本周卡片刚露出来，欠着的那摊补摆上
   if(isH&&window.PV&&periodData){
@@ -16765,6 +16766,22 @@ let calCollapseTravel=224;         // 收起全程像素（整月高 − 收起�
 let calSearchReturn=null;          // 离开日历时暂存搜索词；null 表示当时没有打开搜索
 (function initCal(){const n=new Date();calYear=n.getFullYear();calMonth=n.getMonth();})();
 
+// 食记进入时默认只显示焦点周；同步高度、位移、遮罩及把手状态。
+function resetCalGridExpansion(collapsed){
+  const clip=document.getElementById('calGridClip');
+  if(clip){
+    [clip,...clip.querySelectorAll('.cal-grid,.cal-fade')].forEach(el=>{
+      el.classList.remove('cal-animating');
+      el.style.setProperty('--p',collapsed?'1':'0');
+    });
+  }
+  const grab=document.getElementById('calGrabRow');
+  if(grab){
+    grab.classList.toggle('cal-grab-on',collapsed);
+    grab.setAttribute('aria-expanded',String(!collapsed));
+  }
+}
+
 function openCalendar(view){
   const initialView=view||localStorage.getItem('my_list_cal_view')||'cal';
   closeNoteViewSheet();
@@ -16785,13 +16802,7 @@ function openCalendar(view){
   }
   renderCalLegend();
   renderCal();
-  const _clip=document.getElementById('calGridClip');   // 每次打开都从「整月展开」开始
-  // --p 不继承，网格和两条遮罩各自带一份，重开时要一起归零，否则会出现
-  // 「高度是整月、网格却还上移着 / 遮罩还盖着」的错位
-  if(_clip){_clip.classList.remove('cal-animating');_clip.style.setProperty('--p','0');
-    _clip.querySelectorAll('.cal-grid,.cal-fade').forEach(el=>{
-      el.classList.remove('cal-animating');el.style.setProperty('--p','0');});}
-  const _grab=document.getElementById('calGrabRow');if(_grab)_grab.classList.remove('cal-grab-on');
+  resetCalGridExpansion(initialView==='food');
   renderCalDetail();               // 内嵌下半区：直接填入今天的记录
   closeCalSearch();                // 确保搜索收起
   closeCalFilter();                // 确保筛选面板收起
