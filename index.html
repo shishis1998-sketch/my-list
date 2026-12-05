@@ -8722,7 +8722,7 @@ window.PV = (function(){
       return '';
     }
 
-    function symRow(name, on) {
+    function symRow(name, on, showTick = true) {
       if (symEditName === name) {
         return `<div class="pv-inprow" data-sym-editor="${escapeAttr(name)}">` +
                  `<input type="text" class="pv-inp" id="pvEditSym" value="${escapeAttr(name)}" maxlength="20" aria-label="编辑症状名称">` +
@@ -8733,7 +8733,7 @@ window.PV = (function(){
       return `<button type="button" class="pv-row${on ? ' on' : ''}" data-sym="${escapeAttr(name)}" ` +
                `aria-pressed="${on}">` +
                `<span class="pv-row-l">${escapeHtml(name)}</span>` +
-               `<span class="pv-tick"></span>` +
+               (showTick ? `<span class="pv-tick"></span>` : '') +
              `</button>`;
     }
 
@@ -8948,7 +8948,7 @@ window.PV = (function(){
         (sel.length ? sel.map(name => '<button type="button" class="pv-selected-chip" data-remove-sym="' +
           escapeAttr(name) + '">' + escapeHtml(name) + ' ×</button>').join('') : '<span class="pv-row-v">暂未选择症状</span>') +
         '</div><div class="pv-ghd">全部症状</div><div class="pv-group" data-picker-list>' +
-        rows.map(name => symRow(name, sel.includes(name))).join('') +
+        rows.map(name => symRow(name, sel.includes(name), false)).join('') +
         '</div>' +
         '<div class="pv-group pv-picker-add"><button type="button" class="pv-row link" data-act="add"><span class="pv-row-l">＋ 新建症状</span></button>';
       if (symAddOpen) html += '<div class="pv-inprow"><input type="text" class="pv-inp" id="pvNewSym" placeholder="输入症状名称" maxlength="20"><button type="button" class="pv-inp-btn" data-act="addok">添加</button></div>';
