@@ -10202,8 +10202,10 @@ window.PV = (function(){
       }));
       return;
     }
-    const resultCount = groups.reduce((sum, group) => sum + group.cards.length, 0);
-    box.innerHTML = `<div class="hm-search-summary">找到 ${groups.length} 个月 · ${resultCount} 个结果</div>` +
+    const resultCount = groups.reduce((sum, group) => sum + group.cards.reduce(
+      (total, card) => total + (card.type === '食记' ? card.count : card.days.length), 0), 0);
+    const resultUnit = heatSearchSelection.type === '食记' ? '次' : '天';
+    box.innerHTML = `<div class="hm-search-summary">找到 ${groups.length} 个月 · 共 ${resultCount} ${resultUnit}</div>` +
       [...new Set(groups.map(group => group.year))].map(year =>
         '<section class="hm-search-year">' +
         `<h3 class="hm-search-year-title">${year} 年</h3>` +
