@@ -4397,7 +4397,10 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 #pvSymptomSheet .pv-picker-search{flex:none;padding:12px 0;}
 :root{--symptom-search-outline:var(--accent-mid);}
 #pvSymptomSheet .cal-sfield{gap:8px;padding:6px 6px 6px 12px;border-color:var(--symptom-search-outline);}
+/* 经期子树固定使用绿色；搜索框应取根主题色，包括通用结果样式。 */
 #pvSymptomSheet .cal-sfield:focus-within{border-color:var(--symptom-search-outline);}
+#pvSymptomSheet .cal-sfield.has-result{border-color:var(--symptom-search-outline)!important;}
+#pvSymptomSheet .cal-sfield.has-result svg{color:var(--symptom-search-outline);}
 #pvSymptomSheet .cal-sfield input{min-width:0;}
 #pvSymptomSheet [hidden]{display:none!important;}
 .pv-sym-summary{align-items:center;}
@@ -6295,7 +6298,7 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
 
 
 /* 搜索有结果时保留主题色外框，失焦后也保持。组合框只给外层描边。 */
-input.has-result:not(#mediaSearch):not(#calSearchInput):not(#hmSearchInput),
+input.has-result:not(#mediaSearch):not(#calSearchInput):not(#hmSearchInput):not(#pvPickerSearch),
 .media-search-box.has-result,
 #calViewHeat .hm-searchfield.has-result,
 .cal-sfield.has-result{border-color:var(--accent-mid)!important;}
