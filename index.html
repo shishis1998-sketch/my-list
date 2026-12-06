@@ -3080,7 +3080,9 @@ body.rel-graph-open{overflow:hidden;}body.rel-graph-open .bottombar{display:none
 }
 #nlist[data-memo-view] .memo-card.memo-stuck>.memo-head::before{
   content:"";position:absolute;z-index:-1;pointer-events:none;
-  top:calc(-1 * var(--memo-head-inset));bottom:0;
+  /* 上方含一条描边，下方补同样的内部留白，避免内容贴住吸顶标题。 */
+  top:calc(-1 * var(--memo-head-inset));
+  bottom:calc(var(--memo-border-width) - var(--memo-head-inset));
   left:calc(-1 * var(--memo-side-inset));right:calc(-1 * var(--memo-side-inset));
   background:var(--surface);border:var(--memo-border-width) solid var(--border);
   border-bottom:0;border-radius:var(--rlg) var(--rlg) 0 0;
