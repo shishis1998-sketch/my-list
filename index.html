@@ -3069,16 +3069,25 @@ body.rel-graph-open{overflow:hidden;}body.rel-graph-open .bottombar{display:none
   .memo-card{--note-card-inset:var(--sp-14);padding-top:var(--sp-6);}
 }
 .memo-card .memo-title{flex-basis:0;}
-/* 展开备忘时，标题停在滚动区顶部，并随卡片底部自然离开。 */
+/* 吸顶标题带上卡片原有的顶部留白、圆角及描边。 */
 #nlist[data-memo-view] .memo-card:has(.memo-toggle[aria-expanded="true"]){
-  overflow:visible;clip-path:none;
+  overflow:visible;
+  clip-path:inset(var(--memo-sticky-cut,0px) 0 0 round var(--rlg));
 }
 #nlist[data-memo-view] .memo-card:has(.memo-toggle[aria-expanded="true"])>.memo-head{
-  position:sticky;top:var(--memo-sticky-top,0px);z-index:5;
-  background:var(--surface);
+  position:sticky;top:calc(var(--memo-sticky-top,0px) + var(--memo-head-inset,7px));
+  z-index:5;isolation:isolate;background:var(--surface);
 }
-/* 展开卡片需要保留整张卡片作为吸顶边界，避免桌面裁切遮住标题。 */
-body.notes-mode #nlist .memo-card.note-scroll-cut:has(.memo-toggle[aria-expanded="true"]){clip-path:none;}
+#nlist[data-memo-view] .memo-card.memo-stuck>.memo-head::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  top:calc(-1 * var(--memo-head-inset));bottom:0;
+  left:calc(-1 * var(--memo-side-inset));right:calc(-1 * var(--memo-side-inset));
+  background:var(--surface);border:var(--memo-border-width) solid var(--border);
+  border-bottom:0;border-radius:var(--rlg) var(--rlg) 0 0;
+}
+body.notes-mode #nlist .memo-card.note-scroll-cut:has(.memo-toggle[aria-expanded="true"]){
+  clip-path:inset(var(--memo-sticky-cut,0px) 0 0 round var(--rlg));
+}
 body.notes-mode #nlist .memo-card.note-scroll-cut:has(.memo-toggle[aria-expanded="true"])::before{display:none;}
 
 .memo-toggle{border:0;background:transparent;padding:0;min-height:32px;text-align:left;font-family:inherit;cursor:pointer;}
@@ -21457,15 +21466,36 @@ document.addEventListener('touchstart', function(){}, {passive:true});
 (function bindMemoStickyHeader(){
   const list=document.getElementById('nlist');
   const header=document.querySelector('.content>.vhdr');
-  if(!list||!header)return;
+  const viewport=document.querySelector('.main>.content');
+  if(!list||!header||!viewport)return;
+  let frame=0;
   function update(){
+    frame=0;
     const sticky=getComputedStyle(header).position==='sticky';
     list.style.setProperty('--memo-sticky-top',
       (sticky?header.getBoundingClientRect().height:0)+'px');
+    list.querySelectorAll('.memo-card').forEach(card=>{
+      const head=card.querySelector('.memo-head');
+      const expanded=card.querySelector('.memo-toggle')?.getAttribute('aria-expanded')==='true';
+      const style=getComputedStyle(card);
+      const border=parseFloat(style.borderTopWidth)||0;
+      const inset=(parseFloat(style.paddingTop)||0)+border;
+      card.style.setProperty('--memo-head-inset',inset+'px');
+      card.style.setProperty('--memo-side-inset',((parseFloat(style.paddingLeft)||0)+border)+'px');
+      card.style.setProperty('--memo-border-width',border+'px');
+      const cut=expanded?Math.max(0,head.getBoundingClientRect().top-inset-card.getBoundingClientRect().top):0;
+      card.style.setProperty('--memo-sticky-cut',cut+'px');
+      card.classList.toggle('memo-stuck',cut>.5);
+    });
   }
-  new ResizeObserver(update).observe(header);
-  window.addEventListener('resize',update,{passive:true});
-  update();
+  function schedule(){if(!frame)frame=requestAnimationFrame(update);}
+  new ResizeObserver(schedule).observe(header);
+  new ResizeObserver(schedule).observe(list);
+  new MutationObserver(schedule).observe(list,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-expanded']});
+  window.addEventListener('scroll',schedule,{passive:true});
+  viewport.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',schedule,{passive:true});
+  schedule();
 })();
 
 // 格式条停靠可视视口底部；保持正文焦点和选区，点工具不收起键盘。
