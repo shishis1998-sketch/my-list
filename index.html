@@ -3085,6 +3085,16 @@ body.rel-graph-open{overflow:hidden;}body.rel-graph-open .bottombar{display:none
   background:var(--surface);border:var(--memo-border-width) solid var(--border);
   border-bottom:0;border-radius:var(--rlg) var(--rlg) 0 0;
 }
+/* 圆角外侧随 sticky 标题同步遮罩，避免滚动裁切晚一帧露出原卡片直边。 */
+#nlist[data-memo-view] .memo-card:has(.memo-toggle[aria-expanded="true"])>.memo-head::after{
+  content:"";position:absolute;z-index:1;pointer-events:none;
+  top:calc(-1 * var(--memo-head-inset));
+  left:calc(-1 * var(--memo-side-inset));right:calc(-1 * var(--memo-side-inset));
+  height:var(--rlg);
+  background:
+    radial-gradient(circle at bottom right,transparent var(--rlg),var(--bg) calc(var(--rlg) + .5px)) top left / var(--rlg) var(--rlg) no-repeat,
+    radial-gradient(circle at bottom left,transparent var(--rlg),var(--bg) calc(var(--rlg) + .5px)) top right / var(--rlg) var(--rlg) no-repeat;
+}
 body.notes-mode #nlist .memo-card.note-scroll-cut:has(.memo-toggle[aria-expanded="true"]){
   clip-path:inset(var(--memo-sticky-cut,0px) 0 0 round var(--rlg));
 }
