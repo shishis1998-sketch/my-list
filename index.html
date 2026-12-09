@@ -5844,12 +5844,6 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 }
 
 .desktop-note-months,.note-month-pane{display:none;}
-#desktopNoteTagFilter{display:none;}
-@media(min-width:1025px) and (pointer:fine){
-  body.notes-mode:has(#nlist[data-month-view]) #desktopNoteTagFilter{display:block;}
-  #desktopNoteTagOptions{top:44px;}
-  #desktopNoteTagFilter>summary{width:auto;padding:0 10px;gap:6px;border:1px solid var(--border);background:var(--surface);height:40px;font-size:var(--fs-caption);}
-}
 @media(min-width:1025px) and (pointer:fine){
   body.notes-mode.note-month-split:not(.cal-open) .app>.main{
     display:grid;grid-template-columns:300px minmax(0,1fr);
@@ -6701,10 +6695,6 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <span id="desktopFilterStatusLabel">全部</span>
       <svg class="app-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </button>
-    <details class="desktop-note-tags" id="desktopNoteTagFilter">
-      <summary class="desktop-note-tool" aria-label="标签筛选">标签<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 10 5 5 5-5"/></svg></summary>
-      <div class="desktop-note-tag-menu" id="desktopNoteTagOptions"></div>
-    </details>
     <button type="button" class="desktop-sort-button" id="desktopMemoFilterButton" hidden aria-haspopup="menu" aria-expanded="false" aria-controls="desktopMemoFilterMenu" onclick="toggleDesktopMemoFilter()"><span id="desktopMemoFilterLabel">分类／标签</span><svg class="app-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <button type="button" class="desktop-sort-button" id="desktopSortButton" aria-haspopup="listbox" aria-expanded="false" aria-controls="desktopSortMenu" onclick="toggleDesktopSort()"><span id="desktopSortLabel">默认排序</span><svg class="app-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <select class="ssort" onchange="onSort(this.value)">
@@ -15410,11 +15400,13 @@ function clearSearchBB(){
 }
 function syncDesktopMemoFilter(){
   const button=document.getElementById('desktopMemoFilterButton');
-  button.hidden=!isNoteMode()||curNoteSub!=='备忘';
-  const count=curFilterTags.length+(memoUncategorizedOnly?1:0);
-  document.getElementById('desktopMemoFilterLabel').textContent=count?'筛选 · '+count:'分类／标签';
+  const monthMode=noteUsesRecordDates(curNoteSub);
+  button.hidden=!isNoteMode()||!(curNoteSub==='备忘'||monthMode);
+  const selectedTags=monthMode?[...desktopNoteIndexStateForSub().tags]:curFilterTags;
+  const count=selectedTags.length+(!monthMode&&memoUncategorizedOnly?1:0);
+  document.getElementById('desktopMemoFilterLabel').textContent=count?'筛选 · '+count:(monthMode?'标签':'分类／标签');
   button.classList.toggle('has-filters',!!count);
-  button.title=count?'筛选：'+(memoUncategorizedOnly?'未分类':curFilterTags.join('、')):'筛选分类／标签';
+  button.title=count?'筛选：'+(!monthMode&&memoUncategorizedOnly?'未分类':selectedTags.join('、')):(monthMode?'筛选标签':'筛选分类／标签');
   if(button.hidden)closeDesktopMemoFilter();
   const menu=document.getElementById('desktopMemoFilterMenu');
   if(menu&&!menu.hidden)renderDesktopMemoFilter(menu);
@@ -15432,12 +15424,23 @@ function renderDesktopMemoFilter(menu){
     const text=document.createElement('span');text.textContent=label;item.append(text);
     item.onclick=()=>{action();render();menu.querySelectorAll('button').forEach(el=>{if(el.dataset.memoFilterKey===key)el.focus();});};menu.append(item);
   };
+  if(noteUsesRecordDates(curNoteSub)){
+    if(!curNoteMonth){
+      const hint=document.createElement('div');hint.className='desktop-sort-option';hint.textContent='请先选择月份';menu.append(hint);
+    }else{
+      const state=desktopNoteIndexStateForSub();
+      const tags=[...new Set(userNotes().filter(n=>n.subCat===curNoteSub&&noteMonthKey(n)===curNoteMonth).flatMap(n=>n.tags||[]))];
+      option('全部','all',!state.tags.size,()=>state.tags.clear());
+      tags.forEach(tag=>option(tag,'tag:'+tag,state.tags.has(tag),()=>{if(state.tags.has(tag))state.tags.delete(tag);else state.tags.add(tag);}));
+    }
+  }else{
   option('全部','all',!memoUncategorizedOnly&&!curFilterTags.length,()=>{memoUncategorizedOnly=false;curFilterTags=[];});
   option('未分类','uncategorized',memoUncategorizedOnly,()=>{memoUncategorizedOnly=!memoUncategorizedOnly;curFilterTags=[];});
   getAllCurrentTags().forEach(tag=>option(tag,'tag:'+tag,curFilterTags.includes(tag),()=>{
     memoUncategorizedOnly=false;
     curFilterTags=curFilterTags.includes(tag)?curFilterTags.filter(t=>t!==tag):[...curFilterTags,tag];
   }));
+  }
   if(focused)Array.from(menu.children).find(el=>el.dataset.memoFilterKey===focused)?.focus();
 }
 function toggleDesktopMemoFilter(){
@@ -18633,24 +18636,11 @@ function refreshDesktopNoteIndex(){
   renderNotes();
 }
 function syncDesktopNoteTagFilter(){
-  const menu=document.getElementById('desktopNoteTagFilter');
-  if(!isDesktopNoteIndex()){menu.open=false;return;}
-  if(!curNoteMonth){
-    document.getElementById('desktopNoteTagOptions').textContent='请先选择月份';
-    return;
-  }
-  const state=desktopNoteIndexStateForSub();
-  const tags=[...new Set(userNotes().filter(n=>n.subCat===curNoteSub&&noteMonthKey(n)===curNoteMonth).flatMap(n=>n.tags||[]))];
-  document.getElementById('desktopNoteTagOptions').innerHTML=tags.length?tags.map(tag=>`<label><input type="checkbox" value="${esc(tag)}"${state.tags.has(tag)?' checked':''} onchange="const tags=desktopNoteIndexStateForSub().tags;if(this.checked)tags.add(this.value);else tags.delete(this.value);refreshDesktopNoteIndex()">${esc(tag)}</label>`).join(''):'暂无标签';
+  syncDesktopMemoFilter();
 }
 function renderDesktopNoteIndex(groups,months){
   return `<div class="desktop-note-index"><div class="desktop-note-index-groups">${desktopNoteMonthGroups(groups,months)}</div></div>`;
 }
-document.addEventListener('click',event=>{
-  const menu=document.getElementById('desktopNoteTagFilter');
-  if(menu.open&&!menu.contains(event.target))menu.open=false;
-
-});
 
 function resetDesktopNoteMonthPane(){
   const content=document.querySelector('.main>.content');
