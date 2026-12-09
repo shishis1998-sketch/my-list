@@ -3289,19 +3289,11 @@ mark.shl{
   body.detail-open .content>.sbar{display:none;}
   body.detail-open .main>.content>.vhdr{display:flex;flex-wrap:wrap;}
   body.detail-open .content .media-month-title{font-size:var(--fs-caption);}
+  /* 行背景铺满整行，外侧圆角由列表卡片统一裁切。 */
   body.detail-open #mlist .mrow[aria-current="true"]{
-    background:var(--accent-light);border-radius:calc(var(--rlg) - 1px);
-    box-shadow:none;
+    background:var(--accent-light);
     content-visibility:visible;
   }
-  /* 选中保留浅主题色底，沿用卡片原有的浅灰描边。 */
-  body.detail-open #mlist .media-month-card:has(>.mrow:only-child[aria-current="true"]){
-    border-color:var(--border);background:var(--accent-light);
-  }
-  body.detail-open #mlist .media-month-card>.mrow:only-child[aria-current="true"]{
-    border-radius:0;box-shadow:none;background:transparent;
-  }
-  body.detail-open #mlist .mrow[aria-current="true"]::after{display:none;}
   body.detail-open .content .mrow[aria-current="true"] .cname{color:var(--accent);}
   .detail-view.open{
     grid-area:2 / 2;min-width:0;min-height:0;overflow-y:auto;
