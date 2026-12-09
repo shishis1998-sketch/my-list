@@ -18795,7 +18795,7 @@ function renderNotesContent(){
       const tags=(n.tags||[]).slice(0,3).map(t=>`<span class="ctag">${hl(t)}</span>`).join('');
       const foot=monthMode?tags+actions:`<span class="note-subcat">${esc(n.subCat||'灵感')}</span>${tags}`;
       const cardMonth=noteMonthKey(n);
-      const monthHeading=yearView&&cardMonth!==previousRecordMonth?`<h2 class="note-year-section">${Number(cardMonth.slice(5))}月 <span>${L.filter(item=>noteMonthKey(item)===cardMonth).length}条</span></h2>`:'';
+      const monthHeading=yearView&&cardMonth!==previousRecordMonth?`<h2 class="note-year-section">${Number(cardMonth.slice(5))}月</h2>`:'';
       previousRecordMonth=cardMonth;
       return `${monthHeading}<div class="note-card collect expanded${monthMode&&!desktopMonth?' note-record-card':''}" data-nid="${n.id}"${diaryMenu} onclick="toggleCollectCard('${n.id}', event)">
         ${diaryMore}${head}
