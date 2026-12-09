@@ -6241,20 +6241,26 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 
 
 #diary-format[hidden],#diary-block-editor[hidden]{display:none;}
-#diary-format{display:flex;gap:var(--sp-8);align-items:center;margin-bottom:var(--sp-12);}
-.diary-format-btn,.diary-block-add,.diary-block-remove{
+#diary-format{margin-bottom:var(--sp-12);}
+#diary-format .cvt{flex:1;min-width:0;}
+#diary-format .cvt-thumb{background:var(--accent);box-shadow:none;}
+#diary-format .cvt[aria-pressed="true"]{color:var(--on-accent);}
+@media(prefers-reduced-motion:reduce){
+  #diary-format :is(.cvt,.cvt-thumb){transition:none;}
+}
+.diary-block-add,.diary-block-remove{
   padding:var(--sp-4) var(--sp-8);border:1px solid var(--border);border-radius:var(--r);
   background:transparent;color:var(--text-secondary);font:inherit;cursor:pointer;
 }
-.diary-format-btn[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);}
 #diary-block-fields .diary-block-field{display:flex;flex-direction:column;align-items:stretch;gap:var(--sp-8);margin-bottom:var(--sp-12);}
 .diary-block-header{display:flex;align-items:center;gap:var(--sp-8);}
-.diary-block-title{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere;}
+.diary-block-title,.diary-read-heading{font:inherit;font-weight:600;}
+.diary-block-title{flex:1;min-width:0;overflow-wrap:anywhere;}
 .diary-block-header>button{flex:none;white-space:nowrap;}
 .diary-read-block + .diary-read-block{margin-top:var(--sp-16);}
 #diary-food-preview{margin-bottom:var(--sp-16);}
 #diary-food-preview .diary-food-entry :is(.rt-p,.rt-ul,.rt-h1,.rt-h2,.rt-h3){margin:0;}
-.note-preview .diary-read-heading{font:inherit;font-weight:600;margin:0 0 var(--sp-4);}
+.diary-read-heading{margin:0 0 var(--sp-4);}
 
 /* 收集 / 日记统一 zh 字体组，保留字号、字重与颜色。 */
 body.notes-mode[data-note-font="zh"]{--note-page-font:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;}
@@ -7489,9 +7495,10 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <label>子分类</label>
       <select id="nf-sub" onchange="applyMemoEditorMode()"></select>
     </div>
-    <div id="diary-format" role="group" aria-label="日记格式" hidden>
-      <button type="button" class="diary-format-btn" onclick="setDiaryBlockMode(false)">普通</button>
-      <button type="button" class="diary-format-btn" onclick="setDiaryBlockMode(true)">流水账</button>
+    <div id="diary-format" class="cal-vtoggle" role="group" aria-label="日记格式" hidden>
+      <span class="cvt-thumb" aria-hidden="true"></span>
+      <button type="button" class="cvt" aria-pressed="true" onclick="setDiaryBlockMode(false)">普通</button>
+      <button type="button" class="cvt" aria-pressed="false" onclick="setDiaryBlockMode(true)">流水账</button>
     </div>
     <div id="diary-block-editor" hidden>
       <section id="diary-food-preview" class="diary-read-block" aria-label="今日美食"></section>
@@ -20733,8 +20740,10 @@ function syncDiaryBlockEditor(){
   }
   const format=document.getElementById('diary-format');
   format.hidden=!enabled;
-  format.children[0].setAttribute('aria-pressed',String(!diaryBlockMode));
-  format.children[1].setAttribute('aria-pressed',String(diaryBlockMode));
+  format.querySelector('.cvt-thumb').classList.toggle('m',diaryBlockMode);
+  const [plainButton,blockButton]=format.querySelectorAll('button');
+  plainButton.setAttribute('aria-pressed',String(!diaryBlockMode));
+  blockButton.setAttribute('aria-pressed',String(diaryBlockMode));
   document.getElementById('diary-block-editor').hidden=!(enabled&&diaryBlockMode);
   if(enabled&&diaryBlockMode){
     document.getElementById('nf-body-group').style.display='none';
@@ -20742,8 +20751,11 @@ function syncDiaryBlockEditor(){
   }
 }
 
+let diaryModeAnimation=null;
 function setDiaryBlockMode(active){
   if(active===diaryBlockMode)return;
+  diaryModeAnimation?.cancel();
+  diaryModeAnimation=null;
   const body=document.getElementById('nf-body');
   if(active){
     const fields=document.getElementById('diary-block-fields');
@@ -20757,6 +20769,13 @@ function setDiaryBlockMode(active){
   }
   diaryBlockMode=active;
   applyMemoEditorMode();
+  const panel=document.getElementById(active?'diary-block-editor':'nf-body-group');
+  if(panel.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    diaryModeAnimation=panel.animate(
+      [{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],
+      {duration:180,easing:'cubic-bezier(.4,0,.2,1)'}
+    );
+  }
 }
 
 function applyMemoEditorMode(){
