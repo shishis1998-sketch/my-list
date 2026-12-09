@@ -18362,7 +18362,7 @@ function noteRecordWeekday(iso){
 }
 
 function noteMonthLabel(key){
-  if(/^\d{4}-all$/.test(key))return key.slice(0,4)+'年 · 全年';
+  if(/^\d{4}-all$/.test(key))return key.slice(0,4)+'年';
   const p=String(key||'').split('-');
   return p.length===2?(Number(p[0])+'年'+Number(p[1])+'月'):key;
 }
