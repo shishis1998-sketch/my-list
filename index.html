@@ -18351,6 +18351,12 @@ function noteRecordDateISO(n){
     .map(part=>String(part).padStart(2,'0')).join('-');
 }
 
+function noteRecordWeekday(iso){
+  if(!iso)return '';
+  const date=new Date(iso+'T00:00:00');
+  return Number.isFinite(date.getTime())?'周'+'日一二三四五六'[date.getDay()]:'';
+}
+
 function noteMonthLabel(key){
   const p=String(key||'').split('-');
   return p.length===2?(Number(p[0])+'年'+Number(p[1])+'月'):key;
@@ -18546,7 +18552,12 @@ function closeNoteMonthSheet(restoreFocus=false){
   if(restoreFocus&&!picker.hidden)picker.focus({preventScroll:true});
 }
 
+function noteMonthInSelectedYear(key,selected=curNoteMonth){
+  return /^\d{4}-\d{2}$/.test(key)&&!!selected&&key.slice(0,4)===selected.slice(0,4);
+}
+
 function pickNoteMonth(key){
+  if(!noteMonthInSelectedYear(key))return;
   closeNoteMonthSheet(true);
   if(key!==curNoteMonth)openNoteMonth(key);
 }
@@ -18717,7 +18728,7 @@ function renderNotesContent(){
   closeNoteMonthSheet();
   picker.hidden=!selectedMonth;
   document.getElementById('noteMonthPickerLabel').textContent=selectedMonth?noteMonthLabel(selectedMonth):'';
-  document.getElementById('noteMonthPanel').innerHTML=selectedMonth?months.map(key=>{
+  document.getElementById('noteMonthPanel').innerHTML=selectedMonth?months.filter(key=>noteMonthInSelectedYear(key,selectedMonth)).map(key=>{
     const on=key===selectedMonth;
     return `<button type="button" class="bb-sortopt cal-viewopt${on?' on':''}" aria-pressed="${on}" onclick="pickNoteMonth('${key}')">${NOTE_MONTH_ICON}<span>${noteMonthLabel(key)}</span></button>`;
   }).join(''):'';
@@ -18770,7 +18781,7 @@ function renderNotesContent(){
       const actions=hasCardMenu?'':`<button class="note-edit" onclick="event.stopPropagation();openNoteEdit('${n.id}')" title="编辑" type="button">编辑</button>
         <button class="note-act" onclick="event.stopPropagation();askDelNoteById('${n.id}')" title="删除">删除</button>`;
       const recordDate=monthMode?noteRecordDateISO(n):'';
-      const dateHeading=recordDate?`<time class="note-record-date" datetime="${recordDate}">${recordDate}</time>`:'';
+      const dateHeading=recordDate?`<time class="note-record-date" datetime="${recordDate}">${recordDate} ${noteRecordWeekday(recordDate)}</time>`:'';
       const head=desktopMonth?`<div class="note-head">${dateHeading}${titleLine}</div>`:
         monthMode?(dateHeading||titleLine?`<div class="note-head">${dateHeading}${titleLine}</div>`:''):
         `<div class="note-head">${titleLine}${actions}</div>`;
