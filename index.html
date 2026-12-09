@@ -6090,6 +6090,10 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
   #mlist .mrow>.desktop-hover-layer{border-radius:0;}
   /* The absolute hover layer stops at the padding box; fill the reserved separator border too. */
   #mlist .mrow.desktop-hover-host{background:var(--accent-light);border-bottom-color:var(--accent-light);transition:none;}
+  /* Main list and detail column share the same separators around a hovered row. */
+  #mlist .mrow.desktop-hover-host::after,
+  #mlist .mrow:has(+ .mrow.desktop-hover-host)::after,
+  #mlist .swipe-wrap-row:has(+ .swipe-wrap-row>.mrow.desktop-hover-host)>.mrow::after{display:none;}
   .desktop-hover-host:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 }
 
