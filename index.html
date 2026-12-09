@@ -6084,6 +6084,8 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
   }
   /* The list card clips the full-width hover background at its outer corners. */
   #mlist .mrow>.desktop-hover-layer{border-radius:0;}
+  /* The absolute hover layer stops at the padding box; fill the reserved separator border too. */
+  #mlist .mrow.desktop-hover-host{border-bottom-color:var(--accent-light);}
   .desktop-hover-host:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 }
 
