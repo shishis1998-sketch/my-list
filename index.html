@@ -18632,7 +18632,7 @@ function renderNoteYearGroups(groups,keys,renderMonths){
     const count=months.reduce((sum,key)=>sum+groups[key].length,0);
     return `<details class="note-year-group" data-year="${year}" data-sub="${esc(curNoteSub)}"${expanded.has(year)?' open':''} ontoggle="rememberNoteYear(this)">
       <summary class="note-year-row" onclick="toggleNoteYear(event,this)"><span class="note-month-ico" aria-hidden="true"><svg class="app-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span><span class="note-month-name">${year}年</span><span class="note-month-count">${count}</span></summary>
-      <div class="note-year-months"><button type="button" class="note-month-row" data-month="${year}-all" onclick="openNoteMonth('${year}-all',this)"><span class="note-month-ico" aria-hidden="true">${NOTE_MONTH_ICON}</span><span class="note-month-name">查看全年</span><span class="note-month-count">${count}</span></button>${renderMonths(months)}</div>
+      <div class="note-year-months"><button type="button" class="note-month-row" data-month="${year}-all" onclick="openNoteMonth('${year}-all',this)"><span class="note-month-ico" aria-hidden="true"></span><span class="note-month-name">查看全年</span><span class="note-month-count">${count}</span></button>${renderMonths(months)}</div>
     </details>`;
   }).join('');
 }
@@ -18795,7 +18795,7 @@ function renderNotesContent(){
       const cardMonth=noteMonthKey(n);
       const monthHeading=yearView&&cardMonth!==previousRecordMonth?`<h2 class="note-year-section">${Number(cardMonth.slice(5))}月 <span>${L.filter(item=>noteMonthKey(item)===cardMonth).length}条</span></h2>`:'';
       previousRecordMonth=cardMonth;
-      return `${monthHeading}<div class="note-card collect${yearView?'':' expanded'}${monthMode&&!desktopMonth?' note-record-card':''}" data-nid="${n.id}"${diaryMenu} onclick="toggleCollectCard('${n.id}', event)">
+      return `${monthHeading}<div class="note-card collect expanded${monthMode&&!desktopMonth?' note-record-card':''}" data-nid="${n.id}"${diaryMenu} onclick="toggleCollectCard('${n.id}', event)">
         ${diaryMore}${head}
         <div class="note-preview${fullBody?'':' empty'}">${fullBody||'（无内容）'}</div>
         <div class="note-foot">${foot}</div>
