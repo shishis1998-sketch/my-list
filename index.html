@@ -5553,7 +5553,11 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 #modal .frow2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-12);}
 #modal .fg{display:grid;gap:var(--sp-4);min-width:0;}
 #timeModal .time-edit-row,#noteModal .fg{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:var(--sp-12);}
-#modal .fg>label,#timeModal .time-edit-row>label,#noteModal .fg>label{margin:0;letter-spacing:0;line-height:var(--lh-normal);font-size:var(--fs-input);font-weight:600;color:var(--text-secondary);}
+#modal .fg>label,#timeModal .time-edit-row>label,#noteModal .fg>label{margin:0;}
+#modal .fg>label,#timeModal .time-edit-row>label,#noteModal .fg>label,
+#diary-block-editor :is(.diary-block-title,.diary-read-heading){
+  letter-spacing:0;line-height:var(--lh-normal);font-size:var(--fs-input);font-weight:600;color:var(--text-secondary);
+}
 #modal .fg>input,#modal .fg>select,#timeModal .time-edit-row>input,#noteModal .fg>input,#noteModal .fg>select,#noteModal .fg>textarea{min-width:0;width:100%;box-sizing:border-box;}
 #recordTagsModal .mbox{height:auto;max-height:min(70vh,100%);}
 #recordTagsModal .mbody{flex:0 1 auto;min-height:0;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));}
@@ -6258,13 +6262,15 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 #diary-block-fields .diary-block-field{display:flex;flex-direction:column;align-items:stretch;gap:var(--sp-8);margin-bottom:var(--sp-12);}
 .diary-block-header{display:flex;align-items:center;gap:var(--sp-8);}
 .diary-block-title,.diary-read-heading{font:inherit;font-weight:600;}
-#diary-block-editor :is(.diary-block-title,.diary-read-heading){color:var(--text-secondary);}
 .diary-block-title{flex:1;min-width:0;overflow-wrap:anywhere;}
 .diary-block-header>button{flex:none;white-space:nowrap;}
 .diary-read-block + .diary-read-block{margin-top:var(--sp-16);}
 #diary-food-preview{margin-bottom:var(--sp-16);}
 #diary-food-preview .diary-food-entry :is(.rt-p,.rt-ul,.rt-h1,.rt-h2,.rt-h3){margin:0;}
 .diary-read-heading{margin:0 0 var(--sp-4);}
+@media(max-width:1024px), (pointer:coarse){
+  .note-preview .diary-read-heading{color:var(--text-secondary);font-weight:700;}
+}
 
 /* 收集 / 日记统一 zh 字体组，保留字号、字重与颜色。 */
 body.notes-mode[data-note-font="zh"]{--note-page-font:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;}
