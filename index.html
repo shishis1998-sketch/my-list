@@ -817,8 +817,8 @@ body.pe-dragging{user-select:none;-webkit-user-select:none;}
 .tsugg-lbl{font-size:var(--fs-foot);color:var(--text-muted);margin-bottom:var(--sp-6);display:flex;align-items:center;gap:var(--sp-6);}
 .tsugg-lbl::before{content:'';display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--text-muted);}
 .tsugg-list{display:flex;flex-wrap:wrap;gap:var(--sp-6);}
-.tsugg{display:inline-flex;align-items:center;gap:var(--sp-4);background:var(--bg);color:var(--text-secondary);border:1px solid var(--border);border-radius:var(--rchip);padding:var(--sp-4) var(--sp-10);font-size:var(--fs-caption);font-weight:500;cursor:pointer;transition:all .15s;font-family:var(--zh);}
-.tsugg::before{content:'+';color:var(--text-muted);font-weight:700;margin-right:var(--sp-2);}
+.tsugg{display:inline-flex;align-items:center;gap:var(--sp-4);background:var(--bg);color:var(--text-secondary);border:1px solid var(--border);border-radius:999px;padding:var(--sp-4) var(--sp-10);font-size:var(--fs-caption);font-weight:500;cursor:pointer;transition:all .15s;font-family:var(--zh);}
+.tsugg.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
 .tsugg:active{transform:scale(.95);}
 .tsugg-more{background:none;border:none;cursor:pointer;color:var(--accent-mid);font-size:var(--fs-foot);font-family:var(--zh);font-weight:600;padding:var(--sp-4) var(--sp-6);}
 /* 标签管理入口 + 列表 */
@@ -16030,14 +16030,14 @@ function getSuggTags(){
 function renderTsugg(){
   const wrap=document.getElementById('tsuggWrap');
   const all=getSuggTags();
-  const avail=all.filter(t=>!curTags.includes(t));
+  const avail=[...new Set([...all,...curTags])];
   if(!avail.length){wrap.style.display='none';return;}
   wrap.style.display='';
   const cat=getCat(data.find(d=>d.id===recordTagsEditorId)?.type);
   document.getElementById('tsuggCatLbl').textContent=cat.name||'该分类';
   const LIMIT=6;
   const shown=tsuggExpanded?avail:avail.slice(0,LIMIT);
-  let html=shown.map(t=>`<button type="button" class="tsugg" onclick="pickSuggTag('${esc(t).replace(/'/g,"\\'")}')">${esc(t)}</button>`).join('');
+  let html=shown.map(t=>`<button type="button" class="tsugg${curTags.includes(t)?' on':''}" aria-pressed="${curTags.includes(t)}" onclick="pickSuggTag('${esc(t).replace(/'/g,"\\'")}')">${esc(t)}</button>`).join('');
   if(!tsuggExpanded&&avail.length>LIMIT){
     html+=`<button type="button" class="tsugg-more" onclick="tsuggExpanded=true;renderTsugg();">展开（共 ${avail.length} 个）</button>`;
   }else if(tsuggExpanded&&avail.length>LIMIT){
