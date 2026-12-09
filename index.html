@@ -3294,8 +3294,8 @@ mark.shl{
     background:var(--accent-light);
     content-visibility:visible;
   }
-  body.detail-open #mlist .mrow[aria-current="true"]::after,
-  body.detail-open #mlist .mrow:has(+ .mrow[aria-current="true"])::after{display:none;}
+  body.detail-open #mlist .mrow:is([aria-current="true"],.desktop-hover-host)::after,
+  body.detail-open #mlist .mrow:has(+ .mrow:is([aria-current="true"],.desktop-hover-host))::after{display:none;}
   body.detail-open .content .mrow[aria-current="true"] .cname{color:var(--accent);}
   .detail-view.open{
     grid-area:2 / 2;min-width:0;min-height:0;overflow-y:auto;
