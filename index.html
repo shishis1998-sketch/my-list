@@ -1997,6 +1997,7 @@ body.cal-searching .cw-card{display:none;}
 .desktop-note-index-groups .note-year-row{gap:var(--sp-8);padding-inline:var(--sp-12);}
 .desktop-note-index-groups .note-year-row .note-month-name{font-size:var(--fs-body);}
 .desktop-note-index-groups .note-year-months{gap:0;}
+.desktop-note-index-groups .note-full-year-button>.note-month-ico{display:none;}
 .desktop-note-index-groups .note-year-months .desktop-note-month-button{
   padding-inline-start:calc(var(--sp-12) + var(--note-month-icon) + var(--sp-8));
   padding-inline-end:var(--sp-12);
@@ -18633,7 +18634,7 @@ function renderNoteYearGroups(groups,keys,renderMonths){
     const count=months.reduce((sum,key)=>sum+groups[key].length,0);
     return `<details class="note-year-group" data-year="${year}" data-sub="${esc(curNoteSub)}"${expanded.has(year)?' open':''} ontoggle="rememberNoteYear(this)">
       <summary class="note-year-row" onclick="toggleNoteYear(event,this)"><span class="note-month-ico" aria-hidden="true"><svg class="app-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span><span class="note-month-name">${year}年</span><span class="note-month-count">${count}</span></summary>
-      <div class="note-year-months"><button type="button" class="note-month-row" data-month="${year}-all" onclick="openNoteMonth('${year}-all',this)"><span class="note-month-ico" aria-hidden="true"></span><span class="note-month-name">查看全年</span><span class="note-month-count">${count}</span></button>${renderMonths(months)}</div>
+      <div class="note-year-months"><button type="button" class="note-month-row note-full-year-button${isDesktopNoteIndex()?' desktop-note-month-button':''}" data-month="${year}-all" onclick="openNoteMonth('${year}-all',this)"><span class="note-month-ico" aria-hidden="true"></span><span class="note-month-name">查看全年</span><span class="note-month-count">${count}</span></button>${renderMonths(months)}</div>
     </details>`;
   }).join('');
 }
