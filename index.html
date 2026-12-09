@@ -6089,7 +6089,7 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
   /* The list card clips the full-width hover background at its outer corners. */
   #mlist .mrow>.desktop-hover-layer{border-radius:0;}
   /* The absolute hover layer stops at the padding box; fill the reserved separator border too. */
-  #mlist .mrow.desktop-hover-host{border-bottom-color:var(--accent-light);}
+  #mlist .mrow.desktop-hover-host{background:var(--accent-light);border-bottom-color:var(--accent-light);transition:none;}
   .desktop-hover-host:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 }
 
@@ -21930,7 +21930,8 @@ document.addEventListener('touchstart', function(){}, {passive:true});
     }
     target.appendChild(layer);
     const rect=layer.getBoundingClientRect();
-    if(!reduced.matches&&rect.width&&rect.height){
+    // Media rows need an immediate full-row fill beside the persistent selected row.
+    if(!target.matches('#mlist .mrow')&&!reduced.matches&&rect.width&&rect.height){
       const from=previous?{transform:`translate(${previous.x-rect.x}px,${previous.y-rect.y}px) scale(${previous.width/rect.width},${previous.height/rect.height})`,opacity:1}:{transform:'none',opacity:0};
       animation=layer.animate([from,{transform:'none',opacity:1}],{duration:previous?300:150,easing:'cubic-bezier(.34,1.2,.64,1)'});
     }
