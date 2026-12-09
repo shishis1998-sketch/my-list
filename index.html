@@ -1970,6 +1970,8 @@ body.cal-searching .cw-card{display:none;}
 /* 笔记卡片列表 */
 .note-list{display:flex;flex-direction:column;gap:var(--sp-10);}
 .note-month-card{display:flex;flex-direction:column;gap:var(--sp-10);}
+.note-year-section{position:sticky;top:0;z-index:2;margin:var(--sp-16) 0 var(--sp-8);padding:var(--sp-8) 0;background:var(--bg);font-size:var(--fs-title);}
+.note-year-section span{font-size:var(--fs-caption);font-weight:400;color:var(--text-muted);margin-left:var(--sp-8);}
 .note-year-group{min-width:0;}
 /* Accordion divide-y：仅相邻年份之间显示主题细线。 */
 .note-year-group+.note-year-group{border-top:1px solid var(--border);}
@@ -15453,7 +15455,7 @@ function renderDesktopMemoFilter(menu){
       const hint=document.createElement('div');hint.className='desktop-sort-option';hint.textContent='请先选择月份';menu.append(hint);
     }else{
       const state=desktopNoteIndexStateForSub();
-      const tags=[...new Set(userNotes().filter(n=>n.subCat===curNoteSub&&noteMonthKey(n)===curNoteMonth).flatMap(n=>n.tags||[]))];
+      const tags=[...new Set(userNotes().filter(n=>n.subCat===curNoteSub&&(curNoteMonth.endsWith('-all')?noteMonthKey(n).slice(0,4)===curNoteMonth.slice(0,4):noteMonthKey(n)===curNoteMonth)).flatMap(n=>n.tags||[]))];
       option('全部','all',!state.tags.size,()=>state.tags.clear());
       tags.forEach(tag=>option(tag,'tag:'+tag,state.tags.has(tag),()=>{if(state.tags.has(tag))state.tags.delete(tag);else state.tags.add(tag);}));
     }
@@ -18358,6 +18360,7 @@ function noteRecordWeekday(iso){
 }
 
 function noteMonthLabel(key){
+  if(/^\d{4}-all$/.test(key))return key.slice(0,4)+'年 · 全年';
   const p=String(key||'').split('-');
   return p.length===2?(Number(p[0])+'年'+Number(p[1])+'月'):key;
 }
@@ -18553,7 +18556,7 @@ function closeNoteMonthSheet(restoreFocus=false){
 }
 
 function noteMonthInSelectedYear(key,selected=curNoteMonth){
-  return /^\d{4}-\d{2}$/.test(key)&&!!selected&&key.slice(0,4)===selected.slice(0,4);
+  return /^\d{4}-(?:\d{2}|all)$/.test(key)&&!!selected&&key.slice(0,4)===selected.slice(0,4);
 }
 
 function pickNoteMonth(key){
@@ -18629,7 +18632,7 @@ function renderNoteYearGroups(groups,keys,renderMonths){
     const count=months.reduce((sum,key)=>sum+groups[key].length,0);
     return `<details class="note-year-group" data-year="${year}" data-sub="${esc(curNoteSub)}"${expanded.has(year)?' open':''} ontoggle="rememberNoteYear(this)">
       <summary class="note-year-row" onclick="toggleNoteYear(event,this)"><span class="note-month-ico" aria-hidden="true"><svg class="app-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span><span class="note-month-name">${year}年</span><span class="note-month-count">${count}</span></summary>
-      <div class="note-year-months">${renderMonths(months)}</div>
+      <div class="note-year-months"><button type="button" class="note-month-row" data-month="${year}-all" onclick="openNoteMonth('${year}-all',this)"><span class="note-month-ico" aria-hidden="true">${NOTE_MONTH_ICON}</span><span class="note-month-name">查看全年</span><span class="note-month-count">${count}</span></button>${renderMonths(months)}</div>
     </details>`;
   }).join('');
 }
@@ -18719,16 +18722,17 @@ function renderNotesContent(){
   const groups=monthMode?groupNotesByMonth(L):{};
   const months=Object.keys(groups).sort((a,b)=>curSort==='n-date-asc'?a.localeCompare(b):b.localeCompare(a));
   // 数据变化后若当前月份已经没有记录，自动退回月份总览。
-  if(monthMode&&curNoteMonth&&!groups[curNoteMonth]) curNoteMonth='';
+  if(monthMode&&curNoteMonth&&!groups[curNoteMonth]&&!(curNoteMonth.endsWith('-all')&&months.some(key=>key.slice(0,4)===curNoteMonth.slice(0,4)))) curNoteMonth='';
   const selectedMonth=monthMode?curNoteMonth:'';
   const desktopMonth=!!selectedMonth&&isDesktopNoteIndex();
-  if(selectedMonth) L=groups[selectedMonth];
+  const yearView=selectedMonth.endsWith('-all');
+  if(selectedMonth) L=yearView?months.filter(key=>noteMonthInSelectedYear(key,selectedMonth)).sort((a,b)=>b.localeCompare(a)).flatMap(key=>groups[key]):groups[selectedMonth];
   if(desktopMonth) L=filterDesktopMonthNotes(L);
   const picker=document.getElementById('noteMonthPicker');
   closeNoteMonthSheet();
   picker.hidden=!selectedMonth;
   document.getElementById('noteMonthPickerLabel').textContent=selectedMonth?noteMonthLabel(selectedMonth):'';
-  document.getElementById('noteMonthPanel').innerHTML=selectedMonth?months.filter(key=>noteMonthInSelectedYear(key,selectedMonth)).map(key=>{
+  document.getElementById('noteMonthPanel').innerHTML=selectedMonth?[selectedMonth.slice(0,4)+'-all',...months.filter(key=>noteMonthInSelectedYear(key,selectedMonth))].map(key=>{
     const on=key===selectedMonth;
     return `<button type="button" class="bb-sortopt cal-viewopt${on?' on':''}" aria-pressed="${on}" onclick="pickNoteMonth('${key}')">${NOTE_MONTH_ICON}<span>${noteMonthLabel(key)}</span></button>`;
   }).join(''):'';
@@ -18755,6 +18759,7 @@ function renderNotesContent(){
     list.innerHTML=isDesktopNoteIndex()?renderDesktopNoteIndex(groups,months):renderNoteMonthOverview(groups,months);
     return;
   }
+  let previousRecordMonth='';
   list.innerHTML=L.map(n=>{
     // 备忘子分类用结构化卡片
     if(n.subCat==='备忘') return renderMemoCard(n);
@@ -18787,7 +18792,10 @@ function renderNotesContent(){
         `<div class="note-head">${titleLine}${actions}</div>`;
       const tags=(n.tags||[]).slice(0,3).map(t=>`<span class="ctag">${hl(t)}</span>`).join('');
       const foot=monthMode?tags+actions:`<span class="note-subcat">${esc(n.subCat||'灵感')}</span>${tags}`;
-      return `<div class="note-card collect expanded${monthMode&&!desktopMonth?' note-record-card':''}" data-nid="${n.id}"${diaryMenu} onclick="toggleCollectCard('${n.id}', event)">
+      const cardMonth=noteMonthKey(n);
+      const monthHeading=yearView&&cardMonth!==previousRecordMonth?`<h2 class="note-year-section">${Number(cardMonth.slice(5))}月 <span>${L.filter(item=>noteMonthKey(item)===cardMonth).length}条</span></h2>`:'';
+      previousRecordMonth=cardMonth;
+      return `${monthHeading}<div class="note-card collect${yearView?'':' expanded'}${monthMode&&!desktopMonth?' note-record-card':''}" data-nid="${n.id}"${diaryMenu} onclick="toggleCollectCard('${n.id}', event)">
         ${diaryMore}${head}
         <div class="note-preview${fullBody?'':' empty'}">${fullBody||'（无内容）'}</div>
         <div class="note-foot">${foot}</div>
