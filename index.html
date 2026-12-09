@@ -18734,7 +18734,7 @@ function renderNotesContent(){
     const titleCls=n.title?'':' empty';
     // ── 「收集」「日记」子分类：卡片可展开/收起显示全文（默认展开），共用 collect 样式 ──
     if(n.subCat==='收集'||n.subCat==='日记'){
-      const blocks=n.subCat==='日记'&&desktopDiaryAvailable()?storedDiaryBlocks(n):null;
+      const blocks=n.subCat==='日记'?storedDiaryBlocks(n):null;
       const food=blocks?diaryFoodBody(noteRecordDateISO(n)):'';
       const displayBlocks=blocks?orderDiaryBlocks(blocks).filter(block=>block.body.trim()):null;
       if(food)displayBlocks.unshift({title:'今日美食',food});
@@ -20649,8 +20649,6 @@ function applyNoteTitleMode(){
   }
 }
 
-const desktopDiaryQuery=matchMedia('(min-width:1025px) and (pointer:fine)');
-function desktopDiaryAvailable(){return desktopDiaryQuery.matches;}
 const diaryBlockTitles=['今日新知','今日事件','今日睡眠 · 梦境'];
 
 function orderDiaryBlocks(blocks){
@@ -20724,7 +20722,7 @@ function addCustomDiaryBlock(){
 
 function resetDiaryBlockEditor(note){
   document.getElementById('diary-block-fields').replaceChildren();
-  const blocks=desktopDiaryAvailable()&&note?.subCat==='日记'?storedDiaryBlocks(note):null;
+  const blocks=note?.subCat==='日记'?storedDiaryBlocks(note):null;
   diaryBlockMode=!!blocks;
   if(!blocks)return;
   // 旧版只存有正文的分块，重新打开时补回当时被省略的默认栏目。
@@ -20733,7 +20731,7 @@ function resetDiaryBlockEditor(note){
 }
 
 function syncDiaryBlockEditor(){
-  const enabled=desktopDiaryAvailable()&&!foodEditor&&document.getElementById('nf-sub').value==='日记';
+  const enabled=!foodEditor&&document.getElementById('nf-sub').value==='日记';
   if(!enabled&&diaryBlockMode){
     document.getElementById('nf-body').value=diaryBlocksToBody(readDiaryBlocks());
     diaryBlockMode=false;
@@ -21121,7 +21119,7 @@ function saveNote(){
       if(isDiary&&diaryBlocks){
         n.diaryBlocks=diaryBlocks;
         n.diaryBlocksComplete=true;
-      }else if(!isDiary||desktopDiaryAvailable()||body!==n.body){
+      }else{
         delete n.diaryBlocks;
         delete n.diaryBlocksComplete;
       }
