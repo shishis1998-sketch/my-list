@@ -5787,17 +5787,17 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 
 /* 菜单按下反馈：松开即恢复原背景，选中态继续由 .on 控制。 */
 /* :not(:disabled) 同时排除原生禁用项与 aria-disabled 项。 */
-:is(.bb-sortopt,.people-more-item,.cal-filter-row,.chapter-action-item,
+:is(.bb-sortopt,.people-more-item,.cal-filter-row,.food-action-delete,.chapter-action-item,
     #diaryActionMenu .chapter-action-item,#calViewPeriod .home-filter-item,
     #calViewHeat .hm-filter-item,.rg-filter button,.chapter-heading-option,
     #pvCardsSheet .pv-row[role="switch"]):not(:disabled):not([aria-disabled="true"]):active{
   background:var(--menu-press-bg,var(--press));
 }
-.chapter-action-item.danger{--menu-press-bg:var(--danger-bg);}
+:is(.chapter-action-item.danger,.people-more-item.danger,.food-action-delete){--menu-press-bg:var(--danger-bg);}
 .people-more-item:is(:disabled,[aria-disabled="true"]):active{background:transparent;}
 
 /* 手机端用显式按压状态兜底 :active；离开选项或滑动时立即取消。 */
-:is(.bb-sortopt,.people-more-item,.cal-filter-row,.chapter-action-item,#diaryActionMenu .chapter-action-item,#calViewPeriod .home-filter-item,#calViewHeat .hm-filter-item,.rg-filter button,.chapter-heading-option,#pvCardsSheet .pv-row[role="switch"]):not(:disabled):not([aria-disabled="true"]).menu-pressed{
+:is(.bb-sortopt,.people-more-item,.cal-filter-row,.food-action-delete,.chapter-action-item,#diaryActionMenu .chapter-action-item,#calViewPeriod .home-filter-item,#calViewHeat .hm-filter-item,.rg-filter button,.chapter-heading-option,#pvCardsSheet .pv-row[role="switch"]):not(:disabled):not([aria-disabled="true"]).menu-pressed{
   background:var(--menu-press-bg,var(--press));
 }
 .people-more-item.menu-action-pending{pointer-events:none;}
@@ -6079,7 +6079,7 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
   .desktop-hover-position{position:relative;}
   .desktop-hover-layer{
     position:absolute;inset:0;z-index:-1;pointer-events:none;
-    border-radius:var(--r);background:var(--accent-light);
+    border-radius:var(--r);background:var(--menu-press-bg,var(--accent-light));
     transform-origin:top left;
   }
   /* The list card clips the full-width hover background at its outer corners. */
@@ -13347,7 +13347,7 @@ function peopleMenuAction(action,button,event){
 
 // 菜单触摸反馈不依赖浏览器是否触发 :active；事件委托覆盖动态生成的选项。
 (function(){
-  const selector=".bb-sortopt,.people-more-item,.cal-filter-row,.chapter-action-item,#diaryActionMenu .chapter-action-item,#calViewPeriod .home-filter-item,#calViewHeat .hm-filter-item,.rg-filter button,.chapter-heading-option,#pvCardsSheet .pv-row[role=\"switch\"]";
+  const selector=".bb-sortopt,.people-more-item,.cal-filter-row,.food-action-delete,.chapter-action-item,#diaryActionMenu .chapter-action-item,#calViewPeriod .home-filter-item,#calViewHeat .hm-filter-item,.rg-filter button,.chapter-heading-option,#pvCardsSheet .pv-row[role=\"switch\"]";
   let press=null;
   function clear(){
     if(press&&!press.el.classList.contains('menu-action-pending'))press.el.classList.remove('menu-pressed');
