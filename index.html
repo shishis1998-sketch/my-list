@@ -18747,7 +18747,7 @@ function renderNotesContent(){
     const titleCls=n.title?'':' empty';
     // ── 「收集」「日记」子分类：卡片可展开/收起显示全文（默认展开），共用 collect 样式 ──
     if(n.subCat==='收集'||n.subCat==='日记'){
-      const blocks=n.subCat==='日记'?storedDiaryBlocks(n):null;
+      const blocks=n.subCat==='日记'&&n.diaryMode!=='plain'?storedDiaryBlocks(n):null;
       const food=blocks?diaryFoodBody(noteRecordDateISO(n)):'';
       const displayBlocks=blocks?diaryBlocksWithDefaults(n,blocks):null;
       if(food)displayBlocks.unshift({title:'今日美食',food});
@@ -20688,7 +20688,7 @@ function refreshDiaryFoodPreview(){
 
 document.getElementById('nf-title').addEventListener('change',refreshDiaryFoodPreview);
 
-let diaryBlockMode=false;
+let diaryBlockMode=false,diaryBlocksInitialized=false;
 
 function diaryBlocksToBody(blocks){
   return blocks.filter(block=>block.body.trim()).map(({title,body})=>[title?'## '+title:'',body].filter(Boolean).join('\n')).join('\n\n');
@@ -20698,7 +20698,7 @@ function storedDiaryBlocks(note){
   const blocks=note?.diaryBlocks;
   // 正文保留通用格式，其他设备改过正文后以正文为准。
   return Array.isArray(blocks)&&blocks.every(block=>block&&typeof block.title==='string'&&typeof block.body==='string')&&
-    diaryBlocksToBody(blocks)===(note.body||'')?blocks:null;
+    (note.diaryMode==='plain'||diaryBlocksToBody(blocks)===(note.body||''))?blocks:null;
 }
 
 function readDiaryBlocks(){
@@ -20736,8 +20736,10 @@ function addCustomDiaryBlock(){
 function resetDiaryBlockEditor(note){
   document.getElementById('diary-block-fields').replaceChildren();
   const blocks=note?.subCat==='日记'?storedDiaryBlocks(note):null;
-  diaryBlockMode=!!blocks;
+  diaryBlocksInitialized=!!blocks;
+  diaryBlockMode=!!blocks&&note.diaryMode!=='plain';
   if(!blocks)return;
+  if(diaryBlockMode)document.getElementById('nf-body').value=note.diaryPlainBody||'';
   diaryBlocksWithDefaults(note,blocks).forEach(block=>addDiaryBlock(block));
 }
 
@@ -20749,10 +20751,7 @@ function diaryBlocksWithDefaults(note,blocks){
 
 function syncDiaryBlockEditor(){
   const enabled=!foodEditor&&document.getElementById('nf-sub').value==='日记';
-  if(!enabled&&diaryBlockMode){
-    document.getElementById('nf-body').value=diaryBlocksToBody(readDiaryBlocks());
-    diaryBlockMode=false;
-  }
+
   const format=document.getElementById('diary-format');
   format.hidden=!enabled;
   document.getElementById('nm-title').hidden=enabled;
@@ -20772,16 +20771,9 @@ function setDiaryBlockMode(active){
   if(active===diaryBlockMode)return;
   diaryModeAnimation?.cancel();
   diaryModeAnimation=null;
-  const body=document.getElementById('nf-body');
-  if(active){
-    const fields=document.getElementById('diary-block-fields');
-    if(!fields.childElementCount||body.value!==diaryBlocksToBody(readDiaryBlocks())){
-      fields.replaceChildren();
-      diaryBlockTitles.forEach(title=>addDiaryBlock({title}));
-      if(body.value.trim())addDiaryBlock({body:body.value});
-    }
-  }else{
-    body.value=diaryBlocksToBody(readDiaryBlocks());
+  if(active&&!diaryBlocksInitialized){
+    diaryBlockTitles.forEach(title=>addDiaryBlock({title}));
+    diaryBlocksInitialized=true;
   }
   diaryBlockMode=active;
   applyMemoEditorMode();
@@ -21059,7 +21051,8 @@ function noteFormSnap(){
     title:document.getElementById('nf-title').value,
     sub:document.getElementById('nf-sub').value,
     body:document.getElementById('nf-body').value,
-    diaryBlocks:diaryBlockMode?readDiaryBlocks():null,
+    diaryBlockMode,
+    diaryBlocks:diaryBlocksInitialized?readDiaryBlocks():null,
     username:document.getElementById('mf-username').value,
     password:document.getElementById('mf-password').value,
     note:document.getElementById('mf-note').value,
@@ -21106,7 +21099,14 @@ function saveNote(){
   const isMemo=(sub==='备忘');
   const now=Date.now();
   let body='', fields=null, customFields=null, localOnly=false;
-  const diaryBlocks=diaryBlockMode?readDiaryBlocks():null;
+  const plainBody=document.getElementById('nf-body').value;
+  const diaryBlocks=diaryBlocksInitialized?readDiaryBlocks():null;
+  const diaryData=isDiary&&diaryBlocks?{
+    diaryBlocks,
+    diaryBlocksComplete:true,
+    diaryMode:diaryBlockMode?'blocks':'plain',
+    diaryPlainBody:plainBody
+  }:null;
   if(isMemo){
     fields={
       username:document.getElementById('mf-username').value,
@@ -21123,7 +21123,7 @@ function saveNote(){
     const anyFieldFilled=!!(fields.username||fields.password||fields.note||customFields.length);
     if(!title&&!anyFieldFilled){toast('标题和内容不能都为空');return false;}
   }else{
-    body=diaryBlocks?diaryBlocksToBody(diaryBlocks):document.getElementById('nf-body').value;
+    body=diaryBlockMode&&diaryBlocks?diaryBlocksToBody(diaryBlocks):plainBody;
     if(!title&&!body.trim()){toast('标题和正文不能都为空');return false;}
   }
   if(editNoteId){
@@ -21134,12 +21134,12 @@ function saveNote(){
       n.subCat=sub;
       n.tags=curNoteTags.slice();
       n.updatedAt=now;
-      if(isDiary&&diaryBlocks){
-        n.diaryBlocks=diaryBlocks;
-        n.diaryBlocksComplete=true;
-      }else{
+      if(diaryData)Object.assign(n,diaryData);
+      else{
         delete n.diaryBlocks;
         delete n.diaryBlocksComplete;
+        delete n.diaryMode;
+        delete n.diaryPlainBody;
       }
       if(isMemo){
         n.fields=fields;
@@ -21166,10 +21166,7 @@ function saveNote(){
     }else{
       newNote.body=body;
     }
-    if(isDiary&&diaryBlocks){
-      newNote.diaryBlocks=diaryBlocks;
-      newNote.diaryBlocksComplete=true;
-    }
+    if(diaryData)Object.assign(newNote,diaryData);
     if(foodEditor)newNote.calendarId='food';
     notes.unshift(newNote);
     // 新增后把 editNoteId 切换到刚创建的笔记，以便继续编辑
