@@ -20626,7 +20626,8 @@ function memoCopy(e,noteId,key){
   const btn=e.currentTarget; // 事件结束后 currentTarget 会清空，必须在异步复制前保存。
   navigator.clipboard.writeText(value).then(()=>{
     if(!btn)return;
-    const orig=btn.innerHTML;
+    // 只恢复复制图标，避免把临时悬停背景层重新插回按钮。
+    const orig=MEMO_ICON.copy;
     btn.innerHTML=MEMO_ICON.check;
     btn.classList.add('copied');
     setTimeout(()=>{btn.innerHTML=orig;btn.classList.remove('copied');},1200);
