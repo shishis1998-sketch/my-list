@@ -6241,8 +6241,9 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 
 
 #diary-format[hidden],#diary-block-editor[hidden]{display:none;}
-#diary-format{margin-bottom:var(--sp-12);}
-#diary-format .cvt{flex:1;min-width:0;}
+#diary-block-editor{margin-bottom:var(--sp-14);}
+#diary-format{justify-self:center;width:min(100%,148px);box-sizing:border-box;}
+#diary-format .cvt{flex:1;min-width:0;padding-inline:0;}
 #diary-format .cvt-thumb{background:var(--accent);box-shadow:none;}
 #diary-format .cvt[aria-pressed="true"]{color:var(--on-accent);}
 @media(prefers-reduced-motion:reduce){
@@ -6255,6 +6256,7 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 #diary-block-fields .diary-block-field{display:flex;flex-direction:column;align-items:stretch;gap:var(--sp-8);margin-bottom:var(--sp-12);}
 .diary-block-header{display:flex;align-items:center;gap:var(--sp-8);}
 .diary-block-title,.diary-read-heading{font:inherit;font-weight:600;}
+#diary-block-editor :is(.diary-block-title,.diary-read-heading){color:var(--text-secondary);}
 .diary-block-title{flex:1;min-width:0;overflow-wrap:anywhere;}
 .diary-block-header>button{flex:none;white-space:nowrap;}
 .diary-read-block + .diary-read-block{margin-top:var(--sp-16);}
@@ -7484,6 +7486,11 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     <div class="mhdr">
       <button type="button" class="note-modal-action" onclick="cancelNoteModal()">取消</button>
       <div class="mtitle" id="nm-title">新建笔记</div>
+      <div id="diary-format" class="cal-vtoggle" data-hover="off" role="group" aria-label="日记格式" hidden>
+        <span class="cvt-thumb" aria-hidden="true"></span>
+        <button type="button" class="cvt" aria-pressed="true" onclick="setDiaryBlockMode(false)">普通</button>
+        <button type="button" class="cvt" aria-pressed="false" onclick="setDiaryBlockMode(true)">流水账</button>
+      </div>
       <button type="button" class="note-modal-action note-modal-done" onclick="completeNoteModal()">完成</button>
     </div>
     <div class="mbody">
@@ -7494,11 +7501,6 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     <div class="fg" id="nf-sub-group">
       <label>子分类</label>
       <select id="nf-sub" onchange="applyMemoEditorMode()"></select>
-    </div>
-    <div id="diary-format" class="cal-vtoggle" role="group" aria-label="日记格式" hidden>
-      <span class="cvt-thumb" aria-hidden="true"></span>
-      <button type="button" class="cvt" aria-pressed="true" onclick="setDiaryBlockMode(false)">普通</button>
-      <button type="button" class="cvt" aria-pressed="false" onclick="setDiaryBlockMode(true)">流水账</button>
     </div>
     <div id="diary-block-editor" hidden>
       <section id="diary-food-preview" class="diary-read-block" aria-label="今日美食"></section>
@@ -18736,12 +18738,12 @@ function renderNotesContent(){
     if(n.subCat==='收集'||n.subCat==='日记'){
       const blocks=n.subCat==='日记'?storedDiaryBlocks(n):null;
       const food=blocks?diaryFoodBody(noteRecordDateISO(n)):'';
-      const displayBlocks=blocks?orderDiaryBlocks(blocks).filter(block=>block.body.trim()):null;
+      const displayBlocks=blocks?diaryBlocksWithDefaults(n,blocks):null;
       if(food)displayBlocks.unshift({title:'今日美食',food});
       const fullBody=displayBlocks
         ? displayBlocks.map(({title,body,food})=>`<section class="diary-read-block">
             ${title?`<h3 class="diary-read-heading">${hl(title)}</h3>`:''}
-            ${food||renderRich(body,{preserveBlankLines:true})}
+            ${food||renderRich(body.trim()?body:'无',{preserveBlankLines:true})}
           </section>`).join('')
         : renderRich(n.body||'',{preserveBlankLines:true});
       const hasCardMenu=n.subCat==='日记'||n.subCat==='收集';
@@ -20725,9 +20727,13 @@ function resetDiaryBlockEditor(note){
   const blocks=note?.subCat==='日记'?storedDiaryBlocks(note):null;
   diaryBlockMode=!!blocks;
   if(!blocks)return;
-  // 旧版只存有正文的分块，重新打开时补回当时被省略的默认栏目。
+  diaryBlocksWithDefaults(note,blocks).forEach(block=>addDiaryBlock(block));
+}
+
+function diaryBlocksWithDefaults(note,blocks){
+  // 旧版只保存有正文的分块，补回当时被省略的默认栏目。
   const missingTitles=note.diaryBlocksComplete?[]:diaryBlockTitles.filter(title=>!blocks.some(block=>block.title===title));
-  orderDiaryBlocks([...blocks,...missingTitles.map(title=>({title}))]).forEach(block=>addDiaryBlock(block));
+  return orderDiaryBlocks([...blocks,...missingTitles.map(title=>({title,body:''}))]);
 }
 
 function syncDiaryBlockEditor(){
@@ -20738,6 +20744,7 @@ function syncDiaryBlockEditor(){
   }
   const format=document.getElementById('diary-format');
   format.hidden=!enabled;
+  document.getElementById('nm-title').hidden=enabled;
   format.querySelector('.cvt-thumb').classList.toggle('m',diaryBlockMode);
   const [plainButton,blockButton]=format.querySelectorAll('button');
   plainButton.setAttribute('aria-pressed',String(!diaryBlockMode));
