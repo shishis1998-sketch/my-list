@@ -6255,7 +6255,7 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 .diary-format-btn[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);}
 #diary-block-fields .diary-block-field{display:flex;flex-direction:column;align-items:stretch;gap:var(--sp-8);margin-bottom:var(--sp-12);}
 .diary-block-header{display:flex;align-items:center;gap:var(--sp-8);}
-.diary-block-header>input{flex:1;min-width:0;}
+.diary-block-title{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere;}
 .diary-block-header>button{flex:none;white-space:nowrap;}
 .diary-read-block + .diary-read-block{margin-top:var(--sp-16);}
 #diary-food-preview{margin-bottom:var(--sp-16);}
@@ -7506,7 +7506,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     <div id="diary-block-editor" hidden>
       <section id="diary-food-preview" class="diary-read-block" aria-label="今日美食"></section>
       <div id="diary-block-fields"></div>
-      <button type="button" class="diary-block-add" onclick="addDiaryBlock().focus()">＋ 添加分块</button>
+      <button type="button" class="diary-block-add" onclick="addCustomDiaryBlock()">＋ 添加分块</button>
     </div>
     <div class="fg" id="nf-body-group">
       <label>正文</label>
@@ -18739,11 +18739,8 @@ function renderNotesContent(){
     if(n.subCat==='收集'||n.subCat==='日记'){
       const blocks=n.subCat==='日记'&&desktopDiaryAvailable()?storedDiaryBlocks(n):null;
       const food=blocks?diaryFoodBody(noteRecordDateISO(n)):'';
-      const displayBlocks=blocks?.filter(block=>block.body.trim());
-      if(food){
-        const bookIndex=displayBlocks.findIndex(block=>block.title==='今日书账');
-        displayBlocks.splice(bookIndex+1,0,{title:'今日美食',food});
-      }
+      const displayBlocks=blocks?orderDiaryBlocks(blocks).filter(block=>block.body.trim()):null;
+      if(food)displayBlocks.unshift({title:'今日美食',food});
       const fullBody=displayBlocks
         ? displayBlocks.map(({title,body,food})=>`<section class="diary-read-block">
             ${title?`<h3 class="diary-read-heading">${hl(title)}</h3>`:''}
@@ -20659,6 +20656,14 @@ const desktopDiaryQuery=matchMedia('(min-width:1025px) and (pointer:fine)');
 function desktopDiaryAvailable(){return desktopDiaryQuery.matches;}
 const diaryBlockTitles=['今日新知','今日事件','今日睡眠 · 梦境'];
 
+function orderDiaryBlocks(blocks){
+  const rank=title=>{
+    const index=diaryBlockTitles.indexOf(title);
+    return index<0?diaryBlockTitles.length:index;
+  };
+  return blocks.slice().sort((a,b)=>rank(a.title)-rank(b.title));
+}
+
 function diaryFoodBody(isoDate){
   if(!isoDate)return '';
   return foodNotes(isoDate.replace(/-/g,'/')).filter(note=>note.body?.trim()).map(note=>
@@ -20690,7 +20695,7 @@ function storedDiaryBlocks(note){
 
 function readDiaryBlocks(){
   return Array.from(document.querySelectorAll('#diary-block-fields .diary-block-field'),field=>{
-    const title=field.querySelector('input').value.trim(),body=field.querySelector('textarea').value;
+    const title=field.dataset.blockTitle,body=field.querySelector('textarea').value;
     return {title,body};
   });
 }
@@ -20699,18 +20704,25 @@ function addDiaryBlock({title='',body=''}={}){
   const field=document.createElement('div');
   field.className='diary-block-field fg';
   field.innerHTML=`<div class="diary-block-header">
-      <input type="text" aria-label="分块标题" placeholder="分块标题">
+      <span class="diary-block-title"></span>
       <button type="button" class="diary-block-remove" aria-label="移除此分块" title="移除此分块">移除</button>
     </div>
     <textarea rows="3" aria-label="分块正文" placeholder="写点什么…"></textarea>`;
-  const input=field.querySelector('input'),textarea=field.querySelector('textarea');
-  input.value=title;
+  const textarea=field.querySelector('textarea');
+  field.dataset.blockTitle=title;
+  field.querySelector('.diary-block-title').textContent=title||'正文';
+  textarea.setAttribute('aria-label',title||'正文');
   textarea.value=body;
   field.querySelector('button').onclick=()=>{
     if(!textarea.value.trim()||confirm('移除这个分块及其正文？'))field.remove();
   };
   document.getElementById('diary-block-fields').append(field);
-  return input;
+  return textarea;
+}
+
+function addCustomDiaryBlock(){
+  const title=prompt('输入分块标题')?.trim();
+  if(title)addDiaryBlock({title}).focus();
 }
 
 function resetDiaryBlockEditor(note){
@@ -20720,7 +20732,7 @@ function resetDiaryBlockEditor(note){
   if(!blocks)return;
   // 旧版只存有正文的分块，重新打开时补回当时被省略的默认栏目。
   const missingTitles=note.diaryBlocksComplete?[]:diaryBlockTitles.filter(title=>!blocks.some(block=>block.title===title));
-  [...blocks,...missingTitles.map(title=>({title}))].forEach(block=>addDiaryBlock(block));
+  orderDiaryBlocks([...blocks,...missingTitles.map(title=>({title}))]).forEach(block=>addDiaryBlock(block));
 }
 
 function syncDiaryBlockEditor(){
@@ -20747,8 +20759,8 @@ function setDiaryBlockMode(active){
     const fields=document.getElementById('diary-block-fields');
     if(!fields.childElementCount||body.value!==diaryBlocksToBody(readDiaryBlocks())){
       fields.replaceChildren();
-      if(body.value.trim())addDiaryBlock({body:body.value});
       diaryBlockTitles.forEach(title=>addDiaryBlock({title}));
+      if(body.value.trim())addDiaryBlock({body:body.value});
     }
   }else{
     body.value=diaryBlocksToBody(readDiaryBlocks());
