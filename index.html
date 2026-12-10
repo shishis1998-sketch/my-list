@@ -6531,6 +6531,9 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 #nfKeyboardToolbar{display:none;}
 #nfKeyboardToolbar #nf-toolbar-tags[hidden]{display:none;}
 #nfKeyboardToolbar.is-visible{display:flex;}
+#nfKeyboardToolbar.tags-only{justify-content:flex-end;}
+#nfKeyboardToolbar.tags-only > :not(#nf-toolbar-tags),
+#noteModal.dated-note-editor #noteTagsAdd{display:none;}
 #nfKeyboardToolbar{gap:6px;align-items:center;}
 #nfKeyboardToolbar .nf-format-group{display:flex;align-items:center;flex:1;min-width:0;height:36px;overflow:hidden;border:1px solid var(--border);border-radius:999px;background:var(--surface);}
 #nfKeyboardToolbar .fmt-btn{position:relative;min-width:0;height:34px;padding:0 8px;border:0;background:transparent;color:var(--accent);font-size:18px;box-shadow:none;}
@@ -7569,7 +7572,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
         </div>
         <button type="button" class="fmt-btn" id="nf-undo" onclick="noteBodyHistoryStep(-1)" title="撤销" aria-label="撤销" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5-5 5 5 5"/><path d="M4 10h10a6 6 0 0 1 0 12"/></svg></button>
         <button type="button" class="fmt-btn" id="nf-redo" onclick="noteBodyHistoryStep(1)" title="重做" aria-label="重做" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 5 5-5 5"/><path d="M20 10H10a6 6 0 0 0 0 12"/></svg></button>
-        <button type="button" class="fmt-btn" id="nf-toolbar-tags" title="选择标签" aria-label="选择标签" aria-haspopup="dialog" onclick="openNoteTagPicker()" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13 13 20a2 2 0 0 1-3 0L3 13V4h9l8 6a2 2 0 0 1 0 3Z"/><circle cx="7.5" cy="8" r="1"/></svg></button>
+        <button type="button" class="fmt-btn" id="nf-toolbar-tags" title="选择标签" aria-label="选择标签" aria-haspopup="dialog" onclick="openNoteTagPicker()" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="translate(24 0) scale(-1 1)" fill="currentColor" d="M21.41 11.41 12.59 2.59C12.22 2.22 11.71 2 11.17 2H4a2 2 0 0 0-2 2v7.17c0 .54.22 1.05.59 1.42l8.82 8.82a2 2 0 0 0 2.83 0l7.17-7.17a2 2 0 0 0 0-2.83ZM12.83 20 4 11.17V4h7.17L20 12.83 12.83 20ZM6.5 5A1.5 1.5 0 1 0 6.5 8a1.5 1.5 0 0 0 0-3Z" stroke="none"/></svg></button>
         <span class="fmt-hint">选中文字后点按钮加格式</span>
       </div>
     </div>
@@ -21409,7 +21412,8 @@ function openNoteTagPicker(){
 function closeNoteTagPicker(){
   noteTagPicker.classList.remove('open');
   document.getElementById('noteModal').inert=false;
-  document.getElementById('noteTagsAdd').focus({preventScroll:true});
+  const dated=document.getElementById('noteModal').classList.contains('dated-note-editor');
+  document.getElementById(dated?'nf-toolbar-tags':'noteTagsAdd').focus({preventScroll:true});
 }
 function saveNoteTagPicker(){
   selectTypedNoteTag();
@@ -21909,17 +21913,23 @@ document.addEventListener('touchstart', function(){}, {passive:true});
   const editing=modal.classList.contains('open')&&modal.classList.contains('stacked-editor')&&
    !modal.inert&&document.activeElement===ta;
   const show=editing&&(!mobile||document.body.classList.contains('kb-open'));
-  const gap=modal.classList.contains('dated-note-editor')?8:0;
-  toolbar.classList.toggle('is-visible',show);
-  toolbar.classList.toggle('keyboard-docked',show&&mobile);
-  modal.classList.toggle('note-toolbar-open',show&&mobile);
-  if(show&&mobile){
+  const dated=modal.classList.contains('dated-note-editor');
+  const tagsOnly=dated&&modal.classList.contains('open')&&!show;
+  const docked=show&&mobile;
+  const gap=dated?8:0;
+  toolbar.classList.toggle('is-visible',show||tagsOnly);
+  toolbar.classList.toggle('tags-only',tagsOnly);
+  toolbar.classList.toggle('keyboard-docked',docked);
+  modal.classList.toggle('note-toolbar-open',docked);
+  if(docked){
    if(toolbar.parentElement!==document.body)document.body.append(toolbar);
    toolbar.style.top=Math.max(0,(vv?vv.offsetTop+vv.height:window.innerHeight)-44-gap)+'px';
    toolbar.style.left=(vv?vv.offsetLeft:0)+'px';
    toolbar.style.width=(vv?vv.width:window.innerWidth)+'px';
   }else{
-   if(toolbar.parentElement!==home)home.append(toolbar);
+   if(dated){
+    if(home.nextElementSibling!==toolbar)home.after(toolbar);
+   }else if(toolbar.parentElement!==home)home.append(toolbar);
    toolbar.style.removeProperty('top');toolbar.style.removeProperty('left');toolbar.style.removeProperty('width');
   }
  }
