@@ -4326,6 +4326,9 @@ body:has(#calViewPeriod.pv-sym-searching) #pvEditFab{display:none!important;}
 body.cal-view-period #pvEditFab{display:grid;}
 body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 #foodAddBtn{background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 46%,rgba(0,0,0,.20)),var(--accent);}
+@media (hover:hover) and (pointer:fine){
+  #foodAddBtn:hover{background:var(--accent-light);color:var(--accent);}
+}
 #pvEditFab[hidden]{display:none !important;}
 #pvEditFab:active,#foodAddBtn:active{transform:scale(.92);}
 #pvEditFab svg,#foodAddBtn svg{width:20px;height:20px;}
@@ -7137,7 +7140,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     <line x1="5" y1="12" x2="19" y2="12"/>
   </svg>
 </button>
-<button type="button" class="pv-edit-fab" id="foodAddBtn" aria-label="添加食记" title="添加食记"
+<button type="button" class="pv-edit-fab" id="foodAddBtn" data-hover="off" aria-label="添加食记" title="添加食记"
   onclick="openFoodEntry()">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
     <line x1="12" y1="5" x2="12" y2="19"/>
