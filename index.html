@@ -879,6 +879,17 @@ body.pe-dragging{user-select:none;-webkit-user-select:none;}
 .vault-lock-input:focus{border-color:var(--accent);}
 .vault-lock-confirm[hidden]{display:none;}
 .vault-lock-error{min-height:20px;margin-top:8px;color:var(--danger);font-size:var(--fs-caption);text-align:center;}
+.vault-lock-keypad[hidden],.vault-lock-mobile-unlock .vault-lock-fields[hidden],
+.vault-lock-mobile-unlock .vault-lock-btn[hidden]{display:none;}
+.vault-lock-mobile-unlock{overflow:auto;align-items:safe center;padding:16px;}
+.vault-lock-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:6px auto 24px;}
+.vault-lock-dots span{width:12px;height:12px;border:1px solid var(--text-secondary);border-radius:50%;}
+.vault-lock-dots .filled{background:var(--accent);border-color:var(--accent);}
+.vault-lock-keys{display:grid;grid-template-columns:repeat(3,minmax(0,58px));justify-content:center;gap:8px 16px;}
+.vault-lock-keys button{width:100%;aspect-ratio:1;border:1px solid var(--border);border-radius:50%;background:var(--surface);color:var(--text-primary);font:inherit;font-size:22px;cursor:pointer;touch-action:manipulation;}
+.vault-lock-keys button:active{background:var(--accent-light);color:var(--accent);}
+.vault-lock-keys button svg{width:22px;height:22px;vertical-align:middle;}
+.vault-lock-switch{display:block;min-height:44px;margin:4px auto 0;padding:0 12px;border:0;background:transparent;color:var(--accent);font:inherit;font-size:var(--fs-caption);cursor:pointer;}
 .vault-lock-btn{width:100%;height:42px;margin-top:10px;border:0;border-radius:var(--r);background:var(--accent);color:var(--on-accent);font:inherit;font-size:var(--fs-body);font-weight:700;cursor:pointer;}
 
 /* 滚动条：滑起来才出现，停下就收起（同 macOS 的浮层滚动条）。
@@ -7831,9 +7842,14 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     </div>
     <div class="vault-lock-title" id="vaultLockTitle">解锁 My List</div>
     <div class="vault-lock-text" id="vaultLockText">输入云同步 PIN，解密这台设备上的数据。</div>
-    <div class="vault-lock-fields">
+    <div class="vault-lock-fields" id="vaultLockFields">
       <input class="vault-lock-input" id="vaultLockPin" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="PIN码">
       <input class="vault-lock-input vault-lock-confirm" id="vaultLockConfirm" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="再次输入PIN码" hidden>
+    </div>
+    <div class="vault-lock-keypad" id="vaultLockKeypad" hidden>
+      <div class="vault-lock-dots" id="vaultLockDots" role="status" aria-label="已输入 0 位"></div>
+      <div class="vault-lock-keys" id="vaultLockKeys" role="group" aria-label="PIN 数字键盘"></div>
+      <button class="vault-lock-switch" id="vaultLockUseText" type="button">使用系统键盘</button>
     </div>
     <div class="vault-lock-error" id="vaultLockError" aria-live="polite"></div>
     <button class="vault-lock-btn" id="vaultLockBtn" type="submit">解锁</button>
@@ -11449,29 +11465,119 @@ async function rekeyLocalVault(pin){
 }
 
 let _vaultPromptResolve=null;
-function askVaultPin(mode,message,errorMessage){
+const vaultLockForm=document.getElementById('vaultLockForm');
+const vaultLockPin=document.getElementById('vaultLockPin');
+const vaultLockFields=document.getElementById('vaultLockFields');
+const vaultLockKeypad=document.getElementById('vaultLockKeypad');
+const vaultLockDots=document.getElementById('vaultLockDots');
+const vaultLockKeys=document.getElementById('vaultLockKeys');
+const vaultLockBtn=document.getElementById('vaultLockBtn');
+const vaultLockError=document.getElementById('vaultLockError');
+
+function isVaultPhone(){
+  return navigator.userAgentData?.mobile===true||/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent);
+}
+
+function renderVaultDigits(){
+  const length=vaultLockPin.value.length;
+  vaultLockDots.replaceChildren(...Array.from({length:Math.max(4,length)},(_,index)=>{
+    const dot=document.createElement('span');
+    dot.classList.toggle('filled',index<length);
+    dot.setAttribute('aria-hidden','true');
+    return dot;
+  }));
+  vaultLockDots.setAttribute('aria-label',`已输入 ${length} 位`);
+  vaultLockBtn.hidden=length===0;
+}
+
+for(const key of ['1','2','3','4','5','6','7','8','9','','0','delete']){
+  const element=document.createElement(key?'button':'span');
+  if(key){
+    element.type='button';
+    element.dataset.key=key;
+    if(key==='delete'){
+      element.setAttribute('aria-label','删除最后一位');
+      element.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h12v14H9l-7-7zM12 9l6 6m0-6-6 6"/></svg>';
+    }else{
+      element.textContent=key;
+    }
+  }
+  vaultLockKeys.append(element);
+}
+
+function enterVaultDigit(key){
+  if(!_vaultPromptResolve||vaultLockKeypad.hidden)return;
+  const previous=vaultLockPin.value;
+  vaultLockPin.value=key==='delete'?previous.slice(0,-1):previous+key;
+  vaultLockError.textContent='';
+  renderVaultDigits();
+  clearTimeout(_vaultPromptResolve.autoSubmit);
+  if(key!=='delete'&&vaultLockPin.value.length===4){
+    _vaultPromptResolve.autoSubmit=setTimeout(()=>finishVaultPrompt(true),250);
+  }
+}
+
+vaultLockKeys.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(button)enterVaultDigit(button.dataset.key);
+});
+vaultLockForm.addEventListener('keydown',event=>{
+  if(vaultLockKeypad.hidden||event.ctrlKey||event.metaKey||event.altKey)return;
+  if(!/^[0-9]$/.test(event.key)&&event.key!=='Backspace')return;
+  event.preventDefault();
+  enterVaultDigit(event.key==='Backspace'?'delete':event.key);
+});
+document.getElementById('vaultLockUseText').addEventListener('click',()=>{
+  if(!_vaultPromptResolve)return;
+  clearTimeout(_vaultPromptResolve.autoSubmit);
+  vaultLockKeypad.hidden=true;
+  vaultLockFields.hidden=false;
+  vaultLockBtn.hidden=false;
+  vaultLockError.textContent='';
+  vaultLockPin.focus();
+});
+
+function askVaultPin(mode,message,errorMessage,continuedPin=''){
   const lock=document.getElementById('vaultLock');
   const create=mode==='create';
   document.getElementById('vaultLockTitle').textContent=create?'设置本机加密PIN':'解锁 My List';
   document.getElementById('vaultLockText').textContent=message||
     (create?'设置后，本机只保存密文。PIN不会写入设备，忘记后无法恢复数据。':'输入PIN，解密这台设备上的数据。');
-  document.getElementById('vaultLockBtn').textContent=create?'加密并进入':'解锁';
-  const pin=document.getElementById('vaultLockPin'),confirmPin=document.getElementById('vaultLockConfirm');
-  pin.value='';confirmPin.value='';confirmPin.hidden=!create;
-  document.getElementById('vaultLockError').textContent=errorMessage||'';
+  const mobileUnlock=!create&&isVaultPhone();
+  lock.classList.toggle('vault-lock-mobile-unlock',mobileUnlock);
+  vaultLockBtn.textContent=create?'加密并进入':'解锁';
+  const confirmPin=document.getElementById('vaultLockConfirm');
+  vaultLockPin.value=continuedPin;confirmPin.value='';confirmPin.hidden=!create;
+  vaultLockFields.hidden=mobileUnlock;
+  vaultLockKeypad.hidden=!mobileUnlock;
+  vaultLockBtn.hidden=false;
+  vaultLockBtn.disabled=false;
+  vaultLockKeypad.inert=false;
+  if(mobileUnlock)renderVaultDigits();
+  vaultLockError.textContent=errorMessage||'';
   lock.hidden=false;
-  setTimeout(()=>pin.focus(),50);
+  if(!mobileUnlock)setTimeout(()=>vaultLockPin.focus(),50);
+  else if(!vaultLockForm.contains(document.activeElement))vaultLockKeys.firstElementChild.focus({preventScroll:true});
   return new Promise(resolve=>{_vaultPromptResolve={resolve,mode};});
 }
-document.getElementById('vaultLockForm').addEventListener('submit',e=>{
-  e.preventDefault();
+
+function finishVaultPrompt(automatic){
   if(!_vaultPromptResolve)return;
-  const pin=document.getElementById('vaultLockPin').value;
+  const pin=vaultLockPin.value;
   const again=document.getElementById('vaultLockConfirm').value;
-  const error=document.getElementById('vaultLockError');
-  if(!pin){error.textContent='请输入PIN码';return;}
-  if(_vaultPromptResolve.mode==='create'&&pin!==again){error.textContent='两次输入的PIN码不一致';return;}
-  const done=_vaultPromptResolve;_vaultPromptResolve=null;done.resolve(pin);
+  if(!pin){vaultLockError.textContent='请输入PIN码';return;}
+  if(_vaultPromptResolve.mode==='create'&&pin!==again){vaultLockError.textContent='两次输入的PIN码不一致';return;}
+  const done=_vaultPromptResolve;_vaultPromptResolve=null;
+  clearTimeout(done.autoSubmit);
+  if(automatic){
+    vaultLockKeypad.inert=true;
+    vaultLockBtn.disabled=true;
+  }
+  done.resolve({pin,automatic});
+}
+vaultLockForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  finishVaultPrompt(false);
 });
 
 function legacyJson(key,fallback){
@@ -11513,9 +11619,9 @@ async function initializeLocalVault(){
       document.getElementById('vaultLockText').textContent='本机密文格式损坏，请从 Gist 或 JSON 备份恢复。';
       return false;
     }
-    let unlockError='';
+    let unlockError='',continuedPin='';
     for(;;){
-      const pin=await askVaultPin('unlock',null,unlockError);
+      const {pin,automatic}=await askVaultPin('unlock',null,unlockError,continuedPin);
       try{
         const key=await deriveKey(pin,b64Buf(env.salt));
         const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64Buf(env.iv)},key,b64Buf(env.ct));
@@ -11524,12 +11630,15 @@ async function initializeLocalVault(){
         applyVaultPayload(payload);purgeLegacySensitiveStorage();
         document.getElementById('vaultLock').hidden=true;
         return true;
-      }catch(e){unlockError='PIN码不正确，无法解密本机数据';}
+      }catch(e){
+        continuedPin=automatic?pin:'';
+        unlockError=automatic?'若 PIN 超过 4 位，请继续输入；也可删除后重试。':'PIN码不正确，无法解密本机数据';
+      }
     }
   }
   // 首次升级优先使用旧版曾保存的PIN自动迁移；没有PIN时要求创建，避免再写明文。
   const oldPin=localStorage.getItem(MPW_KEY)||'';
-  const pin=oldPin||await askVaultPin('create','首次启用本机加密。若已有云同步，请输入同一个PIN；建议使用至少8位且独有的密码。PIN不会写入设备。');
+  const pin=oldPin||(await askVaultPin('create','首次启用本机加密。若已有云同步，请输入同一个PIN；建议使用至少8位且独有的密码。PIN不会写入设备。')).pin;
   applyVaultPayload(legacyPayload());
   const salt=crypto.getRandomValues(new Uint8Array(16));
   _masterPwMemory=pin;_localVaultKey=await deriveKey(pin,salt);_localVaultSalt=bufB64(salt);_vaultReady=true;
