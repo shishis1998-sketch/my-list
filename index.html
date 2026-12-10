@@ -887,6 +887,13 @@ body.pe-dragging{user-select:none;-webkit-user-select:none;}
 .vault-lock-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:6px auto 24px;}
 .vault-lock-dots span{width:12px;height:12px;border-radius:50%;visibility:hidden;}
 .vault-lock-dots .filled{visibility:visible;background:var(--accent);}
+@media (prefers-reduced-motion:no-preference){
+  .vault-lock-dots .filled{animation:vault-lock-dot-in 140ms ease-out;}
+}
+@keyframes vault-lock-dot-in{
+  from{opacity:0;transform:scale(.7);}
+  to{opacity:1;transform:scale(1);}
+}
 .vault-lock-keys{display:grid;grid-template-columns:repeat(3,minmax(0,68px));justify-content:center;gap:20px 30px;}
 .vault-lock-keys button{display:grid;place-items:center;width:100%;aspect-ratio:1;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--surface);color:var(--text-primary);font:inherit;font-size:22px;line-height:1;cursor:pointer;touch-action:manipulation;}
 .vault-lock-keys button:active{background:var(--accent-light);color:var(--accent);}
@@ -11479,14 +11486,16 @@ function isVaultPhone(){
   return navigator.userAgentData?.mobile===true||/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent);
 }
 
+const vaultPinDots=Array.from({length:MOBILE_VAULT_PIN_LENGTH},()=>{
+  const dot=document.createElement('span');
+  dot.setAttribute('aria-hidden','true');
+  return dot;
+});
+vaultLockDots.append(...vaultPinDots);
+
 function renderVaultDigits(){
   const length=vaultLockPin.value.length;
-  vaultLockDots.replaceChildren(...Array.from({length:MOBILE_VAULT_PIN_LENGTH},(_,index)=>{
-    const dot=document.createElement('span');
-    dot.classList.toggle('filled',index<length);
-    dot.setAttribute('aria-hidden','true');
-    return dot;
-  }));
+  vaultPinDots.forEach((dot,index)=>dot.classList.toggle('filled',index<length));
   vaultLockDots.setAttribute('aria-label',`已输入 ${length} 位`);
 }
 
@@ -11511,6 +11520,7 @@ function enterVaultDigit(key){
   vaultLockPin.value=key==='delete'?previous.slice(0,-1):previous+key;
   vaultLockError.textContent='';
   renderVaultDigits();
+  if(key!=='delete')haptic('tap');
   if(vaultLockPin.value.length===MOBILE_VAULT_PIN_LENGTH)finishVaultPrompt();
 }
 
