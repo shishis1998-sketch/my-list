@@ -5670,6 +5670,11 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 #noteModal.food-editor #nf-body{height:calc(1em * var(--lh-normal) + 22px);min-height:0;max-height:none;resize:none;overflow-y:auto;}
 #noteModal.food-editor #nf-body-group>label{align-self:center;padding-top:0;}
 #noteModal.food-editor #nf-body-group{margin-bottom:0;}
+#noteModal.food-editor #nf-body-group:has(#food-history:not([hidden]))>label{align-self:start;padding-top:var(--sp-12);}
+#food-history:not([hidden]){display:flex;flex-direction:column;max-height:136px;overflow:auto;margin-top:4px;background:var(--surface);border:1px solid var(--border-soft);border-radius:8px;}
+#food-history button{flex:none;min-height:44px;padding:8px 12px;border:0;background:transparent;color:var(--text-primary);font:inherit;text-align:start;overflow-wrap:anywhere;cursor:pointer;}
+#food-history button+button{border-top:1px solid var(--border-soft);}
+#food-history button:hover,#food-history button:active{background:var(--surface-2);}
 
 /* 云同步：统一卡片排版、间距和右侧开关。 */
 #syncModal .mbox,#syncModal .mhdr,#syncModal .mbody,#syncModal .mftr{background:var(--bg);}
@@ -7532,6 +7537,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <label>正文</label>
       <div class="nf-body-wrap" id="nf-body-wrap">
         <textarea id="nf-body" class="note-body" rows="6" placeholder="开始写点什么…&#10;&#10;格式提示：&#10;# 这是标题&#10;**粗体文字**&#10;*斜体文字*&#10;__下划线文字__&#10;- 列表项"></textarea>
+        <div id="food-history" role="group" aria-label="历史食记建议" hidden></div>
         <div class="nf-thumb" id="nf-thumb"></div>
       </div>
       <div class="fmt-bar" id="nfKeyboardToolbar" role="toolbar" aria-label="正文格式">
@@ -10080,20 +10086,6 @@ window.PV = (function(){
     if (filter && !filter.contains(event.target)) closeHeatFilter();
   });
 
-  // 一行可列多种食物；逗号/句号后的说明及括号备注不参与名称匹配。
-  // 同一条记录内同名食物只计一次，不同记录分别计次。
-  function heatFoodNames(body){
-    const names = new Set();
-    String(body || '').split(/\r?\n/).forEach(line => {
-      const main = line.replace(/（[^）]*）|\([^)]*\)/g, '').split(/[，,。！？!?；;]/)[0];
-      main.split(/[+＋、]/).forEach(part => {
-        const name = part.replace(/\*\*/g, '').trim();
-        if (name) names.add(name);
-      });
-    });
-    return [...names];
-  }
-
   // 统计页的「水果」是自动汇总卡：原来的桃子、蓝莓等单项仍各自保留，
   // 同时把常见鲜果合到一张卡里。只认水果本身，避免把果汁、果酱、蛋糕等算进去。
   const HEAT_FRUIT_NAMES = new Set([
@@ -10237,7 +10229,7 @@ window.PV = (function(){
       const match = /^(\d{4})\/(\d{2})\/(\d{2})$/.exec(note.title || '');
       if (!match) return;
       const y = Number(match[1]), m = Number(match[2]), d = Number(match[3]);
-      heatFoodNames(note.body).forEach(name => addDay(y, m, d, name, '食记', 1));
+      foodNames(note.body).forEach(name => addDay(y, m, d, name, '食记', 1));
     });
 
     const groups = [...months.values()].map(group => {
@@ -10343,7 +10335,7 @@ window.PV = (function(){
       if (!match) return;
       const y = Number(match[1]), m = Number(match[2]), d = Number(match[3]);
       if (y !== heatYear || m !== heatMonth || d < 1 || d > dim) return;
-      heatFoodNames(note.body).forEach(name => {
+      foodNames(note.body).forEach(name => {
         if (!foodGroups.has(name)) foodGroups.set(name, { tag: name, type: '食记', count: 0, days: new Set(), isFruit: isHeatFruitName(name) });
         const group = foodGroups.get(name);
         group.count++;
@@ -10381,7 +10373,7 @@ window.PV = (function(){
     let todayFoodCount = 0;
     notes.forEach(note => {
       if (note.calendarId !== 'food' || note.title !== todayTitle) return;
-      heatFoodNames(note.body).forEach(name => { todayFoodNames.add(name); todayFoodCount++; });
+      foodNames(note.body).forEach(name => { todayFoodNames.add(name); todayFoodCount++; });
     });
     const foodSummary = '<section class="hm-summary" aria-label="本月总结">' +
       '<div class="hm-summary-item"><span class="hm-summary-label">本月最常吃</span>' +
@@ -16890,9 +16882,82 @@ function foodNotes(date){
     (a.createdAt||0)-(b.createdAt||0));
 }
 function calendarMedia(){return calView==='food'?[]:data;}
+// 一行可列多种食物；逗号/句号后的说明及括号备注不参与名称匹配。
+// 同一条记录内同名食物只计一次，不同记录分别计次。
+function foodNames(body){
+  const names = new Set();
+  String(body || '').split(/\r?\n/).forEach(line => {
+    const main = line.replace(/（[^）]*）|\([^)]*\)/g, '').split(/[，,。！？!?；;]/)[0];
+    main.split(/[+＋、]/).forEach(part => {
+      const name = part.replace(/\*\*/g, '').trim();
+      if (name) names.add(name);
+    });
+  });
+  return [...names];
+}
+function foodHistoryMatches(records, keyword, editingId){
+  const query=keyword.toLowerCase();
+  const matches=new Map();
+  for(const note of records){
+    if(note.calendarId!=='food'||note.id===editingId)continue;
+    for(const name of foodNames(note.body)){
+      const key=name.toLowerCase();
+      if(key!==query&&key.includes(query)&&!matches.has(key))matches.set(key,name);
+      if(matches.size===5)return [...matches.values()];
+    }
+  }
+  return [...matches.values()];
+}
+function foodKeywordRange(value, caret){
+  const before=value.slice(0,caret).match(/[^+＋、\r\n，,。！？!?；;]*$/)[0];
+  const after=value.slice(caret).match(/^[^+＋、\r\n，,。！？!?；;]*/)[0];
+  const part=before+after;
+  const keyword=part.trim();
+  const start=caret-before.length+(part.length-part.trimStart().length);
+  return {keyword,start,end:start+keyword.length};
+}
+const foodHistoryBody=document.getElementById('nf-body');
+const foodHistoryList=document.getElementById('food-history');
+function clearFoodHistory(){
+  foodHistoryList.hidden=true;
+  foodHistoryList.replaceChildren();
+}
+function renderFoodHistory(event){
+  clearFoodHistory();
+  if(!foodEditor||event.isComposing)return;
+  const body=foodHistoryBody;
+  if(body.selectionStart!==body.selectionEnd)return;
+  const {keyword,start,end}=foodKeywordRange(body.value,body.selectionStart);
+  if(!keyword)return;
+  for(const name of foodHistoryMatches(notes,keyword,editNoteId)){
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=name;
+    button.addEventListener('click',()=>{
+      body.focus();
+      body.setRangeText(name,start,end,'end');
+      body.dispatchEvent(new Event('input',{bubbles:true}));
+      clearFoodHistory();
+    });
+    foodHistoryList.append(button);
+  }
+  foodHistoryList.hidden=!foodHistoryList.childElementCount;
+}
+foodHistoryBody.addEventListener('input',renderFoodHistory);
+foodHistoryBody.addEventListener('compositionend',renderFoodHistory);
+foodHistoryBody.addEventListener('click',event=>{
+  if(!foodHistoryList.hidden)renderFoodHistory(event);
+});
+foodHistoryList.addEventListener('pointerdown',event=>{
+  if(event.pointerType==='mouse')event.preventDefault();
+});
+document.getElementById('nf-body-wrap').addEventListener('focusout',event=>{
+  if(event.relatedTarget&&!event.currentTarget.contains(event.relatedTarget))clearFoodHistory();
+});
 let foodEditor=false;
 function setFoodEditor(on){
   foodEditor=on;
+  clearFoodHistory();
   const titleInput=document.getElementById('nf-title');
   titleInput.type='text';
   delete titleInput.dataset.diaryDate;
