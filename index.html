@@ -5667,11 +5667,10 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 #noteModal.food-editor #nf-thumb{display:none !important;}
 #noteModal.food-editor .mbox{height:auto;min-height:0;max-height:min(76vh,100%);}
 #noteModal.food-editor .fg{grid-template-columns:48px minmax(0,1fr);}
-#noteModal.food-editor #nf-body{height:calc(1em * var(--lh-normal) + 22px);min-height:0;max-height:none;resize:none;overflow-y:auto;}
+#noteModal.food-editor #nf-body{display:block;height:calc(1em * var(--lh-normal) + 20px + 2 * var(--bd));padding-block:10px;line-height:var(--lh-normal);min-height:0;max-height:none;resize:none;overflow-y:auto;}
 #noteModal.food-editor #nf-body-group>label{align-self:center;padding-top:0;}
-#noteModal.food-editor #nf-body-group{margin-bottom:0;}
-#noteModal.food-editor #nf-body-group:has(#food-history:not([hidden]))>label{align-self:start;padding-top:var(--sp-12);}
-#food-history:not([hidden]){display:flex;flex-direction:column;max-height:136px;overflow:auto;margin-top:4px;background:var(--surface);border:1px solid var(--border-soft);border-radius:8px;}
+#noteModal.food-editor #nf-body-group{margin-bottom:0;row-gap:4px;}
+#food-history:not([hidden]){display:flex;flex-direction:column;max-height:136px;overflow:auto;background:var(--surface);border:1px solid var(--border-soft);border-radius:8px;}
 #food-history button{flex:none;min-height:44px;padding:8px 12px;border:0;background:transparent;color:var(--text-primary);font:inherit;text-align:start;overflow-wrap:anywhere;cursor:pointer;}
 #food-history button+button{border-top:1px solid var(--border-soft);}
 #food-history button:hover,#food-history button:active{background:var(--surface-2);}
@@ -7537,9 +7536,9 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <label>正文</label>
       <div class="nf-body-wrap" id="nf-body-wrap">
         <textarea id="nf-body" class="note-body" rows="6" placeholder="开始写点什么…&#10;&#10;格式提示：&#10;# 这是标题&#10;**粗体文字**&#10;*斜体文字*&#10;__下划线文字__&#10;- 列表项"></textarea>
-        <div id="food-history" role="group" aria-label="历史食记建议" hidden></div>
         <div class="nf-thumb" id="nf-thumb"></div>
       </div>
+      <div id="food-history" role="group" aria-label="历史食记建议" hidden></div>
       <div class="fmt-bar" id="nfKeyboardToolbar" role="toolbar" aria-label="正文格式">
         <div class="nf-format-group" role="group" aria-label="文字格式">
         <button type="button" class="fmt-btn" onclick="noteFmt('h')" title="标题">H</button>
@@ -16951,7 +16950,7 @@ foodHistoryBody.addEventListener('click',event=>{
 foodHistoryList.addEventListener('pointerdown',event=>{
   if(event.pointerType==='mouse')event.preventDefault();
 });
-document.getElementById('nf-body-wrap').addEventListener('focusout',event=>{
+document.getElementById('nf-body-group').addEventListener('focusout',event=>{
   if(event.relatedTarget&&!event.currentTarget.contains(event.relatedTarget))clearFoodHistory();
 });
 let foodEditor=false;
