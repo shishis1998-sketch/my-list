@@ -6533,7 +6533,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 #nfKeyboardToolbar.is-visible{display:flex;}
 #nfKeyboardToolbar.tags-only{justify-content:flex-end;}
 #nfKeyboardToolbar.tags-only > :not(#nf-toolbar-tags),
-#noteModal.dated-note-editor #noteTagsAdd{display:none;}
+#noteModal.dated-note-editor #nf-tags-group{display:none;}
 #nfKeyboardToolbar{gap:6px;align-items:center;}
 #nfKeyboardToolbar .nf-format-group{display:flex;align-items:center;flex:1;min-width:0;height:36px;overflow:hidden;border:1px solid var(--border);border-radius:999px;background:var(--surface);}
 #nfKeyboardToolbar .fmt-btn{position:relative;min-width:0;height:34px;padding:0 8px;border:0;background:transparent;color:var(--accent);font-size:18px;box-shadow:none;}
@@ -7596,7 +7596,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
         <button type="button" class="add-field-btn" onclick="addMemoCustomField()">＋ 添加字段</button>
       </div>
     </div>
-    <div class="fg">
+    <div class="fg" id="nf-tags-group">
       <label>标签</label>
       <div class="note-tags-row">
         <div class="note-tags-selection">
