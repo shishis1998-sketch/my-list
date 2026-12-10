@@ -6516,8 +6516,19 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 #noteModal.stacked-editor #nf-body-group>label{padding-top:0;}
 #noteModal.stacked-editor #nf-body{min-height:280px;}
 #noteModal.stacked-editor .fg-created{display:flex;gap:8px;flex-wrap:wrap;}
+#nf-date-icon{display:none;}
+#noteModal.dated-note-editor #nf-title-group{
+  display:flex;position:relative;align-items:center;
+}
 #noteModal.dated-note-editor #nf-title{
-  width:auto;max-width:100%;justify-self:start;border-radius:999px;
+  width:auto;min-width:0;max-width:100%;padding-inline-start:36px;border-radius:999px;
+}
+#noteModal.dated-note-editor #nf-date-icon{
+  display:block;position:absolute;inset-inline-start:12px;top:50%;
+  transform:translateY(-50%);color:var(--accent);pointer-events:none;
+}
+#noteModal.dated-note-editor #nf-title-group>#nfKeyboardToolbar{
+  flex:0 0 auto;margin:0;margin-inline-start:auto;
 }
 #noteModal.dated-note-editor #nf-title-label,
 #noteModal.dated-note-editor #nf-body-group>label{
@@ -7553,6 +7564,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     <div class="fg" id="nf-title-group">
       <label id="nf-title-label" for="nf-title">标题</label>
       <input type="text" id="nf-title" aria-labelledby="nf-title-label" placeholder="可留空">
+      <svg id="nf-date-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
     </div>
       <div id="diary-format" class="cal-vtoggle" data-hover="off" role="group" aria-label="日记格式" hidden>
         <span class="cvt-thumb" aria-hidden="true"></span>
@@ -21926,6 +21938,7 @@ document.addEventListener('touchstart', function(){}, {passive:true});
 (function bindNoteKeyboardToolbar(){
  const modal=document.getElementById('noteModal'),ta=document.getElementById('nf-body');
  const toolbar=document.getElementById('nfKeyboardToolbar'),home=document.getElementById('nf-body-group');
+ const dateRow=document.getElementById('nf-title-group');
  const vv=window.visualViewport;
  let frame=0;
  function update(){
@@ -21949,7 +21962,9 @@ document.addEventListener('touchstart', function(){}, {passive:true});
    toolbar.style.left=(vv?vv.offsetLeft:0)+'px';
    toolbar.style.width=(vv?vv.width:window.innerWidth)+'px';
   }else{
-   if(dated){
+   if(tagsOnly){
+    if(toolbar.parentElement!==dateRow)dateRow.append(toolbar);
+   }else if(dated){
     if(home.nextElementSibling!==toolbar)home.after(toolbar);
    }else if(toolbar.parentElement!==home)home.append(toolbar);
    toolbar.style.removeProperty('top');toolbar.style.removeProperty('left');toolbar.style.removeProperty('width');
