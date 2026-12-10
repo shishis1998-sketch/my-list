@@ -6562,6 +6562,10 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   font-size:var(--fs-input);font-weight:400;
 }
 @media (max-width:1024px), (pointer:coarse){
+  #noteModal.new-dated-note-editor.note-sheet-anchored .mbox{
+    align-self:flex-start;margin-top:var(--note-sheet-top);
+    height:var(--note-sheet-height);min-height:0;max-height:none;
+  }
   #noteModal.new-dated-note-editor .mbody{display:flex;flex-direction:column;min-height:0;}
   #noteModal.new-dated-note-editor #nf-body-group{display:flex;flex:1;flex-direction:column;min-height:0;margin-bottom:0;}
   #noteModal.new-dated-note-editor #nf-body-wrap{display:flex;flex:1;align-self:stretch;min-height:0;}
@@ -22056,11 +22060,33 @@ document.addEventListener('touchstart', function(){}, {passive:true});
  const modal=document.getElementById('noteModal'),ta=document.getElementById('nf-body');
  const toolbar=document.getElementById('nfKeyboardToolbar'),home=document.getElementById('nf-body-group');
  const dateRow=document.getElementById('nf-title-group');
- const vv=window.visualViewport;
- let frame=0;
+ const vv=window.visualViewport,box=modal.querySelector('.mbox'),header=box.querySelector('.mhdr');
+ let frame=0,sheet=null;
+ function updateSheet(mobile){
+  if(!mobile||!modal.classList.contains('open')||!modal.classList.contains('new-dated-note-editor')){
+   if(sheet){
+    sheet=null;
+    modal.classList.remove('note-sheet-anchored');
+    modal.style.removeProperty('--note-sheet-top');
+    modal.style.removeProperty('--note-sheet-height');
+   }
+   return;
+  }
+  if(!sheet||sheet.width!==modal.clientWidth){
+   modal.classList.remove('note-sheet-anchored');
+   sheet={width:modal.clientWidth,top:box.offsetTop,height:box.offsetHeight};
+  }
+  // 键盘压缩可用空间时让正文区变短，保留抽屉顶部的位置。
+  const bottom=Math.min(modal.clientHeight,vv?vv.offsetTop+vv.height:window.innerHeight);
+  const top=Math.min(sheet.top,Math.max(0,bottom-header.offsetHeight-80));
+  modal.style.setProperty('--note-sheet-top',top+'px');
+  modal.style.setProperty('--note-sheet-height',Math.max(0,Math.min(sheet.height,bottom-top))+'px');
+  modal.classList.add('note-sheet-anchored');
+ }
  function update(){
   frame=0;
   const mobile=isMobileLayout();
+  updateSheet(mobile);
   const pickingCategory=toolbar.classList.contains('keyboard-docked')&&document.activeElement.id==='nf-sub';
   const editing=modal.classList.contains('open')&&modal.classList.contains('stacked-editor')&&
    !modal.inert&&(document.activeElement===ta||pickingCategory);
