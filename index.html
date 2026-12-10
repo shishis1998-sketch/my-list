@@ -882,6 +882,7 @@ body.pe-dragging{user-select:none;-webkit-user-select:none;}
 .vault-lock-keypad[hidden],.vault-lock-mobile-unlock .vault-lock-fields[hidden],
 .vault-lock-mobile-unlock .vault-lock-btn[hidden]{display:none;}
 .vault-lock-mobile-unlock{overflow:auto;align-items:safe center;padding:16px;}
+.vault-lock-mobile-unlock .vault-lock-card{background:transparent;border:0;border-radius:0;padding:16px 0;}
 .vault-lock-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:6px auto 24px;}
 .vault-lock-dots span{width:12px;height:12px;border:1px solid var(--text-secondary);border-radius:50%;}
 .vault-lock-dots .filled{background:var(--accent);border-color:var(--accent);}
@@ -889,7 +890,6 @@ body.pe-dragging{user-select:none;-webkit-user-select:none;}
 .vault-lock-keys button{width:100%;aspect-ratio:1;border:1px solid var(--border);border-radius:50%;background:var(--surface);color:var(--text-primary);font:inherit;font-size:22px;cursor:pointer;touch-action:manipulation;}
 .vault-lock-keys button:active{background:var(--accent-light);color:var(--accent);}
 .vault-lock-keys button svg{width:22px;height:22px;vertical-align:middle;}
-.vault-lock-switch{display:block;min-height:44px;margin:4px auto 0;padding:0 12px;border:0;background:transparent;color:var(--accent);font:inherit;font-size:var(--fs-caption);cursor:pointer;}
 .vault-lock-btn{width:100%;height:42px;margin-top:10px;border:0;border-radius:var(--r);background:var(--accent);color:var(--on-accent);font:inherit;font-size:var(--fs-body);font-weight:700;cursor:pointer;}
 
 /* 滚动条：滑起来才出现，停下就收起（同 macOS 的浮层滚动条）。
@@ -7849,7 +7849,6 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     <div class="vault-lock-keypad" id="vaultLockKeypad" hidden>
       <div class="vault-lock-dots" id="vaultLockDots" role="status" aria-label="已输入 0 位"></div>
       <div class="vault-lock-keys" id="vaultLockKeys" role="group" aria-label="PIN 数字键盘"></div>
-      <button class="vault-lock-switch" id="vaultLockUseText" type="button">使用系统键盘</button>
     </div>
     <div class="vault-lock-error" id="vaultLockError" aria-live="polite"></div>
     <button class="vault-lock-btn" id="vaultLockBtn" type="submit">解锁</button>
@@ -11464,6 +11463,7 @@ async function rekeyLocalVault(pin){
   catch(e){_masterPwMemory=old.pin;_localVaultKey=old.key;_localVaultSalt=old.salt;throw e;}
 }
 
+const MOBILE_VAULT_PIN_LENGTH=6;
 let _vaultPromptResolve=null;
 const vaultLockForm=document.getElementById('vaultLockForm');
 const vaultLockPin=document.getElementById('vaultLockPin');
@@ -11480,14 +11480,13 @@ function isVaultPhone(){
 
 function renderVaultDigits(){
   const length=vaultLockPin.value.length;
-  vaultLockDots.replaceChildren(...Array.from({length:Math.max(4,length)},(_,index)=>{
+  vaultLockDots.replaceChildren(...Array.from({length:MOBILE_VAULT_PIN_LENGTH},(_,index)=>{
     const dot=document.createElement('span');
     dot.classList.toggle('filled',index<length);
     dot.setAttribute('aria-hidden','true');
     return dot;
   }));
   vaultLockDots.setAttribute('aria-label',`已输入 ${length} 位`);
-  vaultLockBtn.hidden=length===0;
 }
 
 for(const key of ['1','2','3','4','5','6','7','8','9','','0','delete']){
@@ -11511,10 +11510,7 @@ function enterVaultDigit(key){
   vaultLockPin.value=key==='delete'?previous.slice(0,-1):previous+key;
   vaultLockError.textContent='';
   renderVaultDigits();
-  clearTimeout(_vaultPromptResolve.autoSubmit);
-  if(key!=='delete'&&vaultLockPin.value.length===4){
-    _vaultPromptResolve.autoSubmit=setTimeout(()=>finishVaultPrompt(true),250);
-  }
+  if(vaultLockPin.value.length===MOBILE_VAULT_PIN_LENGTH)finishVaultPrompt();
 }
 
 vaultLockKeys.addEventListener('click',event=>{
@@ -11527,31 +11523,22 @@ vaultLockForm.addEventListener('keydown',event=>{
   event.preventDefault();
   enterVaultDigit(event.key==='Backspace'?'delete':event.key);
 });
-document.getElementById('vaultLockUseText').addEventListener('click',()=>{
-  if(!_vaultPromptResolve)return;
-  clearTimeout(_vaultPromptResolve.autoSubmit);
-  vaultLockKeypad.hidden=true;
-  vaultLockFields.hidden=false;
-  vaultLockBtn.hidden=false;
-  vaultLockError.textContent='';
-  vaultLockPin.focus();
-});
 
-function askVaultPin(mode,message,errorMessage,continuedPin=''){
+function askVaultPin(mode,message,errorMessage){
   const lock=document.getElementById('vaultLock');
   const create=mode==='create';
+  const mobileUnlock=!create&&isVaultPhone();
   document.getElementById('vaultLockTitle').textContent=create?'设置本机加密PIN':'解锁 My List';
   document.getElementById('vaultLockText').textContent=message||
-    (create?'设置后，本机只保存密文。PIN不会写入设备，忘记后无法恢复数据。':'输入PIN，解密这台设备上的数据。');
-  const mobileUnlock=!create&&isVaultPhone();
+    (create?'设置后，本机只保存密文。PIN不会写入设备，忘记后无法恢复数据。':
+      mobileUnlock?'输入 6 位 PIN':'输入PIN，解密这台设备上的数据。');
   lock.classList.toggle('vault-lock-mobile-unlock',mobileUnlock);
   vaultLockBtn.textContent=create?'加密并进入':'解锁';
   const confirmPin=document.getElementById('vaultLockConfirm');
-  vaultLockPin.value=continuedPin;confirmPin.value='';confirmPin.hidden=!create;
+  vaultLockPin.value='';confirmPin.value='';confirmPin.hidden=!create;
   vaultLockFields.hidden=mobileUnlock;
   vaultLockKeypad.hidden=!mobileUnlock;
-  vaultLockBtn.hidden=false;
-  vaultLockBtn.disabled=false;
+  vaultLockBtn.hidden=mobileUnlock;
   vaultLockKeypad.inert=false;
   if(mobileUnlock)renderVaultDigits();
   vaultLockError.textContent=errorMessage||'';
@@ -11561,23 +11548,21 @@ function askVaultPin(mode,message,errorMessage,continuedPin=''){
   return new Promise(resolve=>{_vaultPromptResolve={resolve,mode};});
 }
 
-function finishVaultPrompt(automatic){
+function finishVaultPrompt(){
   if(!_vaultPromptResolve)return;
   const pin=vaultLockPin.value;
+  const mobileUnlock=!vaultLockKeypad.hidden;
+  if(mobileUnlock&&(pin.length!==MOBILE_VAULT_PIN_LENGTH||!/^[0-9]+$/.test(pin)))return;
   const again=document.getElementById('vaultLockConfirm').value;
   if(!pin){vaultLockError.textContent='请输入PIN码';return;}
   if(_vaultPromptResolve.mode==='create'&&pin!==again){vaultLockError.textContent='两次输入的PIN码不一致';return;}
   const done=_vaultPromptResolve;_vaultPromptResolve=null;
-  clearTimeout(done.autoSubmit);
-  if(automatic){
-    vaultLockKeypad.inert=true;
-    vaultLockBtn.disabled=true;
-  }
-  done.resolve({pin,automatic});
+  if(mobileUnlock)vaultLockKeypad.inert=true;
+  done.resolve(pin);
 }
 vaultLockForm.addEventListener('submit',event=>{
   event.preventDefault();
-  finishVaultPrompt(false);
+  finishVaultPrompt();
 });
 
 function legacyJson(key,fallback){
@@ -11619,9 +11604,9 @@ async function initializeLocalVault(){
       document.getElementById('vaultLockText').textContent='本机密文格式损坏，请从 Gist 或 JSON 备份恢复。';
       return false;
     }
-    let unlockError='',continuedPin='';
+    let unlockError='';
     for(;;){
-      const {pin,automatic}=await askVaultPin('unlock',null,unlockError,continuedPin);
+      const pin=await askVaultPin('unlock',null,unlockError);
       try{
         const key=await deriveKey(pin,b64Buf(env.salt));
         const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64Buf(env.iv)},key,b64Buf(env.ct));
@@ -11630,15 +11615,12 @@ async function initializeLocalVault(){
         applyVaultPayload(payload);purgeLegacySensitiveStorage();
         document.getElementById('vaultLock').hidden=true;
         return true;
-      }catch(e){
-        continuedPin=automatic?pin:'';
-        unlockError=automatic?'若 PIN 超过 4 位，请继续输入；也可删除后重试。':'PIN码不正确，无法解密本机数据';
-      }
+      }catch(e){unlockError='PIN码不正确，无法解密本机数据';}
     }
   }
   // 首次升级优先使用旧版曾保存的PIN自动迁移；没有PIN时要求创建，避免再写明文。
   const oldPin=localStorage.getItem(MPW_KEY)||'';
-  const pin=oldPin||(await askVaultPin('create','首次启用本机加密。若已有云同步，请输入同一个PIN；建议使用至少8位且独有的密码。PIN不会写入设备。')).pin;
+  const pin=oldPin||await askVaultPin('create','首次启用本机加密。若已有云同步，请输入同一个PIN；建议使用至少8位且独有的密码。PIN不会写入设备。');
   applyVaultPayload(legacyPayload());
   const salt=crypto.getRandomValues(new Uint8Array(16));
   _masterPwMemory=pin;_localVaultKey=await deriveKey(pin,salt);_localVaultSalt=bufB64(salt);_vaultReady=true;
