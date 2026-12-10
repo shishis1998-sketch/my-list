@@ -5671,7 +5671,8 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 #noteModal.food-editor #nf-body-group>label{align-self:center;padding-top:0;}
 #noteModal.food-editor #nf-body-group{margin-bottom:0;row-gap:4px;}
 #food-history:not([hidden]){display:flex;flex-direction:column;max-height:136px;overflow:auto;background:var(--surface);border:1px solid var(--border-soft);border-radius:8px;}
-#food-history button{flex:none;min-height:44px;padding:8px 12px;border:0;background:transparent;color:var(--accent);font:inherit;text-align:start;overflow-wrap:anywhere;cursor:pointer;}
+#food-history button{flex:none;min-height:44px;padding:8px 12px;border:0;background:transparent;color:var(--text-primary);font:inherit;text-align:start;overflow-wrap:anywhere;cursor:pointer;}
+#food-history .food-history-match{color:var(--accent);}
 #food-history button+button{border-top:1px solid var(--border-soft);}
 #food-history button:hover,#food-history button:active{background:var(--surface-2);}
 
@@ -16928,10 +16929,20 @@ function renderFoodHistory(event){
   if(body.selectionStart!==body.selectionEnd)return;
   const {keyword,start,end}=foodKeywordRange(body.value,body.selectionStart);
   if(!keyword)return;
+  const pattern=new RegExp(keyword.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'giu');
   for(const name of foodHistoryMatches(notes,keyword,editNoteId)){
     const button=document.createElement('button');
     button.type='button';
-    button.textContent=name;
+    let offset=0;
+    for(const match of name.matchAll(pattern)){
+      button.append(name.slice(offset,match.index));
+      const highlight=document.createElement('span');
+      highlight.className='food-history-match';
+      highlight.textContent=match[0];
+      button.append(highlight);
+      offset=match.index+match[0].length;
+    }
+    button.append(name.slice(offset));
     button.addEventListener('click',()=>{
       body.focus();
       body.setRangeText(name,start,end,'end');
