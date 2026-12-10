@@ -6561,6 +6561,12 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;
   font-size:var(--fs-input);font-weight:400;
 }
+@media (max-width:1024px), (pointer:coarse){
+  #noteModal.new-dated-note-editor .mbody{display:flex;flex-direction:column;min-height:0;}
+  #noteModal.new-dated-note-editor #nf-body-group{display:flex;flex:1;flex-direction:column;min-height:0;margin-bottom:0;}
+  #noteModal.new-dated-note-editor #nf-body-wrap{display:flex;flex:1;min-height:0;}
+  #noteModal.new-dated-note-editor #nf-body{display:block;flex:1;min-height:0;resize:none;}
+}
 #noteModal.dated-note-editor #diary-format:not([hidden]){margin-bottom:var(--sp-12);}
 #nfKeyboardToolbar{display:none;}
 #nfKeyboardToolbar #nf-toolbar-tags[hidden]{display:none;}
@@ -20907,7 +20913,9 @@ function applyNoteTitleMode(){
   const dated=!foodEditor&&noteUsesRecordDates(sub);
   const wasDated=input.dataset.recordDate==='1';
   const note=notes.find(n=>n.id===editNoteId);
-  document.getElementById('noteModal').classList.toggle('dated-note-editor',dated);
+  const modal=document.getElementById('noteModal');
+  modal.classList.toggle('dated-note-editor',dated);
+  modal.classList.toggle('new-dated-note-editor',dated&&!editNoteId);
   document.getElementById('nf-toolbar-tags').hidden=!dated;
   if(!foodEditor){
     document.getElementById('nm-title').textContent=(editNoteId?'编辑':'新建')+(dated?sub:'笔记');
