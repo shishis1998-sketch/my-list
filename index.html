@@ -885,7 +885,9 @@ body.pe-dragging{user-select:none;-webkit-user-select:none;}
 .vault-lock-mobile-unlock .vault-lock-card{background:transparent;border:0;border-radius:0;padding:16px 0;}
 .vault-lock-mobile-unlock.vault-lock-entering-pin .vault-lock-icon,
 .vault-lock-mobile-unlock.vault-lock-entering-pin .vault-lock-title{visibility:hidden;}
-.vault-lock-mobile-unlock .vault-lock-dots{margin-top:18px;}
+.vault-lock-mobile-unlock .vault-lock-keypad{position:relative;margin-top:18px;}
+.vault-lock-mobile-unlock .vault-lock-dots{position:absolute;inset:auto 0 calc(100% + 24px);margin:0;}
+.vault-lock-mobile-unlock:not(.vault-lock-entering-pin) .vault-lock-dots{display:none;}
 .vault-lock-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:6px auto 24px;}
 .vault-lock-dots span{width:12px;height:12px;border-radius:50%;visibility:hidden;}
 .vault-lock-dots .filled{visibility:visible;background:var(--accent);}
