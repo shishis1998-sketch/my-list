@@ -6532,9 +6532,22 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 #nfKeyboardToolbar #nf-toolbar-tags[hidden]{display:none;}
 #nfKeyboardToolbar.is-visible{display:flex;}
 #nfKeyboardToolbar.tags-only{justify-content:flex-end;}
-#nfKeyboardToolbar.tags-only > :not(#nf-toolbar-tags),
+#nfKeyboardToolbar.tags-only > :not(#nf-toolbar-tags,#nf-sub-group),
 #noteModal.dated-note-editor #nf-tags-group{display:none;}
 #nfKeyboardToolbar{gap:6px;align-items:center;}
+#nf-sub-icon{display:none;}
+#nfKeyboardToolbar:has(>#nf-sub-group){gap:4px;}
+#nfKeyboardToolbar:has(>#nf-sub-group) .nf-format-group>.fmt-btn{padding-inline:4px;}
+#nfKeyboardToolbar:has(>#nf-sub-group)>.fmt-btn{flex-basis:36px;padding:0;}
+#nfKeyboardToolbar>#nf-sub-group{
+ position:relative;display:grid;place-items:center;flex:0 0 36px;
+ box-sizing:border-box;height:36px;margin:0;border:1px solid var(--border);
+ border-radius:999px;background:var(--surface);color:var(--accent);
+}
+#nfKeyboardToolbar>#nf-sub-group>label{display:none;}
+#nfKeyboardToolbar #nf-sub-icon{display:block;pointer-events:none;}
+#nfKeyboardToolbar #nf-sub{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;opacity:0;cursor:pointer;}
+#nfKeyboardToolbar>#nf-sub-group:has(:focus-visible){outline:1px solid var(--accent);outline-offset:-3px;}
 #nfKeyboardToolbar .nf-format-group{display:flex;align-items:center;flex:1;min-width:0;height:36px;overflow:hidden;border:1px solid var(--border);border-radius:999px;background:var(--surface);}
 #nfKeyboardToolbar .fmt-btn{position:relative;min-width:0;height:34px;padding:0 8px;border:0;background:transparent;color:var(--accent);font-size:18px;box-shadow:none;}
 #nfKeyboardToolbar .nf-format-group>.fmt-btn{flex:1;border-radius:0;}
@@ -7548,7 +7561,8 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       </div>
     <div class="fg" id="nf-sub-group">
       <label>子分类</label>
-      <select id="nf-sub" onchange="applyMemoEditorMode()"></select>
+      <svg id="nf-sub-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <select id="nf-sub" aria-label="子分类" onchange="applyMemoEditorMode()"></select>
     </div>
     <div id="diary-block-editor" hidden>
       <section id="diary-food-preview" class="diary-read-block" aria-label="今日美食"></section>
@@ -20925,11 +20939,18 @@ function applyMemoEditorMode(){
   const isBook=(sub==='读书笔记');
   document.getElementById('noteModal').classList.toggle('memo-editor',isMemo);
   const subGroup=document.getElementById('nf-sub-group');
-  const nextGroup=document.getElementById(isMemo?'memo-custom-group':'nf-body-group');
-  if(subGroup.nextElementSibling!==nextGroup)nextGroup.before(subGroup);
-  const stacked=!isMemo&&!document.getElementById('noteModal').classList.contains('food-editor');
+  const bodyGroup=document.getElementById('nf-body-group');
+  const stacked=!isMemo&&!foodEditor;
   document.getElementById('noteModal').classList.toggle('stacked-editor',stacked);
-  if(stacked)document.getElementById('nf-body-group').after(subGroup);
+  if(stacked&&noteUsesRecordDates(sub)){
+    const tags=document.getElementById('nf-toolbar-tags');
+    if(tags.nextElementSibling!==subGroup)tags.after(subGroup);
+  }else if(stacked){
+    if(bodyGroup.nextElementSibling!==subGroup)bodyGroup.after(subGroup);
+  }else{
+    const nextGroup=isMemo?document.getElementById('memo-custom-group'):bodyGroup;
+    if(subGroup.nextElementSibling!==nextGroup)nextGroup.before(subGroup);
+  }
   applyNoteTitleMode();
   document.getElementById('nf-body-group').style.display=isMemo?'none':'';
   syncDiaryBlockEditor();
@@ -21910,8 +21931,9 @@ document.addEventListener('touchstart', function(){}, {passive:true});
  function update(){
   frame=0;
   const mobile=isMobileLayout();
+  const pickingCategory=toolbar.classList.contains('keyboard-docked')&&document.activeElement.id==='nf-sub';
   const editing=modal.classList.contains('open')&&modal.classList.contains('stacked-editor')&&
-   !modal.inert&&document.activeElement===ta;
+   !modal.inert&&(document.activeElement===ta||pickingCategory);
   const show=editing&&(!mobile||document.body.classList.contains('kb-open'));
   const dated=modal.classList.contains('dated-note-editor');
   const tagsOnly=dated&&modal.classList.contains('open')&&!show;
