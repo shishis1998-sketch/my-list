@@ -15631,7 +15631,7 @@ function renderNoteSortMenu(){
 }
 function onNoteTabTap(){
   const sheet=document.getElementById('noteViewSheet');
-  if(!document.getElementById('bbtab-notes').classList.contains('on')){
+  if(detailId||!document.getElementById('bbtab-notes').classList.contains('on')){
     filterCat('notes:'+preferredNoteSub());
     return;
   }
