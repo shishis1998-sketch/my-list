@@ -10234,9 +10234,8 @@ window.PV = (function(){
     const menu = document.getElementById('hmFilterMenu');
     closeHeatMore();
     if (heatMobileActions.matches) {
-      tools.prepend(...header.querySelectorAll('.cal-navbtn'));
       more.append(filter);
-      tools.append(search, searchBar);
+      tools.append(...header.querySelectorAll('.cal-navbtn'), search, searchBar);
       document.getElementById('heatFilterSheet').append(menu);
     } else {
       header.append(...tools.querySelectorAll(':scope > .cal-navbtn'), filter, search);
