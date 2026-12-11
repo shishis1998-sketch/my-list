@@ -3729,14 +3729,14 @@ body.cal-open.cal-view-heat .main{overflow:visible;}
   padding:calc(env(safe-area-inset-top) + var(--sp-12)) var(--sp-14) var(--sp-12);}
 #calViewHeat.is-searching .hm-hdr{display:none;}
 #calViewHeat.is-searching .hm-searchbar{display:block;}
-:is(#calViewHeat,#heatTools) .hm-searchfield{height:40px;display:flex;align-items:center;gap:var(--sp-8);
+#calViewHeat .hm-searchfield{height:40px;display:flex;align-items:center;gap:var(--sp-8);
   padding:0 var(--sp-12);background:var(--surface);border:var(--bd) solid var(--border);
   border-radius:999px;color:var(--text-muted);}
-:is(#calViewHeat,#heatTools) .hm-searchfield:focus-within{border-color:var(--accent);}
-:is(#calViewHeat,#heatTools) .hm-searchfield>svg{width:16px;height:16px;flex:0 0 16px;}
-:is(#calViewHeat,#heatTools) .hm-searchfield input{min-width:0;flex:1;border:0;outline:0;background:transparent;
+#calViewHeat .hm-searchfield:focus-within{border-color:var(--accent);}
+#calViewHeat .hm-searchfield>svg{width:16px;height:16px;flex:0 0 16px;}
+#calViewHeat .hm-searchfield input{min-width:0;flex:1;border:0;outline:0;background:transparent;
   color:var(--text-primary);font:inherit;font-size:16px;padding:0;}
-:is(#calViewHeat,#heatTools) .hm-searchfield input::placeholder{color:var(--text-muted);}
+#calViewHeat .hm-searchfield input::placeholder{color:var(--text-muted);}
 #calViewHeat .hm-searchclear{width:24px;height:24px;flex:0 0 24px;border:0;border-radius:50%;
   padding:0;background:var(--surface-2);color:var(--text-secondary);display:grid;place-items:center;cursor:pointer;}
 #calViewHeat .hm-searchclear svg{width:13px;height:13px;}
@@ -6404,7 +6404,6 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
  .media-tools button:active{transform:scale(.92);}
  #heatTools:not(.search-open) .hm-searchbar{display:none;}
  #heatTools .hm-searchbar{width:100%;margin:0;padding:0;}
- #heatTools .hm-searchfield{height:48px;}
  #heatTools .hm-filter-btn.act{color:var(--accent);background:var(--accent-light);}
  #heatFilterSheet .bb-sortpanel{animation:people-menu-in .22s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom right;}
  @media(prefers-reduced-motion:reduce){#heatFilterSheet,#heatFilterSheet .bb-sortpanel{animation:none;}}
@@ -6467,7 +6466,7 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
 /* 搜索有结果时保留主题色外框，失焦后也保持。组合框只给外层描边。 */
 input.has-result:not(#mediaSearch):not(#calSearchInput):not(#hmSearchInput):not(#pvPickerSearch),
 .media-search-box.has-result,
-:is(#calViewHeat,#heatTools) .hm-searchfield.has-result,
+#calViewHeat .hm-searchfield.has-result,
 .cal-sfield.has-result{border-color:var(--accent-mid)!important;}
 
 /* 搜索无结果统一红框反馈，保留各输入框布局。 */
@@ -6475,7 +6474,7 @@ input.no-result,input.no-result:focus,
 .people-search-field.no-result,.people-search-field.no-result:focus,
 .rg-searchbar input.no-result,.rg-searchbar input.no-result:focus,
 .media-search-box.no-result,.media-search-box.no-result:focus-within,
-:is(#calViewHeat,#heatTools) .hm-searchfield.no-result,:is(#calViewHeat,#heatTools) .hm-searchfield.no-result:focus-within,
+#calViewHeat .hm-searchfield.no-result,#calViewHeat .hm-searchfield.no-result:focus-within,
 .cal-sfield.no-result,.cal-sfield.no-result:focus-within{border-color:var(--danger)!important;}
 
 /* 统一折线箭头：只调整图形，不改变按钮点击区域或已有旋转。 */
@@ -7255,10 +7254,10 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
         </div>
         <div class="hm-searchbar" id="hmSearchBar">
           <div class="hm-searchfield">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
             <input id="hmSearchInput" type="text" placeholder="搜索标签或食记" oninput="PV.setHeatSearch(this.value)" autocomplete="off" autocapitalize="off" spellcheck="false">
             <button class="hm-searchclear" type="button" onclick="PV.closeHeatSearch()" aria-label="退出搜索">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
             </button>
           </div>
         </div>
@@ -10245,6 +10244,7 @@ window.PV = (function(){
     menu.className = heatMobileActions.matches ? 'bb-sortpanel' : 'hm-filter-menu';
     if (!heatMobileActions.matches) menu.removeAttribute('style');
     search.classList.toggle('media-add', heatMobileActions.matches);
+    searchBar.firstElementChild.className = heatMobileActions.matches ? 'media-search-box' : 'hm-searchfield';
   }
   heatMobileActions.addEventListener('change', placeHeatActions);
   placeHeatActions();
