@@ -1591,13 +1591,13 @@ body.cal-open.cal-searching .cal-scroll{flex:0 0 auto;border-top:1px solid var(-
 .cal-filterbtn.on{background:var(--accent-light);}
 
 /* 月历横滑切月：轻微横向滑入，不影响网格内部的上下收起位移。 */
-#calGridClip.cal-month-enter,#calViewPeriod:not(.pv-year) #calendar.cal-month-enter{animation:cal-month-enter .18s ease-out;}
+#calGridClip.cal-month-enter,#calViewPeriod:not(.pv-year) #calendar.cal-month-enter,#hmContent.cal-month-enter{animation:cal-month-enter .18s ease-out;}
 @keyframes cal-month-enter{
   from{opacity:.45;transform:translateX(var(--cal-month-enter-x,16px));}
   to{opacity:1;transform:translateX(0);}
 }
 @media(prefers-reduced-motion:reduce){
-  #calGridClip.cal-month-enter,#calViewPeriod:not(.pv-year) #calendar.cal-month-enter{animation:none;}
+  #calGridClip.cal-month-enter,#calViewPeriod:not(.pv-year) #calendar.cal-month-enter,#hmContent.cal-month-enter{animation:none;}
 }
 
 .cal-todaybtn{display:none;font-weight:600;border-radius:50%;}
@@ -10151,6 +10151,7 @@ window.PV = (function(){
     else if (m > 12) { m = 1; heatYear += 1; }
     heatMonth = m;
     renderHeat();
+    if (!heatSearchQuery.trim()) playCalendarMonthEnter(document.getElementById('hmContent'), delta);
   }
 
   // Flex 居中的是行框。用当前字体的实际字形边界与 DOM 基线计算视觉居中，
@@ -17673,6 +17674,22 @@ function openCalDay(dateStr){
 }
 
 
+function finishCalendarMonthEnter(event){
+  if(event.target!==event.currentTarget||event.animationName!=='cal-month-enter')return;
+  event.currentTarget.classList.remove('cal-month-enter');
+  event.currentTarget.removeEventListener('animationend',finishCalendarMonthEnter);
+}
+
+function playCalendarMonthEnter(content,dir){
+  if(!content)return;
+  content.classList.remove('cal-month-enter');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  content.style.setProperty('--cal-month-enter-x',dir>0?'16px':'-16px');
+  void content.offsetWidth;
+  content.addEventListener('animationend',finishCalendarMonthEnter);
+  content.classList.add('cal-month-enter');
+}
+
 // 月历卡片支持单指横滑；纵向滚动、多指和底部把手交回原来的操作。
 function bindCalendarMonthSwipe(root,clip,swipeArea,viewEnabled,stepMonth){
   if(!root||!clip)return;
@@ -17709,18 +17726,12 @@ function bindCalendarMonthSwipe(root,clip,swipeArea,viewEnabled,stepMonth){
     if(e.cancelable)e.preventDefault();
     const dir=dx<0?1:-1;
     stepMonth(dir);
-    clip.classList.remove('cal-month-enter');
-    clip.style.setProperty('--cal-month-enter-x',dir>0?'16px':'-16px');
-    void clip.offsetWidth;
-    clip.classList.add('cal-month-enter');
+    playCalendarMonthEnter(clip,dir);
   },{passive:false});
   root.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
   root.addEventListener('click',e=>{
     if(Date.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();}
   },true);
-  clip.addEventListener('animationend',e=>{
-    if(e.animationName==='cal-month-enter')clip.classList.remove('cal-month-enter');
-  });
 }
 bindCalendarMonthSwipe(
   document.getElementById('calViewCalendar'),document.getElementById('calGridClip'),
