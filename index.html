@@ -10101,16 +10101,15 @@ window.PV = (function(){
   let heatTypeFilter = '全部';
   let heatSection = 'overview';
   let heatFoodCategory = null;
+  const heatHistorySession = String(Date.now());
+  let heatHistoryDepth = 0;
   let heatSearchQuery = '';
   let heatSearchSelection = null;
 
   // 从「经期 / 年度」切进来 → 跟随那边当前停留的年月；
   // 从「日历」切进来 → 保留自己的位置，本次日历页会话里第一次进入才回到当前月
   function openHeat(prev){
-    if (prev !== 'heat' && !heatSearchQuery) {
-      heatSection = 'overview';
-      heatFoodCategory = null;
-    }
+    if (!heatHistoryDepth && heatSection !== 'overview') setHeatSection('overview', true);
     if (prev === 'month' || prev === 'year') {
       heatYear = year; heatMonth = viewMonth; heatPos = true;
     } else if (!heatPos) {
@@ -10193,6 +10192,7 @@ window.PV = (function(){
     const btn = document.getElementById('hmFilterBtn');
     if (!menu) return;
     if (heatSection !== 'calendar') {
+      writeHeatHistory('calendar', null, heatHistoryDepth > 0);
       heatSection = 'calendar';
       heatFoodCategory = null;
       renderHeat();
@@ -10208,6 +10208,7 @@ window.PV = (function(){
 
   function openHeatSearch(){
     closeHeatFilter();
+    if (heatSection !== 'calendar') writeHeatHistory('calendar', null, heatHistoryDepth > 0);
     heatSection = 'calendar';
     heatFoodCategory = null;
     renderHeat();
@@ -10455,7 +10456,41 @@ window.PV = (function(){
   function heatSectionHeading(section){
     return `<h2 class="hm-section-heading"><button id="hmSectionBack" type="button" onclick="PV.setHeatSection('overview')" aria-label="返回统计列表">${heatIcon('<path d="m15 6-6 6 6 6"/>', 16)}</button>${heatSections[section].title}</h2>`;
   }
-  function setHeatSection(section){
+  function writeHeatHistory(section, category, replace = false){
+    const depth = heatHistoryDepth + (replace ? 0 : 1);
+    const heatRoute = {session:heatHistorySession, depth, section, category};
+    try {
+      if (replace) history.replaceState({...history.state, heatRoute}, '');
+      else history.pushState({heatRoute}, '');
+      heatHistoryDepth = depth;
+    } catch (e) {}
+  }
+  function restoreHeatHistory(state){
+    const route = state?.heatRoute;
+    if (route?.session !== heatHistorySession && !heatHistoryDepth) return false;
+    const valid = route?.session === heatHistorySession;
+    heatHistoryDepth = valid ? route.depth : 0;
+    if (calView !== 'heat' || !document.body.classList.contains('cal-open')) return true;
+    const section = valid ? route.section : 'overview';
+    const category = valid ? route.category : null;
+    if (section !== heatSection) setHeatSection(section, true);
+    if (category !== heatFoodCategory) showHeatFoodCategory(category, true);
+    return true;
+  }
+  function leaveHeatHistory(){
+    const depth = heatHistoryDepth;
+    if (history.state?.heatRoute?.session !== heatHistorySession || !depth) return;
+    heatHistoryDepth = 0;
+    history.go(-depth);
+  }
+  function setHeatSection(section, restoring = false){
+    if (!restoring) {
+      if (section === 'overview' && heatHistoryDepth) {
+        history.go(-heatHistoryDepth);
+        return;
+      }
+      if (section !== 'overview' && section !== heatSection) writeHeatHistory(section, null, heatHistoryDepth > 0);
+    }
     const previous = heatSection;
     heatSection = section;
     heatFoodCategory = null;
@@ -10492,7 +10527,14 @@ window.PV = (function(){
     }
     return counts;
   }
-  function showHeatFoodCategory(index){
+  function showHeatFoodCategory(index, restoring = false){
+    if (!restoring) {
+      if (index === null && heatHistoryDepth > 1) {
+        history.back();
+        return;
+      }
+      if (index !== null) writeHeatHistory('food', index);
+    }
     const previous = heatFoodCategory;
     heatFoodCategory = index;
     renderHeat();
@@ -10539,14 +10581,6 @@ window.PV = (function(){
   function renderHeat(){
     const box = document.getElementById('hmContent');
     if (!box) return;
-    if (calView === 'heat' && document.body.classList.contains('cal-open')) {
-      const subpage = heatSection !== 'overview';
-      const category = heatSection === 'food' && heatFoodCategory !== null;
-      document.getElementById('calViewHeat').classList.toggle('hm-subpage-open', subpage);
-      box.classList.toggle('hm-category-open', category);
-      if (subpage) backLayerOpenedNow('calViewHeat');
-      if (category) backLayerOpenedNow('hmContent');
-    }
     clearTimeout(heatSettleTimer);
     revealHeatCards(box);
     if (box.getClientRects().length) window.scrollTo(0, 0);
@@ -10675,7 +10709,7 @@ window.PV = (function(){
 
   return {
     init, open, render, resetPos, hasPos,
-    openHeat, renderHeat, setHeatSection, showHeatFoodCategory, toggleHeatFilter, openHeatSearch, setHeatSearch, closeHeatSearch,
+    openHeat, renderHeat, setHeatSection, showHeatFoodCategory, restoreHeatHistory, leaveHeatHistory, toggleHeatFilter, openHeatSearch, setHeatSearch, closeHeatSearch,
     // 供内联 onclick 使用的处理器
     changeYear, openYearPicker, closeYearPicker,
     toggleHomeFilter, openSymSearch, closeSymSearch, runSymSearch, toggleLabelsExpanded, setHomeView, changeViewMonth,
@@ -10764,7 +10798,7 @@ function setCalView(v){
   }
   const isP=(v==='month'||v==='year');   // 经期日历
   const isH=(v==='heat');                // 统计视图
-  if(!isH)clearHeatBackLayers();
+  if(!isH&&prev==='heat')PV.leaveHeatHistory();
   document.body.classList.toggle('cal-view-heat',isH);
   // 日历 / 食记 / 经期 / 年度 / 统计都是独立页面；切换后从顶部开始，
   // 不能沿用年度长页面留下的 window.scrollY。
@@ -12900,8 +12934,6 @@ const BACK_LAYERS=[
   {id:'mfSheet',            cls:'show', close:()=>closeMemoSheet(false)},   // 同点遮罩：按取消
   {id:'calNotePreviewModal',cls:'open', close:()=>closeCalNotePreview()},
   {id:'calFilterPop',       cls:'open', close:()=>closeCalFilter()},
-  {id:'calViewHeat',        cls:'hm-subpage-open', close:()=>PV.setHeatSection('overview')},
-  {id:'hmContent',          cls:'hm-category-open', close:()=>PV.showHeatFoodCategory(null)},
   {id:'yearPickerOverlay',  cls:'show', close:()=>PV.closeYearPicker()},
   {id:'pvTagSheet',         cls:'open', close:()=>PV.closeTagSheet()},
   {id:'pvSheet',            cls:'open', close:()=>PV.closeDaySheet()},
@@ -12948,7 +12980,10 @@ window.addEventListener('popstate',event=>{
     closeRelationGraphCompletely(true);
     return;
   }
-  if(!backArmed) return;               // 这条不是我们压的：没浮层开着，照常后退（退出网页）
+  if(!backArmed){
+    PV.restoreHeatHistory(event.state);
+    return;
+  }
   backArmed=false;                     // 我们那条刚被这一下吃掉
   const L=backOpen[backOpen.length-1];
   if(L) try{L.close();}catch(e){}      // 只收最上面那层；摘层和补压交给观察器
@@ -17422,13 +17457,9 @@ function openCalendar(view){
   if(returnSearch!==null)openCalSearch(returnSearch,false);
   saveLastView();
 }
-function clearHeatBackLayers(){
-  document.getElementById('hmContent').classList.remove('hm-category-open');
-  document.getElementById('calViewHeat').classList.remove('hm-subpage-open');
-}
 function closeCalendar(){
   if(window.PV)PV.closeSymSearch();
-  clearHeatBackLayers();
+  if(calView==='heat')PV.leaveHeatHistory();
   if(calView==='food')rememberFoodCalendarPosition();
   const inp=document.getElementById('calSearchInput');
   const returnSearch=document.body.classList.contains('cal-searching')?(inp?inp.value:''):null;
