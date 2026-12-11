@@ -3195,6 +3195,11 @@ textarea.mfsheet-input{min-height:110px;resize:none;white-space:pre-wrap;}
 .cf-val{width:100%;height:44px;padding:0 var(--sp-12);background:var(--bg);border:1px solid transparent;border-radius:var(--r);font-size:var(--fs-headline);color:var(--text-primary);font-family:var(--en);-webkit-appearance:none;box-sizing:border-box;}
 .cf-val:focus{outline:none;background:var(--surface);border-color:rgba(var(--accent-rgb),0.18);}
 
+.cf-entry{display:flex;align-items:center;gap:var(--sp-6);}
+.cf-entry .cf-val{flex:1;min-width:0;}
+.cf-entry-remove,.cf-add-value{border:0;background:transparent;color:var(--accent);cursor:pointer;font:inherit;}
+.cf-entry-remove{flex:none;min-width:44px;min-height:44px;color:var(--text-secondary);}
+.cf-add-value{align-self:flex-start;min-height:36px;padding:0 var(--sp-12);font-size:var(--fs-caption);}
 .add-field-btn{width:100%;height:40px;background:transparent;border:1px dashed rgba(var(--accent-rgb),0.18);color:var(--accent);border-radius:var(--r);font-size:var(--fs-caption);font-weight:600;font-family:var(--zh);cursor:pointer;margin-bottom:var(--sp-14);transition:background .12s,border-color .12s;-webkit-appearance:none;}
 /* .add-field-btn:active 颜色已去除 */
 
@@ -20886,7 +20891,7 @@ function memoCollectFields(n){
   if(f.password) out.push({key:'password',label:'密码',value:f.password,isPassword:true,isNote:false});
   if(f.note)     out.push({key:'note',    label:'备注',value:f.note,    isPassword:false,isNote:true});
   (n.customFields||[]).forEach((cf,i)=>{
-    if(cf&&cf.value) out.push({key:'cf_'+i,label:cf.key||'字段',value:cf.value,isPassword:false,isNote:false});
+    if(cf&&cf.value) out.push({key:'cf_'+i,label:cf.key||'字段',customTitle:cf.key||'',value:cf.value,isPassword:false,isNote:false});
   });
   return out;
 }
@@ -20907,7 +20912,7 @@ const MEMO_ICON={
   delX:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg>'
 };
 
-function renderMemoFieldRow(noteId,f){
+function renderMemoFieldContent(noteId,f){
   const sk=noteId+'_'+f.key;
   const revealed=memoRevealState[sk];
   const shouldMask=f.isPassword&&!revealed;
@@ -20921,8 +20926,14 @@ function renderMemoFieldRow(noteId,f){
   const revealButton=f.isPassword
     ? `<button class="memo-btn" onclick="event.stopPropagation();toggleMemoReveal('${sk}')" title="${revealed?'隐藏密码':'显示密码'}" aria-label="${revealed?'隐藏密码':'显示密码'}" aria-pressed="${!!revealed}" type="button">${revealed?MEMO_ICON.eyeOff:MEMO_ICON.eye}</button>`
     : '';
-  const contentHtml=`<div class="memo-field-content">${valueHtml}${revealButton}<button class="memo-btn" onclick="event.stopPropagation();memoCopy(event,'${noteId}','${f.key}')" title="${copyLabel}" aria-label="${copyLabel}" type="button">${MEMO_ICON.copy}</button></div>`;
-  return `<div class="memo-field" data-memo-key="${esc(f.key)}"><span class="memo-field-label">${f.isPassword?esc(f.label):hl(f.label)}</span>${contentHtml}</div>`;
+  return `<div class="memo-field-content">${valueHtml}${revealButton}<button class="memo-btn" onclick="event.stopPropagation();memoCopy(event,'${noteId}','${f.key}')" title="${copyLabel}" aria-label="${copyLabel}" type="button">${MEMO_ICON.copy}</button></div>`;
+}
+
+function renderMemoFieldRow(noteId,fields){
+  const first=fields[0];
+  const label=first.isPassword?esc(first.label):hl(first.label);
+  const rows=fields.map(field=>renderMemoFieldContent(noteId,field)).join('');
+  return `<div class="memo-field" data-memo-key="${esc(first.key)}"><span class="memo-field-label">${label}</span>${rows}</div>`;
 }
 
 // ── 备忘字段行内编辑 ──────────────────────────────────────────
@@ -21177,7 +21188,21 @@ function renderMemoDetails(n){
   }else if(!all.length){
     fieldsHtml='<div class="memo-empty-hint">（点击编辑添加内容）</div>';
   }else{
-    fieldsHtml=all.map(f=>renderMemoFieldRow(n.id,f)).join('');
+    const groups=[];
+    const customGroups=new Map();
+    for(const field of all){
+      if(field.customTitle===undefined){
+        groups.push([field]);
+        continue;
+      }
+      if(!customGroups.has(field.customTitle)){
+        const group=[];
+        customGroups.set(field.customTitle,group);
+        groups.push(group);
+      }
+      customGroups.get(field.customTitle).push(field);
+    }
+    fieldsHtml=groups.map(group=>renderMemoFieldRow(n.id,group)).join('');
   }
   return `<div class="memo-details-content"><div class="memo-fields">${fieldsHtml}</div></div>`;
 }
@@ -21542,36 +21567,62 @@ function setupNfThumb(on){
   [60,150,300,500,800,1200].forEach(t=>setTimeout(_nfSync,t));
 }
 
+function groupMemoCustomValues(fields){
+  const groups=new Map();
+  for(const field of fields){
+    const key=field.key||'';
+    if(!groups.has(key))groups.set(key,{key,values:[]});
+    groups.get(key).values.push(field.value||'');
+  }
+  return Array.from(groups.values());
+}
+function serializeMemoCustomValues(groups){
+  return groups.flatMap(field=>{
+    const key=field.key.trim();
+    const values=field.values.map(value=>value.trim()).filter(Boolean);
+    if(!values.length)return key?[{key,value:''}]:[];
+    return values.map(value=>({key,value}));
+  });
+}
 function renderMemoCustomList(){
   const wrap=document.getElementById('mf-custom-list');
-  wrap.innerHTML=curMemoCustom.map((cf,i)=>`
+  wrap.innerHTML=curMemoCustom.map((field,i)=>`
     <div class="cf-row">
-      <input class="cf-key" type="text" placeholder="+ 字段名（留空自动删除）" value="${esc(cf.key||'')}" oninput="curMemoCustom[${i}].key=this.value" onblur="checkRmMemoCustomField(${i})" autocapitalize="off" autocorrect="off">
-      <input class="cf-val" type="text" placeholder="内容" value="${esc(cf.value||'')}" oninput="curMemoCustom[${i}].value=this.value" autocapitalize="off" autocorrect="off" autocomplete="off">
+      <input class="cf-key" type="text" aria-label="字段名" placeholder="字段名" value="${esc(field.key)}" oninput="curMemoCustom[${i}].key=this.value" autocapitalize="off" autocorrect="off">
+      ${field.values.map((value,j)=>`
+        <div class="cf-entry">
+          <input class="cf-val" type="text" aria-label="第 ${j+1} 条内容" placeholder="内容" value="${esc(value)}" oninput="curMemoCustom[${i}].values[${j}]=this.value" autocapitalize="off" autocorrect="off" autocomplete="off">
+          <button type="button" class="cf-entry-remove" aria-label="${field.values.length===1?'删除字段':'删除第 '+(j+1)+' 条内容'}" onclick="removeMemoCustomValue(${i},${j})">×</button>
+        </div>
+      `).join('')}
+      <button type="button" class="cf-add-value" onclick="addMemoCustomValue(${i})">＋ 添加内容</button>
     </div>
   `).join('');
 }
-
 function addMemoCustomField(){
-  curMemoCustom.push({key:'',value:''});
+  curMemoCustom.push({key:'',values:['']});
   renderMemoCustomList();
-  // 让用户能立刻看到，把光标放到刚加的字段名上
-  setTimeout(()=>{
-    const inputs=document.querySelectorAll('#mf-custom-list .cf-key');
-    if(inputs.length) inputs[inputs.length-1].focus();
-  },50);
+  document.querySelector('#mf-custom-list .cf-row:last-child .cf-key')?.focus();
 }
-
-function checkRmMemoCustomField(i){
-  const cf=curMemoCustom[i];
-  if(!cf)return;
-  // 键和值都为空时才自动删除，避免用户填了值还没填键就误删
-  if(!cf.key.trim() && !cf.value.trim()){
-    curMemoCustom.splice(i,1);
-    renderMemoCustomList();
+function addMemoCustomValue(i){
+  curMemoCustom[i].values.push('');
+  renderMemoCustomList();
+  document.querySelectorAll('#mf-custom-list .cf-row')[i]?.querySelector('.cf-entry:last-of-type .cf-val')?.focus();
+}
+function removeMemoCustomValue(i,j){
+  const field=curMemoCustom[i];
+  field.values.splice(j,1);
+  if(!field.values.length)curMemoCustom.splice(i,1);
+  renderMemoCustomList();
+  const rows=document.querySelectorAll('#mf-custom-list .cf-row');
+  const row=rows[Math.min(i,rows.length-1)];
+  if(row){
+    const inputs=row.querySelectorAll('.cf-val');
+    inputs[Math.min(j,inputs.length-1)]?.focus();
+  }else{
+    document.querySelector('#memo-custom-group .add-field-btn')?.focus();
   }
 }
-
 function toggleMemoLocal(){
   curMemoLocal=!curMemoLocal;
   document.getElementById('memoLocalToggle').classList.toggle('on',curMemoLocal);
@@ -21658,7 +21709,7 @@ function openNoteEdit(id){
   document.getElementById('mf-username').value=f.username||'';
   document.getElementById('mf-password').value=f.password||'';
   document.getElementById('mf-note').value=f.note||'';
-  curMemoCustom=(n.customFields||[]).map(cf=>({key:cf.key||'',value:cf.value||''}));
+  curMemoCustom=groupMemoCustomValues(n.customFields||[]);
   renderMemoCustomList();
   curMemoLocal=(typeof n.localOnly==='boolean')?n.localOnly:true;
   document.getElementById('memoLocalToggle').classList.toggle('on',curMemoLocal);
@@ -21713,7 +21764,7 @@ function noteFormSnap(){
     username:document.getElementById('mf-username').value,
     password:document.getElementById('mf-password').value,
     note:document.getElementById('mf-note').value,
-    custom:curMemoCustom.map(cf=>[cf.key||'',cf.value||'']),
+    custom:curMemoCustom.map(field=>[field.key,field.values]),
     localOnly:!!curMemoLocal,
     tags:curNoteTags.slice()
   });
@@ -21777,9 +21828,7 @@ function saveNote(){
     // 清洗：去掉两端空格但保留密码原样（密码可能有意义的空格情况罕见）
     fields.username=fields.username.trim();
     fields.note=fields.note;
-    customFields=curMemoCustom
-      .map(cf=>({key:(cf.key||'').trim(),value:(cf.value||'').trim()}))
-      .filter(cf=>cf.key||cf.value);
+    customFields=serializeMemoCustomValues(curMemoCustom);
     localOnly=!!curMemoLocal;
     const anyFieldFilled=!!(fields.username||fields.password||fields.note||customFields.length);
     if(!title&&!anyFieldFilled){toast('标题和内容不能都为空');return false;}
