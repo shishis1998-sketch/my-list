@@ -10539,6 +10539,14 @@ window.PV = (function(){
   function renderHeat(){
     const box = document.getElementById('hmContent');
     if (!box) return;
+    if (calView === 'heat' && document.body.classList.contains('cal-open')) {
+      const subpage = heatSection !== 'overview';
+      const category = heatSection === 'food' && heatFoodCategory !== null;
+      document.getElementById('calViewHeat').classList.toggle('hm-subpage-open', subpage);
+      box.classList.toggle('hm-category-open', category);
+      if (subpage) backLayerOpenedNow('calViewHeat');
+      if (category) backLayerOpenedNow('hmContent');
+    }
     clearTimeout(heatSettleTimer);
     revealHeatCards(box);
     if (box.getClientRects().length) window.scrollTo(0, 0);
@@ -10756,6 +10764,7 @@ function setCalView(v){
   }
   const isP=(v==='month'||v==='year');   // 经期日历
   const isH=(v==='heat');                // 统计视图
+  if(!isH)clearHeatBackLayers();
   document.body.classList.toggle('cal-view-heat',isH);
   // 日历 / 食记 / 经期 / 年度 / 统计都是独立页面；切换后从顶部开始，
   // 不能沿用年度长页面留下的 window.scrollY。
@@ -12891,6 +12900,8 @@ const BACK_LAYERS=[
   {id:'mfSheet',            cls:'show', close:()=>closeMemoSheet(false)},   // 同点遮罩：按取消
   {id:'calNotePreviewModal',cls:'open', close:()=>closeCalNotePreview()},
   {id:'calFilterPop',       cls:'open', close:()=>closeCalFilter()},
+  {id:'calViewHeat',        cls:'hm-subpage-open', close:()=>PV.setHeatSection('overview')},
+  {id:'hmContent',          cls:'hm-category-open', close:()=>PV.showHeatFoodCategory(null)},
   {id:'yearPickerOverlay',  cls:'show', close:()=>PV.closeYearPicker()},
   {id:'pvTagSheet',         cls:'open', close:()=>PV.closeTagSheet()},
   {id:'pvSheet',            cls:'open', close:()=>PV.closeDaySheet()},
@@ -17411,8 +17422,13 @@ function openCalendar(view){
   if(returnSearch!==null)openCalSearch(returnSearch,false);
   saveLastView();
 }
+function clearHeatBackLayers(){
+  document.getElementById('hmContent').classList.remove('hm-category-open');
+  document.getElementById('calViewHeat').classList.remove('hm-subpage-open');
+}
 function closeCalendar(){
   if(window.PV)PV.closeSymSearch();
+  clearHeatBackLayers();
   if(calView==='food')rememberFoodCalendarPosition();
   const inp=document.getElementById('calSearchInput');
   const returnSearch=document.body.classList.contains('cal-searching')?(inp?inp.value:''):null;
