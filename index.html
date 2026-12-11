@@ -3807,9 +3807,18 @@ body.cal-open.cal-view-heat .main{overflow:visible;}
 #calViewHeat .hm-composition-total strong{font-size:var(--fs-title);}
 #calViewHeat .hm-composition-total span,#calViewHeat .hm-composition-note{font-size:var(--fs-foot);color:var(--text-secondary);}
 #calViewHeat .hm-composition-list{list-style:none;padding:0;margin:0;}
-#calViewHeat .hm-composition-list li{
-  display:flex;align-items:center;gap:var(--sp-8);padding:var(--sp-8) 0;font-size:var(--fs-caption);
+#calViewHeat .hm-composition-list .hm-food-category{min-height:44px;padding:var(--sp-8);gap:var(--sp-8);font-size:var(--fs-caption);}
+#calViewHeat .hm-food-day{margin-bottom:var(--sp-12);padding:var(--sp-12);}
+#calViewHeat .hm-food-day h3{margin:0 0 var(--sp-4);font-size:var(--fs-caption);color:var(--text-secondary);}
+#calViewHeat .hm-food-entries{list-style:none;padding:0;margin:0;}
+#calViewHeat .hm-food-entries li{
+  display:flex;justify-content:space-between;align-items:center;gap:var(--sp-12);padding:var(--sp-8) 0;font-size:var(--fs-caption);
 }
+#calViewHeat .hm-food-entries li+li{border-top:var(--bd) solid var(--border);}
+#calViewHeat .hm-food-entries li>span{min-width:0;overflow-wrap:anywhere;}
+#calViewHeat .hm-food-entries strong{white-space:nowrap;}
+#calViewHeat .hm-food-entries small{display:block;color:var(--text-secondary);font-size:var(--fs-foot);}
+
 #calViewHeat .hm-composition-list li+li{border-top:var(--bd) solid var(--border);}
 #calViewHeat .hm-composition-dot{width:10px;height:10px;border-radius:50%;background:var(--food-color);flex:none;}
 #calViewHeat .hm-composition-list strong{margin-inline-start:auto;}
@@ -10092,13 +10101,17 @@ window.PV = (function(){
   let heatYear = 0, heatMonth = 0, heatPos = false;
   let heatTypeFilter = '全部';
   let heatSection = 'overview';
+  let heatFoodCategory = null;
   let heatSearchQuery = '';
   let heatSearchSelection = null;
 
   // 从「经期 / 年度」切进来 → 跟随那边当前停留的年月；
   // 从「日历」切进来 → 保留自己的位置，本次日历页会话里第一次进入才回到当前月
   function openHeat(prev){
-    if (prev !== 'heat' && !heatSearchQuery) heatSection = 'overview';
+    if (prev !== 'heat' && !heatSearchQuery) {
+      heatSection = 'overview';
+      heatFoodCategory = null;
+    }
     if (prev === 'month' || prev === 'year') {
       heatYear = year; heatMonth = viewMonth; heatPos = true;
     } else if (!heatPos) {
@@ -10182,6 +10195,7 @@ window.PV = (function(){
     if (!menu) return;
     if (heatSection !== 'calendar') {
       heatSection = 'calendar';
+      heatFoodCategory = null;
       renderHeat();
     }
     const open = menu.classList.toggle('show');
@@ -10196,6 +10210,7 @@ window.PV = (function(){
   function openHeatSearch(){
     closeHeatFilter();
     heatSection = 'calendar';
+    heatFoodCategory = null;
     renderHeat();
     document.getElementById('calViewHeat').classList.add('is-searching');
     requestAnimationFrame(() => document.getElementById('hmSearchInput').focus());
@@ -10444,6 +10459,7 @@ window.PV = (function(){
   function setHeatSection(section){
     const previous = heatSection;
     heatSection = section;
+    heatFoodCategory = null;
     closeHeatFilter();
     if (section === 'overview' && document.getElementById('calViewHeat').classList.contains('is-searching')) {
       closeHeatSearch();
@@ -10462,10 +10478,9 @@ window.PV = (function(){
   const heatMixedDishIngredients = new Map([
     ['照烧鸡腿饭', ['米饭', '鸡腿']]
   ]);
-  function heatCompositionHtml(foodGroups){
-    const counts = [...heatFoodCategories.map(({label, color}) => ({label, color, count:0})),
-      {label:'未分类', color:'var(--text-muted)', count:0}];
-    let total = 0;
+  function heatCompositionGroups(foodGroups){
+    const counts = [...heatFoodCategories, {label:'未分类', color:'var(--text-muted)'}]
+      .map(({label, color}) => ({label, color, count:0, foods:[]}));
     for (const food of foodGroups.values()) {
       const name = normalizeHeatFoodName(food.tag);
       const ingredients = heatMixedDishIngredients.get(name) || [name];
@@ -10473,9 +10488,37 @@ window.PV = (function(){
         const match = heatFoodCategories.findIndex(category => category.names.has(ingredient));
         const index = match >= 0 ? match : HEAT_FRUIT_NAMES.has(ingredient) ? 3 : counts.length - 1;
         counts[index].count += food.count;
-        total += food.count;
+        counts[index].foods.push({ingredient, food, split:ingredients.length > 1});
       }
     }
+    return counts;
+  }
+  function showHeatFoodCategory(index){
+    const previous = heatFoodCategory;
+    heatFoodCategory = index;
+    renderHeat();
+    const focusId = index === null ? 'hmFoodCategory-' + previous : 'hmFoodCategoryBack';
+    (document.getElementById(focusId) || document.getElementById('hmSectionBack'))?.focus({preventScroll:true});
+  }
+  function heatFoodCategoryHtml(category){
+    const heading = `<h2 class="hm-section-heading"><button id="hmFoodCategoryBack" type="button" onclick="PV.showHeatFoodCategory(null)" aria-label="返回饮食组成">${heatIcon('<path d="m15 6-6 6 6 6"/>', 16)}</button>${category.label} · ${category.count} 条</h2>`;
+    if (!category.count) return heading + '<div class="hm-empty"><p>这个月没有该类别的条目</p></div>';
+    const dates = new Map();
+    for (const {ingredient, food, split} of category.foods) {
+      for (const [day, count] of food.days) {
+        if (!dates.has(day)) dates.set(day, []);
+        dates.get(day).push({name:split ? ingredient : food.tag, source:split ? food.tag : '', count});
+      }
+    }
+    return heading + [...dates].sort(([a],[b]) => b - a).map(([day, entries]) =>
+      `<section class="hm-composition hm-food-day"><h3>${heatMonth} 月 ${day} 日</h3><ul class="hm-food-entries">` +
+      entries.map(({name, source, count}) =>
+        `<li><span>${escapeHtml(name)}${source ? `<small>来自 ${escapeHtml(source)}</small>` : ''}</span><strong>${count} 条</strong></li>`
+      ).join('') + '</ul></section>'
+    ).join('');
+  }
+  function heatCompositionHtml(counts){
+    const total = counts.reduce((sum, item) => sum + item.count, 0);
     if (!total) return '<div class="hm-empty"><p>这个月还没有食记</p></div>';
     let cumulative = 0;
     const slices = counts.filter(item => item.count).map(item => {
@@ -10486,9 +10529,11 @@ window.PV = (function(){
     return '<section class="hm-composition" aria-label="食物类别占比">' +
       `<div class="hm-composition-chart" style="background:${slices.length === 1 ? counts.find(item => item.count).color : `conic-gradient(${slices.join(',')})`}">` +
       `<div class="hm-composition-total"><strong>${total} 条</strong><span>食物条目</span></div></div>` +
-      '<ul class="hm-composition-list">' + counts.map(item =>
-        `<li><span class="hm-composition-dot" style="--food-color:${item.color}"></span>${item.label}` +
-        `<strong>${item.count} 条 · ${Number((item.count / total * 100).toFixed(1))}%</strong></li>`
+      '<ul class="hm-composition-list">' + counts.map((item, index) =>
+        `<li><button class="hm-section-link hm-food-category" id="hmFoodCategory-${index}" type="button" onclick="PV.showHeatFoodCategory(${index})">` +
+        `<span class="hm-composition-dot" style="--food-color:${item.color}"></span><span>${item.label}</span>` +
+        `<strong>${item.count} 条 · ${Number((item.count / total * 100).toFixed(1))}%</strong>` +
+        heatIcon('<path d="m9 6 6 6-6 6"/>', 16) + '</button></li>'
       ).join('') + '</ul><p class="hm-composition-note">按食物条目数统计，已识别的混合餐按食材拆分，无法识别的计入未分类。</p></section>';
   }
 
@@ -10544,10 +10589,10 @@ window.PV = (function(){
       const y = Number(match[1]), m = Number(match[2]), d = Number(match[3]);
       if (y !== heatYear || m !== heatMonth || d < 1 || d > dim) return;
       foodNames(note.body).forEach(name => {
-        if (!foodGroups.has(name)) foodGroups.set(name, { tag: name, type: '食记', count: 0, days: new Set(), isFruit: isHeatFruitName(name) });
+        if (!foodGroups.has(name)) foodGroups.set(name, { tag: name, type: '食记', count: 0, days: new Map(), isFruit: isHeatFruitName(name) });
         const group = foodGroups.get(name);
         group.count++;
-        group.days.add(d);
+        group.days.set(d, (group.days.get(d) || 0) + 1);
       });
     });
     const topFruitGroup = [...foodGroups.values()].filter(group => group.isFruit)
@@ -10556,7 +10601,7 @@ window.PV = (function(){
       // 先按记录次数降序；次数相同，再按实际出现天数降序。
       // 两项都相同则保持首次出现顺序（稳定排序）。
       .sort((a, b) => (b.count - a.count) || (b.days.size - a.days.size))
-      .map(group => ({ ...group, days: [...group.days].sort((a, b) => a - b) }));
+      .map(group => ({ ...group, days: [...group.days.keys()].sort((a, b) => a - b) }));
     cards.push(...foodCards);
 
     const visibleCards = (heatTypeFilter === '全部'
@@ -10606,7 +10651,10 @@ window.PV = (function(){
     }
     const heading = heatSectionHeading(heatSection);
     if (heatSection === 'food') {
-      box.innerHTML = heading + heatCompositionHtml(foodGroups);
+      const categories = heatCompositionGroups(foodGroups);
+      box.innerHTML = heatFoodCategory === null
+        ? heading + heatCompositionHtml(categories)
+        : heatFoodCategoryHtml(categories[heatFoodCategory]);
       return;
     }
     if (!visibleCards.length) {
@@ -10620,7 +10668,7 @@ window.PV = (function(){
 
   return {
     init, open, render, resetPos, hasPos,
-    openHeat, renderHeat, setHeatSection, toggleHeatFilter, openHeatSearch, setHeatSearch, closeHeatSearch,
+    openHeat, renderHeat, setHeatSection, showHeatFoodCategory, toggleHeatFilter, openHeatSearch, setHeatSearch, closeHeatSearch,
     // 供内联 onclick 使用的处理器
     changeYear, openYearPicker, closeYearPicker,
     toggleHomeFilter, openSymSearch, closeSymSearch, runSymSearch, toggleLabelsExpanded, setHomeView, changeViewMonth,
