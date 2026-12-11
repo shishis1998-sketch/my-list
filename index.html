@@ -3720,27 +3720,27 @@ body.cal-open.cal-view-heat .main{overflow:visible;}
 #calViewHeat .hm-filter-btn.open{background:var(--border-soft);}
 #calViewHeat .hm-filter-btn.act{width:auto;flex:0 0 auto;gap:var(--sp-4);padding:0 var(--sp-10);border-radius:999px;background:var(--accent-light);color:var(--accent);}
 #calViewHeat .hm-filter-btn.act .hm-filter-label{display:block;}
-#calViewHeat .hm-filter-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:60;
+:is(#calViewHeat,#heatTools) .hm-filter-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:60;
   width:max-content;min-width:108px;max-width:min(72vw,240px);max-height:60vh;overflow-y:auto;
   display:none;padding:6px;background:var(--surface);border:1px solid var(--border);
   border-radius:var(--r);box-shadow:0 8px 24px rgba(0,0,0,.10);scrollbar-width:none;}
-#calViewHeat .hm-filter-menu.show{display:block;}
-#calViewHeat .hm-filter-menu::-webkit-scrollbar{display:none;}
-#calViewHeat .hm-filter-item{padding:9px 12px;border-radius:var(--r);font-size:var(--fs-caption);
+:is(#calViewHeat,#heatTools) .hm-filter-menu.show{display:block;}
+:is(#calViewHeat,#heatTools) .hm-filter-menu::-webkit-scrollbar{display:none;}
+:is(#calViewHeat,#heatTools) .hm-filter-item{padding:9px 12px;border-radius:var(--r);font-size:var(--fs-caption);
   color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
-#calViewHeat .hm-filter-item.on{background:var(--accent-light);color:var(--accent);font-weight:700;}
+:is(#calViewHeat,#heatTools) .hm-filter-item.on{background:var(--accent-light);color:var(--accent);font-weight:700;}
 #calViewHeat .hm-searchbar{display:none;
   padding:calc(env(safe-area-inset-top) + var(--sp-12)) var(--sp-14) var(--sp-12);}
 #calViewHeat.is-searching .hm-hdr{display:none;}
 #calViewHeat.is-searching .hm-searchbar{display:block;}
-#calViewHeat .hm-searchfield{height:40px;display:flex;align-items:center;gap:var(--sp-8);
+:is(#calViewHeat,#heatTools) .hm-searchfield{height:40px;display:flex;align-items:center;gap:var(--sp-8);
   padding:0 var(--sp-12);background:var(--surface);border:var(--bd) solid var(--border);
   border-radius:999px;color:var(--text-muted);}
-#calViewHeat .hm-searchfield:focus-within{border-color:var(--accent);}
-#calViewHeat .hm-searchfield>svg{width:16px;height:16px;flex:0 0 16px;}
-#calViewHeat .hm-searchfield input{min-width:0;flex:1;border:0;outline:0;background:transparent;
+:is(#calViewHeat,#heatTools) .hm-searchfield:focus-within{border-color:var(--accent);}
+:is(#calViewHeat,#heatTools) .hm-searchfield>svg{width:16px;height:16px;flex:0 0 16px;}
+:is(#calViewHeat,#heatTools) .hm-searchfield input{min-width:0;flex:1;border:0;outline:0;background:transparent;
   color:var(--text-primary);font:inherit;font-size:16px;padding:0;}
-#calViewHeat .hm-searchfield input::placeholder{color:var(--text-muted);}
+:is(#calViewHeat,#heatTools) .hm-searchfield input::placeholder{color:var(--text-muted);}
 #calViewHeat .hm-searchclear{width:24px;height:24px;flex:0 0 24px;border:0;border-radius:50%;
   padding:0;background:var(--surface-2);color:var(--text-secondary);display:grid;place-items:center;cursor:pointer;}
 #calViewHeat .hm-searchclear svg{width:13px;height:13px;}
@@ -5834,7 +5834,7 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 }
 :is(.bb-sortpanel,.people-more-menu,.cal-filterpop,.chapter-action-panel,
     #diaryActionMenu .chapter-action-panel,#calViewPeriod .home-filter-menu,
-    #calViewHeat .hm-filter-menu,.rg-filter){
+    :is(#calViewHeat,#heatTools) .hm-filter-menu,.rg-filter){
   padding:6px;
   border:1px solid var(--border);
   border-radius:var(--menu-radius);
@@ -5844,7 +5844,7 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 .pv-sym-popover{box-shadow:none;}
 :is(.bb-sortopt,.people-more-item,.cal-filter-row,.chapter-action-item,
     #diaryActionMenu .chapter-action-item,#calViewPeriod .home-filter-item,
-    #calViewHeat .hm-filter-item){
+    :is(#calViewHeat,#heatTools) .hm-filter-item){
   box-sizing:border-box;
   min-height:var(--menu-item-height);
   padding:8px 12px;
@@ -5875,13 +5875,13 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
   text-transform:none;
 }
 :is(.bb-sortopt.on,#calViewPeriod .home-filter-item.on,
-    #calViewHeat .hm-filter-item.on){font-weight:600;}
+    :is(#calViewHeat,#heatTools) .hm-filter-item.on){font-weight:600;}
 
 /* 菜单按下反馈：松开即恢复原背景，选中态继续由 .on 控制。 */
 /* :not(:disabled) 同时排除原生禁用项与 aria-disabled 项。 */
 :is(.bb-sortopt,.people-more-item,.cal-filter-row,.food-action-delete,.chapter-action-item,
     #diaryActionMenu .chapter-action-item,#calViewPeriod .home-filter-item,
-    #calViewHeat .hm-filter-item,.rg-filter button,.chapter-heading-option,
+    :is(#calViewHeat,#heatTools) .hm-filter-item,.rg-filter button,.chapter-heading-option,
     #pvCardsSheet .pv-row[role="switch"]):not(:disabled):not([aria-disabled="true"]):active{
   background:var(--menu-press-bg,var(--press));
 }
@@ -5889,7 +5889,7 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 .people-more-item:is(:disabled,[aria-disabled="true"]):active{background:transparent;}
 
 /* 手机端用显式按压状态兜底 :active；离开选项或滑动时立即取消。 */
-:is(.bb-sortopt,.people-more-item,.cal-filter-row,.food-action-delete,.chapter-action-item,#diaryActionMenu .chapter-action-item,#calViewPeriod .home-filter-item,#calViewHeat .hm-filter-item,.rg-filter button,.chapter-heading-option,#pvCardsSheet .pv-row[role="switch"]):not(:disabled):not([aria-disabled="true"]).menu-pressed{
+:is(.bb-sortopt,.people-more-item,.cal-filter-row,.food-action-delete,.chapter-action-item,#diaryActionMenu .chapter-action-item,#calViewPeriod .home-filter-item,:is(#calViewHeat,#heatTools) .hm-filter-item,.rg-filter button,.chapter-heading-option,#pvCardsSheet .pv-row[role="switch"]):not(:disabled):not([aria-disabled="true"]).menu-pressed{
   background:var(--menu-press-bg,var(--press));
 }
 .people-more-item.menu-action-pending{pointer-events:none;}
@@ -6378,13 +6378,13 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
 
 /* 手机书影：浮动更多菜单与日历同款添加按钮。 */
 .media-tools{display:none;}
-#mediaMore{display:flex;gap:4px;max-width:0;overflow:hidden;opacity:0;visibility:hidden;transition:max-width .2s ease,opacity .15s ease;}
-.media-tools.more-open #mediaMore{max-width:140px;opacity:1;visibility:visible;}
-.media-tools:not(.more-open) #mediaMore{margin-right:-8px;}
-.media-tools.search-open #mediaMore{display:none;}
-#mediaMore button{flex:0 0 44px;}
-@media(prefers-reduced-motion:reduce){#mediaMore{transition:none;}}
-#mediaMore button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--r);background:transparent;color:inherit;cursor:pointer;}
+:is(#mediaMore,#heatMore){display:flex;gap:4px;max-width:0;overflow:hidden;opacity:0;visibility:hidden;transition:max-width .2s ease,opacity .15s ease;}
+.media-tools.more-open :is(#mediaMore,#heatMore){max-width:140px;opacity:1;visibility:visible;}
+.media-tools:not(.more-open) :is(#mediaMore,#heatMore){margin-right:-8px;}
+.media-tools.search-open :is(#mediaMore,#heatMore){display:none;}
+:is(#mediaMore,#heatMore) button{flex:0 0 44px;}
+@media(prefers-reduced-motion:reduce){:is(#mediaMore,#heatMore){transition:none;}}
+:is(#mediaMore,#heatMore) button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--r);background:transparent;color:inherit;cursor:pointer;}
 .media-search-box{display:none;}
 .media-tools.search-open{width:calc(100vw - 32px);box-sizing:border-box;}
 .media-tools.search-open>button{display:none;}
@@ -6392,7 +6392,7 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
 .media-search-box input{flex:1;min-width:0;height:44px;border:0;outline:none;background:transparent;color:var(--text-primary);font-family:var(--zh);font-size:var(--fs-input);}
 .media-search-box>svg{flex:none;color:var(--text-muted);}
 .media-tools .media-search-box button{width:44px;height:44px;flex:none;}
-#mediaMore button:active{background:var(--accent-light);}
+:is(#mediaMore,#heatMore) button:active{background:var(--accent-light);}
 
 @media(max-width:1024px), (pointer:coarse){
  body:not(.notes-mode) #bottombar>.bb-actions{display:none;}
@@ -6401,10 +6401,23 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
  body.media-search-active.tabs-hidden:not(.kb-open):not(.vv-track) .bottombar{transform:translateY(0);}
  body.media-search-active .media-tools{transform:translateY(calc(-1 * var(--kb,0px)));}
 
- body:not(.notes-mode):not(.cal-open):not(.sb-open):not(.detail-open) .media-tools{display:flex;align-items:center;gap:8px;position:fixed;right:calc(var(--sp-16) - 7px);bottom:calc(var(--sp-16) + 64px + env(safe-area-inset-bottom) - 7px);z-index:80;box-sizing:border-box;height:58px;min-height:58px;max-height:58px;padding:4px;border:1px solid var(--border);border-radius:999px;background:var(--surface);}
+ body:not(.notes-mode):not(.cal-open):not(.sb-open):not(.detail-open) .media-tools:not(#heatTools),
+ body.cal-open.cal-view-heat:not(.sb-open):not(.detail-open) #heatTools{display:flex;align-items:center;gap:8px;position:fixed;right:calc(var(--sp-16) - 7px);bottom:calc(var(--sp-16) + 64px + env(safe-area-inset-bottom) - 7px);z-index:80;box-sizing:border-box;height:58px;min-height:58px;max-height:58px;padding:4px;border:1px solid var(--border);border-radius:999px;background:var(--surface);}
  .media-tools button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;color:var(--text-primary);background:transparent;cursor:pointer;}
  .media-tools .media-add{color:var(--on-accent);background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 46%,rgba(0,0,0,.20)),var(--accent);}
  .media-tools button:active{transform:scale(.92);}
+ #heatTools:not(.search-open) .hm-searchbar{display:none;}
+ #heatTools .hm-searchbar{width:100%;margin:0;padding:0;}
+ #heatTools .hm-searchfield{height:48px;}
+ #heatTools .hm-filter-btn.act{color:var(--accent);background:var(--accent-light);}
+ #heatTools .hm-filter-menu{top:auto;bottom:calc(100% + var(--sp-8));}
+ #heatMore .hm-filter{flex:0 0 44px;}
+ #heatMore .hm-filter-btn{width:44px;}
+ #heatMore .cal-navbtn svg{width:20px;height:20px;}
+ #heatTools #hmSearchBtn svg{width:20px;height:20px;}
+ body.cal-open.cal-view-heat #hmContent{padding-bottom:72px;}
+ body.cal-open.cal-view-heat.heat-search-active.kb-open .bottombar{visibility:hidden;pointer-events:none;}
+ body.heat-search-active.kb-open #heatTools{top:0;bottom:auto;transform:translateY(var(--media-search-y,0px));}
 }
 
 /* 电脑端书籍详情：移除标题卡，保留右侧更多操作，使用文字下划线导航。 */
@@ -6454,7 +6467,7 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
 /* 搜索有结果时保留主题色外框，失焦后也保持。组合框只给外层描边。 */
 input.has-result:not(#mediaSearch):not(#calSearchInput):not(#hmSearchInput):not(#pvPickerSearch),
 .media-search-box.has-result,
-#calViewHeat .hm-searchfield.has-result,
+:is(#calViewHeat,#heatTools) .hm-searchfield.has-result,
 .cal-sfield.has-result{border-color:var(--accent-mid)!important;}
 
 /* 搜索无结果统一红框反馈，保留各输入框布局。 */
@@ -6462,7 +6475,7 @@ input.no-result,input.no-result:focus,
 .people-search-field.no-result,.people-search-field.no-result:focus,
 .rg-searchbar input.no-result,.rg-searchbar input.no-result:focus,
 .media-search-box.no-result,.media-search-box.no-result:focus-within,
-#calViewHeat .hm-searchfield.no-result,#calViewHeat .hm-searchfield.no-result:focus-within,
+:is(#calViewHeat,#heatTools) .hm-searchfield.no-result,:is(#calViewHeat,#heatTools) .hm-searchfield.no-result:focus-within,
 .cal-sfield.no-result,.cal-sfield.no-result:focus-within{border-color:var(--danger)!important;}
 
 /* 统一折线箭头：只调整图形，不改变按钮点击区域或已有旋转。 */
@@ -7225,7 +7238,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <div id="calViewHeat" style="display:none">
         <div class="hm-hdr">
           <div class="hm-title" id="hmTitle">2026 年 1 月</div>
-          <div class="hm-hdr-actions">
+          <div class="hm-hdr-actions" id="hmHeaderActions">
             <button class="cal-navbtn" onclick="PV.heatShift(-1)" aria-label="上一月"><svg class="app-chevron nav-chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
             <button class="cal-navbtn" onclick="PV.heatShift(1)" aria-label="下一月"><svg class="app-chevron nav-chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
             <div class="hm-filter" id="hmFilter">
@@ -7240,7 +7253,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
             </button>
           </div>
         </div>
-        <div class="hm-searchbar">
+        <div class="hm-searchbar" id="hmSearchBar">
           <div class="hm-searchfield">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
             <input id="hmSearchInput" type="text" placeholder="搜索标签或食记" oninput="PV.setHeatSearch(this.value)" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -7284,6 +7297,11 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   <div class="media-search-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input id="mediaSearch" type="search" placeholder="搜索书影…" oninput="onSearchBB(this.value)" autocomplete="off" aria-label="搜索书影"><button type="button" onclick="closeMediaSearch()" aria-label="退出搜索" title="退出搜索"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
 </div>
 
+
+<div class="media-tools" id="heatTools" aria-label="统计操作">
+  <div id="heatMore" aria-label="统计更多操作" inert></div>
+  <button type="button" id="heatMoreToggle" onclick="PV.toggleHeatMore()" aria-controls="heatMore" aria-expanded="false" aria-label="更多操作" title="更多操作"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+</div>
 
 <!-- ===== 手机端底部栏（仅 ≤1024px 显示）===== -->
 <div class="bottombar" id="bottombar">
@@ -10124,6 +10142,7 @@ window.PV = (function(){
 
   // ‹ › 翻月：只动标签视图自己，不回写「经期」的位置
   function heatShift(delta){
+    closeHeatMore();
     let m = heatMonth + delta;
     if (m < 1) { m = 12; heatYear -= 1; }
     else if (m > 12) { m = 1; heatYear += 1; }
@@ -10173,7 +10192,7 @@ window.PV = (function(){
       el.onclick = ev => {
         ev.stopPropagation();
         heatTypeFilter = el.dataset.name;
-        closeHeatFilter();
+        closeHeatMore();
         renderHeat();
       };
     });
@@ -10185,6 +10204,42 @@ window.PV = (function(){
     btn.setAttribute('aria-pressed', String(active));
     btn.setAttribute('aria-label', active ? '当前筛选：' + heatTypeFilter : '筛选标签或食记');
   }
+
+  function setHeatMore(open){
+    document.getElementById('heatTools').classList.toggle('more-open', open);
+    document.getElementById('heatMore').inert = !open;
+    document.getElementById('heatMoreToggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeHeatMore(){
+    closeHeatFilter();
+    setHeatMore(false);
+  }
+  function toggleHeatMore(){
+    if (document.getElementById('heatTools').classList.contains('more-open')) closeHeatMore();
+    else setHeatMore(true);
+  }
+  const heatMobileActions = matchMedia('(max-width: 1024px), (pointer: coarse)');
+  function placeHeatActions(){
+    const tools = document.getElementById('heatTools');
+    const more = document.getElementById('heatMore');
+    const header = document.getElementById('hmHeaderActions');
+    const search = document.getElementById('hmSearchBtn');
+    const searchBar = document.getElementById('hmSearchBar');
+    const filter = document.getElementById('hmFilter');
+    const menu = document.getElementById('hmFilterMenu');
+    closeHeatMore();
+    if (heatMobileActions.matches) {
+      more.append(...header.querySelectorAll('.cal-navbtn'), filter);
+      tools.append(search, menu, searchBar);
+    } else {
+      header.append(...more.querySelectorAll('.cal-navbtn'), filter, search);
+      filter.append(menu);
+      document.getElementById('hmContent').before(searchBar);
+    }
+    search.classList.toggle('media-add', heatMobileActions.matches);
+  }
+  heatMobileActions.addEventListener('change', placeHeatActions);
+  placeHeatActions();
 
   function toggleHeatFilter(event){
     if (event) event.stopPropagation();
@@ -10207,13 +10262,15 @@ window.PV = (function(){
   }
 
   function openHeatSearch(){
-    closeHeatFilter();
+    closeHeatMore();
+    document.getElementById('heatTools').classList.add('search-open');
+    document.body.classList.add('heat-search-active');
     if (heatSection !== 'calendar') writeHeatHistory('calendar', null, heatHistoryDepth > 0);
     heatSection = 'calendar';
     heatFoodCategory = null;
     renderHeat();
     document.getElementById('calViewHeat').classList.add('is-searching');
-    requestAnimationFrame(() => document.getElementById('hmSearchInput').focus());
+    document.getElementById('hmSearchInput').focus({preventScroll:true});
   }
 
   function setHeatSearch(value){
@@ -10223,6 +10280,8 @@ window.PV = (function(){
   }
 
   function closeHeatSearch(){
+    document.getElementById('heatTools').classList.remove('search-open');
+    document.body.classList.remove('heat-search-active');
     heatSearchSelection = null;
     heatSearchQuery = '';
     document.getElementById('calViewHeat').classList.remove('is-searching');
@@ -10233,7 +10292,9 @@ window.PV = (function(){
 
   document.addEventListener('click', event => {
     const filter = document.getElementById('hmFilter');
-    if (filter && !filter.contains(event.target)) closeHeatFilter();
+    const tools = document.getElementById('heatTools');
+    if (!filter.contains(event.target) && !document.getElementById('hmFilterMenu').contains(event.target)) closeHeatFilter();
+    if (!tools.contains(event.target)) setHeatMore(false);
   });
 
   // 统计页的「水果」是自动汇总卡：原来的桃子、蓝莓等单项仍各自保留，
@@ -10478,6 +10539,8 @@ window.PV = (function(){
     return true;
   }
   function leaveHeatHistory(){
+    closeHeatMore();
+    if (document.getElementById('calViewHeat').classList.contains('is-searching')) closeHeatSearch();
     const depth = heatHistoryDepth;
     if (history.state?.heatRoute?.session !== heatHistorySession || !depth) return;
     heatHistoryDepth = 0;
@@ -10709,7 +10772,7 @@ window.PV = (function(){
 
   return {
     init, open, render, resetPos, hasPos,
-    openHeat, renderHeat, setHeatSection, showHeatFoodCategory, restoreHeatHistory, leaveHeatHistory, toggleHeatFilter, openHeatSearch, setHeatSearch, closeHeatSearch,
+    openHeat, renderHeat, setHeatSection, showHeatFoodCategory, restoreHeatHistory, leaveHeatHistory, toggleHeatMore, toggleHeatFilter, openHeatSearch, setHeatSearch, closeHeatSearch,
     // 供内联 onclick 使用的处理器
     changeYear, openYearPicker, closeYearPicker,
     toggleHomeFilter, openSymSearch, closeSymSearch, runSymSearch, toggleLabelsExpanded, setHomeView, changeViewMonth,
@@ -13752,7 +13815,7 @@ function peopleMenuAction(action,button,event){
 
 // 菜单触摸反馈不依赖浏览器是否触发 :active；事件委托覆盖动态生成的选项。
 (function(){
-  const selector=".bb-sortopt,.people-more-item,.cal-filter-row,.food-action-delete,.chapter-action-item,#diaryActionMenu .chapter-action-item,#calViewPeriod .home-filter-item,#calViewHeat .hm-filter-item,.rg-filter button,.chapter-heading-option,#pvCardsSheet .pv-row[role=\"switch\"]";
+  const selector=".bb-sortopt,.people-more-item,.cal-filter-row,.food-action-delete,.chapter-action-item,#diaryActionMenu .chapter-action-item,#calViewPeriod .home-filter-item,:is(#calViewHeat,#heatTools) .hm-filter-item,.rg-filter button,.chapter-heading-option,#pvCardsSheet .pv-row[role=\"switch\"]";
   let press=null;
   function clear(){
     if(press&&!press.el.classList.contains('menu-action-pending'))press.el.classList.remove('menu-pressed');
