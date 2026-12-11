@@ -6401,9 +6401,6 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
  #heatMore .hm-filter-btn{width:44px;}
  #heatMore .hm-filter-btn svg{display:block;width:20px;height:20px;}
  #heatMore .hm-filter-label{display:none;}
- body.cal-open.cal-view-heat:not(.sb-open):not(.detail-open) #heatTools{gap:2px;}
- #heatTools>.cal-navbtn{width:44px;}
- #heatTools>.cal-navbtn .nav-chevron{display:block;width:20px!important;height:20px!important;}
  #heatTools.more-open #heatMore{max-width:44px;}
  #heatTools #hmSearchBtn svg{width:20px;height:20px;}
  body.cal-open.cal-view-heat #hmContent{padding-bottom:72px;}
@@ -10221,10 +10218,10 @@ window.PV = (function(){
     closeHeatMore();
     if (heatMobileActions.matches) {
       more.append(filter);
-      tools.append(...header.querySelectorAll('.cal-navbtn'), search, searchBar);
+      tools.append(search, searchBar);
       document.getElementById('heatFilterSheet').append(menu);
     } else {
-      header.append(...tools.querySelectorAll(':scope > .cal-navbtn'), filter, search);
+      header.append(filter, search);
       filter.append(menu);
       document.getElementById('hmContent').before(searchBar);
     }
