@@ -6309,6 +6309,7 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
   .tlsheet-head,.mfsheet-head,.pv-sheet>.pv-sheet-head,.pv-sheet>.pv-tag-head{
     cursor:default;touch-action:auto;
   }
+  #tlSheet:has(#tlSheetBody.chapter-creating) .tlsheet-head{padding-top:var(--sp-16);}
   .mfsheet{padding-bottom:var(--sp-16);}
   #pvSheet{
     width:min(680px,calc(100vw - 48px));max-width:680px;
@@ -20266,7 +20267,7 @@ function renderChapterSheet(){
   const add=tlSheetSegs.length?'':`<div class="tl-para tl-addrow"><div class="tl-pdot"></div>`+
     `<button type="button" class="tlseg-add" id="tlSegAdd">＋ 添加</button></div>`;
   body.innerHTML=`<div class="tl-pts">${rows.join('')}${add}</div>`;
-  body.classList.remove('chapter-editing');
+  body.classList.remove('chapter-editing','chapter-creating');
   document.getElementById('tlSheet').classList.remove('chapter-keyboard');
   document.getElementById('tlSheetCancel').textContent='关闭';
   document.getElementById('tlSheetDone').textContent='编辑';
@@ -20524,6 +20525,7 @@ function enterWholeChapterEdit(segIndex=0,visibleOffset=null){
   const title=(nl<0?raw:raw.slice(0,nl)).replace(/^####[ \t]+/,''), content=nl<0?'':raw.slice(nl+1);
   const body=document.getElementById('tlSheetBody');
   body.classList.add('chapter-editing');
+  body.classList.toggle('chapter-creating',tlChapterNew);
   syncChapterKeyboardLayout();
   body.innerHTML=chapterEditorFields(title,content);
   document.getElementById('tlSheetTitle').textContent=tlChapterNew?'新增章节':'编辑本章';
