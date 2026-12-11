@@ -3090,6 +3090,10 @@ body.rel-graph-open{overflow:hidden;}body.rel-graph-open .bottombar{display:none
   .memo-card{--note-card-inset:var(--sp-14);padding-top:var(--sp-6);}
 }
 .memo-card .memo-title{flex-basis:0;}
+/* 选中底色保持不透明，避免吸顶时透出滚动内容。 */
+#nlist[data-memo-view] .memo-card.diary-action-selected{
+  background-color:color-mix(in srgb,var(--accent) 8%,var(--surface));
+}
 /* 吸顶标题带上卡片原有的顶部留白、圆角及描边。 */
 #nlist[data-memo-view] .memo-card:has(.memo-toggle[aria-expanded="true"]){
   overflow:visible;
@@ -3097,7 +3101,7 @@ body.rel-graph-open{overflow:hidden;}body.rel-graph-open .bottombar{display:none
 }
 #nlist[data-memo-view] .memo-card:has(.memo-toggle[aria-expanded="true"])>.memo-head{
   position:sticky;top:calc(var(--memo-sticky-top,0px) + var(--memo-head-inset,7px));
-  z-index:5;isolation:isolate;background:var(--surface);
+  z-index:5;isolation:isolate;background-color:inherit;
 }
 #nlist[data-memo-view] .memo-card.memo-stuck>.memo-head::before{
   content:"";position:absolute;z-index:-1;pointer-events:none;
@@ -3105,7 +3109,7 @@ body.rel-graph-open{overflow:hidden;}body.rel-graph-open .bottombar{display:none
   top:calc(-1 * var(--memo-head-inset));
   bottom:calc(var(--memo-border-width) - var(--memo-head-inset));
   left:calc(-1 * var(--memo-side-inset));right:calc(-1 * var(--memo-side-inset));
-  background:var(--surface);border:var(--memo-border-width) solid var(--border);
+  background-color:inherit;border:var(--memo-border-width) solid var(--border);
   border-bottom:0;border-radius:var(--rlg) var(--rlg) 0 0;
 }
 /* 圆角外侧随 sticky 标题同步遮罩，避免滚动裁切晚一帧露出原卡片直边。 */
