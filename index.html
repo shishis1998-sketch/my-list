@@ -10455,20 +10455,26 @@ window.PV = (function(){
   }
   const heatFoodCategories = [
     {label:'碳水类', color:'var(--accent)', names:new Set('米饭 炒饭 白饭 粥 小米粥 燕麦 燕麦片 面条 米线 米粉 馒头 面包 吐司 饼干 红薯 土豆 玉米 山药'.split(' '))},
-    {label:'蛋白质类', color:'#438c90', names:new Set('鸡蛋 煮鸡蛋 水煮蛋 茶叶蛋 煎鸡蛋 荷包蛋 鸡胸肉 鸡肉 牛肉 瘦肉 猪肉 羊肉 鱼肉 鲈鱼 三文鱼 虾 豆腐 豆干 豆浆 牛奶 酸奶'.split(' '))},
+    {label:'蛋白质类', color:'#438c90', names:new Set('鸡蛋 煮鸡蛋 水煮蛋 茶叶蛋 煎鸡蛋 荷包蛋 鸡胸肉 鸡腿 鸡肉 牛肉 瘦肉 猪肉 羊肉 鱼肉 鲈鱼 三文鱼 虾 豆腐 豆干 豆浆 牛奶 酸奶'.split(' '))},
     {label:'脂肪类', color:'#b58029', names:new Set('牛油果 鳄梨 坚果 核桃 杏仁 腰果 花生 芝麻 黄油 橄榄油 花生酱'.split(' '))},
     {label:'蔬果类', color:'#638b57', names:new Set('生菜 白菜 大白菜 小白菜 青菜 菠菜 西兰花 花菜 黄瓜 番茄 西红柿 胡萝卜 辣椒 芹菜 茄子 包菜 卷心菜 泡菜'.split(' '))}
   ];
+  const heatMixedDishIngredients = new Map([
+    ['照烧鸡腿饭', ['米饭', '鸡腿']]
+  ]);
   function heatCompositionHtml(foodGroups){
     const counts = [...heatFoodCategories.map(({label, color}) => ({label, color, count:0})),
       {label:'未分类', color:'var(--text-muted)', count:0}];
     let total = 0;
     for (const food of foodGroups.values()) {
       const name = normalizeHeatFoodName(food.tag);
-      const match = heatFoodCategories.findIndex(category => category.names.has(name));
-      const index = match >= 0 ? match : HEAT_FRUIT_NAMES.has(name) ? 3 : counts.length - 1;
-      counts[index].count += food.count;
-      total += food.count;
+      const ingredients = heatMixedDishIngredients.get(name) || [name];
+      for (const ingredient of ingredients) {
+        const match = heatFoodCategories.findIndex(category => category.names.has(ingredient));
+        const index = match >= 0 ? match : HEAT_FRUIT_NAMES.has(ingredient) ? 3 : counts.length - 1;
+        counts[index].count += food.count;
+        total += food.count;
+      }
     }
     if (!total) return '<div class="hm-empty"><p>这个月还没有食记</p></div>';
     let cumulative = 0;
@@ -10483,7 +10489,7 @@ window.PV = (function(){
       '<ul class="hm-composition-list">' + counts.map(item =>
         `<li><span class="hm-composition-dot" style="--food-color:${item.color}"></span>${item.label}` +
         `<strong>${item.count} 条 · ${Number((item.count / total * 100).toFixed(1))}%</strong></li>`
-      ).join('') + '</ul><p class="hm-composition-note">按食记条目数统计，识别不了的食物计入未分类。</p></section>';
+      ).join('') + '</ul><p class="hm-composition-note">按食物条目数统计，已识别的混合餐按食材拆分，无法识别的计入未分类。</p></section>';
   }
 
   function renderHeat(){
