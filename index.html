@@ -3816,7 +3816,6 @@ body.cal-open.cal-view-heat .main{overflow:visible;}
 }
 #calViewHeat .hm-food-entries li+li{border-top:var(--bd) solid var(--border);}
 #calViewHeat .hm-food-entries li>span{min-width:0;overflow-wrap:anywhere;}
-#calViewHeat .hm-food-entries strong{white-space:nowrap;}
 #calViewHeat .hm-food-entries small{display:block;color:var(--text-secondary);font-size:var(--fs-foot);}
 
 #calViewHeat .hm-composition-list li+li{border-top:var(--bd) solid var(--border);}
@@ -10505,15 +10504,15 @@ window.PV = (function(){
     if (!category.count) return heading + '<div class="hm-empty"><p>这个月没有该类别的条目</p></div>';
     const dates = new Map();
     for (const {ingredient, food, split} of category.foods) {
-      for (const [day, count] of food.days) {
+      for (const day of food.days.keys()) {
         if (!dates.has(day)) dates.set(day, []);
-        dates.get(day).push({name:split ? ingredient : food.tag, source:split ? food.tag : '', count});
+        dates.get(day).push({name:split ? ingredient : food.tag, source:split ? food.tag : ''});
       }
     }
     return heading + [...dates].sort(([a],[b]) => b - a).map(([day, entries]) =>
       `<section class="hm-composition hm-food-day"><h3>${heatMonth} 月 ${day} 日</h3><ul class="hm-food-entries">` +
-      entries.map(({name, source, count}) =>
-        `<li><span>${escapeHtml(name)}${source ? `<small>来自 ${escapeHtml(source)}</small>` : ''}</span><strong>${count} 条</strong></li>`
+      entries.map(({name, source}) =>
+        `<li><span>${escapeHtml(name)}${source ? `<small>来自 ${escapeHtml(source)}</small>` : ''}</span></li>`
       ).join('') + '</ul></section>'
     ).join('');
   }
