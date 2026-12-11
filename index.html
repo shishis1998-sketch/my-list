@@ -870,6 +870,9 @@ body.pe-dragging{user-select:none;-webkit-user-select:none;}
 .vault-lock{position:fixed;inset:0;z-index:200000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;}
 .vault-lock[hidden]{display:none;}
 .vault-lock-card{width:min(100%,380px);background:var(--surface);border:1px solid var(--border);border-radius:var(--rxl);padding:24px;}
+@media (max-width:1024px), (pointer:coarse){
+  .vault-lock-card{background:transparent;border:0;border-radius:0;padding:0;}
+}
 .vault-lock-icon{width:44px;height:44px;border-radius:50%;margin:0 auto 14px;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;}
 .vault-lock-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .vault-lock-title{text-align:center;font-size:var(--fs-title);font-weight:700;color:var(--text-primary);}
