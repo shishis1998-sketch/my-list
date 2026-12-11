@@ -3773,6 +3773,47 @@ body.cal-open.cal-view-heat .main{overflow:visible;}
   overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;}
 #calViewHeat .hm-summary-count{font-size:9px;line-height:1.3;color:var(--accent);white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis;}
+#calViewHeat .hm-sections,#calViewHeat .hm-composition{
+  background:var(--surface);border:var(--bd) solid var(--border);border-radius:var(--rlg);
+}
+#calViewHeat .hm-sections{overflow:hidden;}
+#calViewHeat .hm-section-link{
+  display:flex;align-items:center;gap:var(--sp-12);width:100%;min-height:60px;
+  padding:var(--sp-10) var(--sp-12);border:0;background:transparent;
+  color:var(--text-primary);text-align:start;font:inherit;cursor:pointer;
+}
+#calViewHeat .hm-section-link+.hm-section-link{border-top:var(--bd) solid var(--border);}
+#calViewHeat .hm-section-link:active,#calViewHeat .hm-section-link:focus-visible{background:var(--accent-light);}
+#calViewHeat .hm-section-link:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+@media (hover:hover) and (pointer:fine){#calViewHeat .hm-section-link:hover{background:var(--accent-light);}}
+#calViewHeat .hm-section-link>svg{flex:none;color:var(--accent);}
+#calViewHeat .hm-section-label{flex:1;min-width:0;display:grid;gap:var(--sp-4);}
+#calViewHeat .hm-section-label strong{font-size:var(--fs-body);}
+#calViewHeat .hm-section-label small{font-size:var(--fs-foot);color:var(--text-secondary);}
+#calViewHeat .hm-section-heading{
+  display:flex;align-items:center;gap:var(--sp-8);margin:0 0 var(--sp-12);font-size:var(--fs-body);
+}
+#calViewHeat .hm-section-heading button{
+  display:grid;place-items:center;width:36px;height:36px;border:var(--bd) solid var(--border);
+  border-radius:50%;background:var(--surface);color:var(--text-primary);cursor:pointer;
+}
+#calViewHeat .hm-composition{padding:var(--sp-16);}
+#calViewHeat .hm-composition-chart{
+  display:grid;place-items:center;width:min(100%,180px);aspect-ratio:1;margin:0 auto var(--sp-16);border-radius:50%;
+}
+#calViewHeat .hm-composition-total{
+  display:grid;place-content:center;text-align:center;width:68%;aspect-ratio:1;border-radius:50%;background:var(--surface);
+}
+#calViewHeat .hm-composition-total strong{font-size:var(--fs-title);}
+#calViewHeat .hm-composition-total span,#calViewHeat .hm-composition-note{font-size:var(--fs-foot);color:var(--text-secondary);}
+#calViewHeat .hm-composition-list{list-style:none;padding:0;margin:0;}
+#calViewHeat .hm-composition-list li{
+  display:flex;align-items:center;gap:var(--sp-8);padding:var(--sp-8) 0;font-size:var(--fs-caption);
+}
+#calViewHeat .hm-composition-list li+li{border-top:var(--bd) solid var(--border);}
+#calViewHeat .hm-composition-dot{width:10px;height:10px;border-radius:50%;background:var(--food-color);flex:none;}
+#calViewHeat .hm-composition-list strong{margin-inline-start:auto;}
+#calViewHeat .hm-composition-note{margin:var(--sp-8) 0 0;}
 /* 统计卡改回迷你月历：一行三张，每张仍代表一个标签或食记。
    月历按周一开头排列，日期数字直接放进格内；有记录的日期用主题色填充。 */
 #calViewHeat .hm-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
@@ -10050,12 +10091,14 @@ window.PV = (function(){
   // 移植自经期 App 热力图的「月」视图（renderTagCards），只读 SYMPTOMS_*，不写数据。
   let heatYear = 0, heatMonth = 0, heatPos = false;
   let heatTypeFilter = '全部';
+  let heatSection = 'overview';
   let heatSearchQuery = '';
   let heatSearchSelection = null;
 
   // 从「经期 / 年度」切进来 → 跟随那边当前停留的年月；
   // 从「日历」切进来 → 保留自己的位置，本次日历页会话里第一次进入才回到当前月
   function openHeat(prev){
+    if (prev !== 'heat' && !heatSearchQuery) heatSection = 'overview';
     if (prev === 'month' || prev === 'year') {
       heatYear = year; heatMonth = viewMonth; heatPos = true;
     } else if (!heatPos) {
@@ -10137,6 +10180,10 @@ window.PV = (function(){
     const menu = document.getElementById('hmFilterMenu');
     const btn = document.getElementById('hmFilterBtn');
     if (!menu) return;
+    if (heatSection !== 'calendar') {
+      heatSection = 'calendar';
+      renderHeat();
+    }
     const open = menu.classList.toggle('show');
     if (btn) btn.classList.toggle('open', open);
   }
@@ -10148,6 +10195,8 @@ window.PV = (function(){
 
   function openHeatSearch(){
     closeHeatFilter();
+    heatSection = 'calendar';
+    renderHeat();
     document.getElementById('calViewHeat').classList.add('is-searching');
     requestAnimationFrame(() => document.getElementById('hmSearchInput').focus());
   }
@@ -10183,12 +10232,15 @@ window.PV = (function(){
     '山竹','榴莲','杨梅','柿子','无花果','椰子','牛油果','鳄梨','番石榴','芭乐',
     '莲雾','杨桃','冬枣','红枣','鲜枣','圣女果'
   ]);
-  function isHeatFruitName(name){
+  function normalizeHeatFoodName(name){
     let normalized = String(name || '').toLowerCase().replace(/\s+/g, '');
     // 兼容「1个苹果 / 半个西瓜」这类简单份量写法。
     normalized = normalized.replace(/^(?:约|大约)?(?:半|[一二两三四五六七八九十百\d]+(?:\.\d+)?)(?:个|颗|粒|片|块|瓣|串|盒|碗|杯|份)?/, '');
     normalized = normalized.replace(/(?:[一二两三四五六七八九十百\d]+(?:\.\d+)?)(?:个|颗|粒|片|块|瓣|串|盒|碗|杯|份)$/,'');
-    return HEAT_FRUIT_NAMES.has(normalized);
+    return normalized;
+  }
+  function isHeatFruitName(name){
+    return HEAT_FRUIT_NAMES.has(normalizeHeatFoodName(name));
   }
 
   let heatLayoutFrame = 0;
@@ -10371,6 +10423,69 @@ window.PV = (function(){
         '</div></section>').join('');
   }
 
+  const heatSections = {
+    calendar: {title:'条目日历', description:'查看各条目的记录日期和次数', icon:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>'},
+    food: {title:'饮食组成', description:'查看食记中各类食物的占比', icon:'<path d="M11 3a9 9 0 1 0 10 10H11zM15 3v6h6a8 8 0 0 0-6-6z"/>'}
+  };
+  function heatIcon(path, size = 20){
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+  }
+  function heatSectionLinks(){
+    return '<nav class="hm-sections" aria-label="统计分类">' +
+      Object.entries(heatSections).map(([key, section]) =>
+        `<button id="hmSection-${key}" class="hm-section-link" type="button" onclick="PV.setHeatSection('${key}')">` +
+        heatIcon(section.icon) + `<span class="hm-section-label"><strong>${section.title}</strong><small>${section.description}</small></span>` +
+        heatIcon('<path d="m9 6 6 6-6 6"/>', 16) + '</button>'
+      ).join('') + '</nav>';
+  }
+  function heatSectionHeading(section){
+    return `<h2 class="hm-section-heading"><button id="hmSectionBack" type="button" onclick="PV.setHeatSection('overview')" aria-label="返回统计列表">${heatIcon('<path d="m15 6-6 6 6 6"/>', 16)}</button>${heatSections[section].title}</h2>`;
+  }
+  function setHeatSection(section){
+    const previous = heatSection;
+    heatSection = section;
+    closeHeatFilter();
+    if (section === 'overview' && document.getElementById('calViewHeat').classList.contains('is-searching')) {
+      closeHeatSearch();
+    } else {
+      renderHeat();
+    }
+    const focusId = section === 'overview' ? 'hmSection-' + previous : 'hmSectionBack';
+    document.getElementById(focusId)?.focus({preventScroll:true});
+  }
+  const heatFoodCategories = [
+    {label:'碳水类', color:'var(--accent)', names:new Set('米饭 炒饭 白饭 粥 小米粥 燕麦 燕麦片 面条 米线 米粉 馒头 面包 吐司 饼干 红薯 土豆 玉米 山药'.split(' '))},
+    {label:'蛋白质类', color:'#438c90', names:new Set('鸡蛋 煮鸡蛋 水煮蛋 茶叶蛋 煎鸡蛋 荷包蛋 鸡胸肉 鸡肉 牛肉 瘦肉 猪肉 羊肉 鱼肉 鲈鱼 三文鱼 虾 豆腐 豆干 豆浆 牛奶 酸奶'.split(' '))},
+    {label:'脂肪类', color:'#b58029', names:new Set('牛油果 鳄梨 坚果 核桃 杏仁 腰果 花生 芝麻 黄油 橄榄油 花生酱'.split(' '))},
+    {label:'蔬果类', color:'#638b57', names:new Set('生菜 白菜 大白菜 小白菜 青菜 菠菜 西兰花 花菜 黄瓜 番茄 西红柿 胡萝卜 辣椒 芹菜 茄子 包菜 卷心菜 泡菜'.split(' '))}
+  ];
+  function heatCompositionHtml(foodGroups){
+    const counts = [...heatFoodCategories.map(({label, color}) => ({label, color, count:0})),
+      {label:'未分类', color:'var(--text-muted)', count:0}];
+    let total = 0;
+    for (const food of foodGroups.values()) {
+      const name = normalizeHeatFoodName(food.tag);
+      const match = heatFoodCategories.findIndex(category => category.names.has(name));
+      const index = match >= 0 ? match : HEAT_FRUIT_NAMES.has(name) ? 3 : counts.length - 1;
+      counts[index].count += food.count;
+      total += food.count;
+    }
+    if (!total) return '<div class="hm-empty"><p>这个月还没有食记</p></div>';
+    let cumulative = 0;
+    const slices = counts.filter(item => item.count).map(item => {
+      const start = cumulative / total * 100;
+      cumulative += item.count;
+      return `${item.color} ${start}% ${cumulative / total * 100}%`;
+    });
+    return '<section class="hm-composition" aria-label="食物类别占比">' +
+      `<div class="hm-composition-chart" style="background:${slices.length === 1 ? counts.find(item => item.count).color : `conic-gradient(${slices.join(',')})`}">` +
+      `<div class="hm-composition-total"><strong>${total} 条</strong><span>食物条目</span></div></div>` +
+      '<ul class="hm-composition-list">' + counts.map(item =>
+        `<li><span class="hm-composition-dot" style="--food-color:${item.color}"></span>${item.label}` +
+        `<strong>${item.count} 条 · ${Number((item.count / total * 100).toFixed(1))}%</strong></li>`
+      ).join('') + '</ul><p class="hm-composition-note">按食记条目数统计，识别不了的食物计入未分类。</p></section>';
+  }
+
   function renderHeat(){
     const box = document.getElementById('hmContent');
     if (!box) return;
@@ -10393,6 +10508,7 @@ window.PV = (function(){
     if(!normalizedQuery)setSearchResultFeedback('hmSearchInput','',0);
     if (normalizedQuery) {
       renderGlobalHeatSearch(box, normalizedQuery);
+      box.insertAdjacentHTML('afterbegin', heatSectionHeading('calendar'));
       scheduleHeatLayout();
       return;
     }
@@ -10478,18 +10594,27 @@ window.PV = (function(){
       `<span class="hm-summary-count">${topTag.days.length} 天</span></div></section>` : '';
     const summary = heatTypeFilter === '标签' ? tagSummary : foodSummary;
 
+    if (heatSection === 'overview') {
+      box.innerHTML = summary + heatSectionLinks();
+      return;
+    }
+    const heading = heatSectionHeading(heatSection);
+    if (heatSection === 'food') {
+      box.innerHTML = heading + heatCompositionHtml(foodGroups);
+      return;
+    }
     if (!visibleCards.length) {
-      box.innerHTML = summary + '<div class="hm-empty"><div class="hm-empty-ic">🌱</div>' +
+      box.innerHTML = summary + heading + '<div class="hm-empty"><div class="hm-empty-ic">🌱</div>' +
         `<p>${heatTypeFilter === '全部' ? '这个月还没有标签或符合条件的食记' : heatTypeFilter === '食记' ? '这个月还没有出现2次及以上的食记内容' : '这个月还没有标签记录'}</p>` +
         `<small>${heatTypeFilter === '标签' ? '在「经期」里添加标签后，这里就会显示统计' : heatTypeFilter === '食记' ? '同一内容在本月记录2次及以上，就会显示统计' : '记录经期标签，或在本月记录同一食记内容2次及以上'}</small></div>`;
       return;
     }
-    box.innerHTML = summary + heatCardsHtml(visibleCards, heatYear, heatMonth);
+    box.innerHTML = summary + heading + heatCardsHtml(visibleCards, heatYear, heatMonth);
   }
 
   return {
     init, open, render, resetPos, hasPos,
-    openHeat, renderHeat, toggleHeatFilter, openHeatSearch, setHeatSearch, closeHeatSearch,
+    openHeat, renderHeat, setHeatSection, toggleHeatFilter, openHeatSearch, setHeatSearch, closeHeatSearch,
     // 供内联 onclick 使用的处理器
     changeYear, openYearPicker, closeYearPicker,
     toggleHomeFilter, openSymSearch, closeSymSearch, runSymSearch, toggleLabelsExpanded, setHomeView, changeViewMonth,
