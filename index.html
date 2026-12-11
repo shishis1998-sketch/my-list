@@ -1509,8 +1509,9 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;}
      上沿之上，不与它重叠，压低层级不影响显示。 */
   #calViewSheet{z-index:112;}
   #noteViewSheet{clip-path:inset(0 0 var(--note-tab-height,0px) 0);}
-  #noteViewPanel{overflow-y:auto;}
-  #noteViewPanel::after{content:none;}
+  #noteViewPanel{max-height:none;}
+  #noteViewOptions{max-height:calc(min(62vh,460px) - 2 * var(--sp-6) - 2px);overflow-y:auto;scrollbar-width:none;}
+  #noteViewOptions::-webkit-scrollbar{display:none;}
   #noteViewPanel .cal-viewopt span{overflow-wrap:anywhere;}
   .cal-viewpanel{min-width:96px;transform-origin:bottom center;overflow:visible;}
   /* 小三角横向位置由 JS 按 tab 中心实测写入 --arrow-x：卡片碰到屏幕边会被夹住，
@@ -7374,7 +7375,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 
 <!-- 笔记分类：对齐底栏的笔记 tab -->
 <div class="bb-sortsheet" id="noteViewSheet" onclick="if(event.target===this)closeNoteViewSheet()">
-  <div class="bb-sortpanel cal-viewpanel" id="noteViewPanel"></div>
+  <div class="bb-sortpanel cal-viewpanel" id="noteViewPanel"><div id="noteViewOptions"></div></div>
 </div>
 <div class="bb-sortsheet" id="noteMonthSheet" onclick="if(event.target===this)closeNoteMonthSheet(true)">
   <div class="bb-sortpanel" id="noteMonthPanel" role="group" aria-label="选择月份"
@@ -16162,13 +16163,13 @@ function onNoteTabTap(){
     ['备忘','<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>'],
     ['日记','<path d="M4 4h7l1 2 1-2h7v15h-7l-1 2-1-2H4zM12 6v15"/>']
   ]);
-  const panel=document.getElementById('noteViewPanel');
-  panel.innerHTML=noteSubs.map(sub=>{
+  const options=document.getElementById('noteViewOptions');
+  options.innerHTML=noteSubs.map(sub=>{
     const on=sub===curNoteSub;
     const icon=icons.get(sub)||'<path d="M4 5h16M4 12h16M4 19h16"/>';
     return `<button type="button" class="bb-sortopt cal-viewopt${on?' on':''}" data-note-sub="${esc(sub)}" aria-pressed="${on}" onclick="pickNoteCategory(this.dataset.noteSub)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><span>${esc(sub)}</span></button>`;
-  }).join('')+'<div class="bb-sortsep" role="separator"></div><button type="button" class="bb-sortopt" onclick="closeNoteViewSheet();openNoteSubMgr()">管理子分类</button>';
-  panel.scrollTop=0;
+  }).join('');
+  options.scrollTop=0;
   sheet.classList.add('open');
   document.getElementById('bbtab-notes').setAttribute('aria-expanded','true');
   placeNoteViewPanel();
