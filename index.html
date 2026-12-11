@@ -12707,6 +12707,7 @@ async function syncPullNow(){
   const p=getMasterPw();
   if(!t||!g){toast('请先填入 token 和 Gist ID 再拉取');return;}
   if(enteredPw&&enteredPw!==p){toast('PIN已在本次解锁时输入；这里留空即可');return;}
+  if(!confirm('确定从云端拉取数据吗？尚未同步的本机更改可能会被云端数据覆盖。'))return;
   _syncTokenMemory=t;_syncGistMemory=g;
   try{await persistLocalVault();}catch(e){toast('同步设置保存失败，本机密文没有更新');return;}
   if(!syncDesktopMedia.matches)closeSyncCfg();
