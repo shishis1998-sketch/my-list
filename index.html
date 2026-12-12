@@ -16166,6 +16166,7 @@ function pickNoteCategory(sub){
 }
 function pickMediaCategory(index){
   closeSortSheet();
+  closeMediaMore();
   filterCat(index===0?'all':cats[index-1].id);
 }
 function pickMediaSort(value){
