@@ -13025,6 +13025,7 @@ const BACK_LAYERS=[
   {id:'chapterActionMenu',  cls:'open', close:()=>closeChapterActionMenu()},
   {id:'relGraph',           cls:'open', close:()=>closeRelationGraph()},
   {id:'detailRoot',         cls:'open', close:()=>closeDetail()},
+  {id:'sbOverlay',          cls:'over-detail', close:()=>toggleSidebar(false)},
   {id:'noteMonthState',     cls:'open', close:()=>closeNoteMonth()},
   {id:'timeModal',          cls:'open', close:()=>closeTimeEditor()},
   {id:'seriesDialog',       cls:'open', close:()=>closeSeriesEditor()},
@@ -15831,22 +15832,36 @@ function toggleDesktopSidebar(button){
 }
 
 // ── Mobile sidebar toggle ─────────────────────────────────────────
+let settingsDetailPosition=null;
 function toggleSidebar(open){
   closeNoteViewSheet();
   const sb=document.querySelector('.sidebar');
   const ov=document.getElementById('sbOverlay');
   if(open===undefined) open=!sb.classList.contains('open');
   const changed=sb.classList.contains('open')!==open;
+  const mobile=isMobileLayout();
+  if(changed&&mobile&&open&&detailId){
+    settingsDetailPosition={id:detailId,tab:dtTab,y:window.scrollY};
+  }
   if(open && document.body.classList.contains('cal-open')) closeCalendar();  // 「设置」从日历页切走
   // 设置页整页几乎不滚，滚动监听不一定会跑，收着的底栏得在这里主动放回来，
   // 否则进了设置页底部四个 tab 全在屏幕外，切不出去。
   if(open) document.body.classList.remove('tabs-hidden');
   sb.classList.toggle('open',open);
   ov.classList.toggle('open',open);
+  ov.classList.toggle('over-detail',open&&mobile&&!!detailId);
+  if(open)backLayerOpenedNow('sbOverlay');
   document.body.classList.toggle('sb-open',open);  // 设置页：底栏浮于其上、只留 tab（与日历一致）
   setMenuTabActive(open);                           // 高亮底部「设置」tab
-  // 手机端设置与列表共用文档滚动位置，切换视图后再归零。
-  if(changed&&isMobileLayout()) scrollResultsTop();
+  if(changed&&mobile){
+    const position=settingsDetailPosition;
+    if(!open)settingsDetailPosition=null;
+    if(!open&&position?.id===detailId&&position.tab===dtTab){
+      window.scrollTo({top:position.y,behavior:'instant'});
+    }else{
+      scrollResultsTop();
+    }
+  }
   // 这里原本有 document.body.style.overflow=open?'hidden':''，想锁背景滚动。
   // 实测无效（隔离测试里加不加它都照样能滚），本仓库的弹窗锁也是因此才用
   // position:fixed 而非 overflow。现在设置页激活时 .main 根本不渲染，
@@ -15879,6 +15894,10 @@ function captureMediaListState(){
   return {cat:curCat,status:curStatus,score:curScore,tags:[...curFilterTags]};
 }
 function returnToMediaList(){
+  if(detailId&&document.body.classList.contains('sb-open')){
+    toggleSidebar(false);
+    return;
+  }
   const state=isNoteMode()?lastMediaListState:captureMediaListState();
   filterCat(state.cat);
   curStatus=state.status;
