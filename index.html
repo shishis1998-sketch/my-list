@@ -6452,7 +6452,22 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
  #calTools .cal-filterpop button{width:100%;height:auto;min-height:44px;display:flex;padding:var(--sp-8);border-radius:var(--r);}
  #calTools .cal-filter-btn.on{color:var(--accent);background:var(--accent-light);}
  .cal-filter-scrim.cal-floating-filter{position:fixed;z-index:79;}
- body.cal-open:not(.cal-view-food):not(.cal-searching) #calViewCalendar{padding-bottom:72px;}
+ body.cal-open:not(.cal-view-food) #calViewCalendar{padding-bottom:72px;}
+ body.cal-open.cal-searching:not(.cal-view-food) #calSearchWrap{
+   position:fixed;top:auto;bottom:calc(var(--sp-16) + 64px + env(safe-area-inset-bottom) - 7px);
+   left:var(--sp-16);right:var(--sp-16);z-index:80;height:58px;padding:0;background:transparent;
+ }
+ body.cal-open.cal-searching:not(.cal-view-food).kb-open #calSearchWrap{
+   top:0;bottom:auto;transform:translateY(var(--media-search-y,0px));
+ }
+ body.cal-open.cal-searching:not(.cal-view-food).kb-open .bottombar{visibility:hidden;pointer-events:none;}
+ body.cal-open.cal-searching:not(.cal-view-food) #calSearchResults{padding-top:var(--sp-12);}
+ #calSearchWrap #calSearchField{min-width:0;}
+ body.cal-open.cal-searching:not(.cal-view-food) #calSearchField{
+   box-sizing:border-box;height:100%;padding:4px 8px 4px 14px;
+ }
+ body.cal-open.cal-searching:not(.cal-view-food) #calSearchInput{min-width:0;font-size:var(--fs-input);}
+ body.cal-open.cal-searching:not(.cal-view-food) #calSearchField .cal-scancel{width:44px;height:44px;}
  #heatTools #hmSearchBtn svg{width:20px;height:20px;}
  body.cal-open.cal-view-heat #hmContent{padding-bottom:72px;}
  body.cal-open.cal-view-heat.heat-search-active.kb-open .bottombar{visibility:hidden;pointer-events:none;}
@@ -18241,7 +18256,7 @@ function closeCalFilter(){
   setCalMore(false);
 }
 
-// —— 日历搜索：放大镜 → 顶部搜索栏 → 结果列表 → 点一条跳到那天 ——
+// —— 日历搜索：放大镜 → 搜索框 → 结果列表 → 点一条跳到那天 ——
 function toggleCalSearch(){
   const btn=document.getElementById('calSearchBtn');if(btn)btn.blur();  // 防止移动端焦点残留
   document.body.classList.contains('cal-searching')?closeCalSearch():openCalSearch();
@@ -22493,7 +22508,7 @@ function saveNoteSubs(){
     // 先应用 kb-open（收 tab、去安全区 padding）再量底栏高度
     document.body.classList.toggle('kb-open', kbShown);
     // 按可视区底部定位搜索框，与键盘保留 8px 空隙。
-    const mediaSearchTools=document.querySelector('.media-tools.search-open, .note-floating-actions.note-search-open');
+    const mediaSearchTools=document.querySelector('.media-tools.search-open, .note-floating-actions.note-search-open, body.cal-open.cal-searching:not(.cal-view-food) #calSearchWrap');
     if(mediaSearchTools&&kbShown){
       root.style.setProperty('--media-search-y',Math.max(0,vvBottom-mediaSearchTools.offsetHeight-8)+'px');
     }else{
