@@ -10180,7 +10180,7 @@ window.PV = (function(){
   let heatHistoryDepth = 0;
   let heatHistoryLeaving = false;
   let heatReturnScroll = null;
-  const heatSearchScopes = [['全部', '全部'], ['食记', '食记'], ['标签', '统计']];
+  const heatSearchScopes = [['全部', '全部'], ['食记', '食记'], ['标签', '统计'], ['日历', '日历']];
   let heatSearchScope = '全部';
   let heatSearchQuery = '';
   let heatSearchSelection = null;
@@ -10573,13 +10573,7 @@ window.PV = (function(){
       return {...group, cards};
     }).filter(group => group.cards.length).sort((a, b) => b.key.localeCompare(a.key));
 
-    setSearchResultFeedback('hmSearchInput',heatSearchQuery,groups.length);
-    if (!groups.length) {
-      box.innerHTML = '<div class="hm-empty"><div class="hm-empty-ic">🌱</div>' +
-        `<p>没有找到“${escapeHtml(heatSearchQuery.trim())}”</p>` +
-        '<small>试试其他关键词，或切换上方分类</small></div>';
-      return;
-    }
+    if (!groups.length) return 0;
     if (!heatSearchSelection) {
       const candidates = new Map();
       groups.forEach(group => group.cards.forEach(card => {
@@ -10599,7 +10593,7 @@ window.PV = (function(){
         input.blur();
         renderHeat();
       }));
-      return;
+      return groups.length;
     }
     const resultCount = groups.reduce((sum, group) => sum + group.cards.reduce(
       (total, card) => total + (card.type === '食记' ? card.count : card.days.length), 0), 0);
@@ -10612,6 +10606,33 @@ window.PV = (function(){
         groups.filter(group => group.year === year).map(group =>
           heatCardsHtml(group.cards, group.year, group.month, true)).join('') +
         '</div></section>').join('');
+    return groups.length;
+  }
+
+  function renderHeatSearchResults(box, query){
+    box.replaceChildren();
+    const calendarHits = heatSearchScope === '全部' || heatSearchScope === '日历'
+      ? findCalSearchHits(query.toLowerCase(), 'cal') : [];
+    const heatCount = heatSearchScope === '日历' ? 0 : renderGlobalHeatSearch(box, query);
+    const count = heatCount + calendarHits.length;
+    setSearchResultFeedback('hmSearchInput', heatSearchQuery, count);
+    if (calendarHits.length) {
+      const results = document.createElement('section');
+      if (heatSearchScope === '全部') {
+        results.innerHTML = '<h2 class="hm-section-heading">日历</h2>';
+      }
+      appendCalSearchHits(results, calendarHits, date => {
+        setCalView('cal');
+        jumpCalSearch(date, heatSearchQuery);
+      });
+      box.appendChild(results);
+    }
+    if (!count) {
+      box.innerHTML = '<div class="hm-empty"><div class="hm-empty-ic">🌱</div>' +
+        `<p>没有找到“${escapeHtml(heatSearchQuery.trim())}”</p>` +
+        '<small>试试其他关键词，或切换上方分类</small></div>';
+    }
+    box.insertAdjacentHTML('afterbegin', heatSearchTabsHtml());
   }
 
   const heatSections = {
@@ -10826,8 +10847,7 @@ window.PV = (function(){
     const normalizedQuery = heatSearchQuery.trim().toLocaleLowerCase();
     if(!normalizedQuery)setSearchResultFeedback('hmSearchInput','',0);
     if (normalizedQuery) {
-      renderGlobalHeatSearch(box, normalizedQuery);
-      box.insertAdjacentHTML('afterbegin', heatSearchTabsHtml());
+      renderHeatSearchResults(box, normalizedQuery);
       scheduleHeatLayout();
       return;
     }
@@ -17688,8 +17708,8 @@ function toast(msg,hap='tap'){
 }
 
 // Food calendar shares calendar rendering; only records with this explicit ID belong to it.
-function calendarNotes(){
-  if(calView!=='food')return notes.filter(n=>n.calendarId!=='food');
+function calendarNotes(view=calView){
+  if(view!=='food')return notes.filter(n=>n.calendarId!=='food');
   return foodNotes();
 }
 function foodNotes(date){
@@ -17698,7 +17718,7 @@ function foodNotes(date){
     ((Number.isFinite(a.foodOrder)?a.foodOrder:Number.MAX_SAFE_INTEGER)-(Number.isFinite(b.foodOrder)?b.foodOrder:Number.MAX_SAFE_INTEGER))||
     (a.createdAt||0)-(b.createdAt||0));
 }
-function calendarMedia(){return calView==='food'?[]:data;}
+function calendarMedia(view=calView){return view==='food'?[]:data;}
 // 一行可列多种食物；逗号/句号后的说明及括号备注不参与名称匹配。
 // 同一条记录内同名食物只计一次，不同记录分别计次。
 function foodNames(body){
@@ -18114,8 +18134,8 @@ const CAL_CATS=[
   {key:'note',     name:'笔记',    color:'#1A5F7A'},
   {key:'calendar', name:'日历',    color:'#A09A8E'},   // 导入的日历事件（暖灰）
 ];
-function calStorageKey(key){return calView==='food'?key+'_food':key;}
-function loadCalHidden(){try{return new Set(JSON.parse(localStorage.getItem(calStorageKey('my_list_cal_hidden_v1')))||[]);}catch{return new Set();}}
+function calStorageKey(key,view=calView){return view==='food'?key+'_food':key;}
+function loadCalHidden(view=calView){try{return new Set(JSON.parse(localStorage.getItem(calStorageKey('my_list_cal_hidden_v1',view)))||[]);}catch{return new Set();}}
 let calHiddenCats=loadCalHidden();
 function persistCalHidden(){localStorage.setItem(calStorageKey('my_list_cal_hidden_v1'),JSON.stringify([...calHiddenCats]));}
 // 一条日历记录属于哪个分类
@@ -18210,9 +18230,11 @@ function closeCalSearch(){
   if(wasSearching)flushWeekPills();   // 搜索态把本周卡片藏了，这会儿露出来，欠着的那摊补摆上
 }
 // 收集所有「能落到某一天」的记录，跟随图例筛选（隐藏的分类不参与搜索）
-function calSearchItems(){
+function calSearchItems(view=calView){
   const items=[];
-  if(calCatVisible('media'))calendarMedia().forEach(r=>{
+  const hidden=view===calView?calHiddenCats:loadCalHidden(view);
+  const visible=cat=>view==='food'||!hidden.has(cat);
+  if(visible('media'))calendarMedia(view).forEach(r=>{
     if(!/^\d{4}-\d{2}-\d{2}$/.test(r.watchDate||''))return;
     const c=getCat(r.type);
     items.push({date:r.watchDate,uid:'',title:r.name||'(未命名)',dayLabel:'',
@@ -18220,9 +18242,9 @@ function calSearchItems(){
       hay:[r.name,r.creator,r.note,peopleText(r.people),(r.tags||[]).join(' ')].join(' ').toLowerCase()});
   });
   const re=/^(\d{4})\/(\d{2})\/(\d{2})$/;
-  calendarNotes().forEach(n=>{
+  calendarNotes(view).forEach(n=>{
     const m=(n.title||'').match(re);if(!m)return;
-    if(!calRecVisible({_isNote:true,subCat:n.subCat}))return;
+    if(!visible(calRecCat({_isNote:true,subCat:n.subCat})))return;
     const dm=(n.body||'').match(/第(\d+)\/(\d+)天/);   // 跨天事件正文里的「第X/Y天」
     items.push({date:`${m[1]}-${m[2]}-${m[3]}`,uid:n._ics||'',
       title:calNoteTitle({body:n.body||'',subCat:n.subCat}),dayLabel:dm?`第${dm[1]}天`:'',
@@ -18297,6 +18319,9 @@ function calRecentHTML(){
                 ` onclick="useCalRecent(this.dataset.q)"><span>${esc(q)}</span></button>`).join('')+
     '</div></div>';
 }
+function findCalSearchHits(query,view=calView){
+  return calSearchItems(view).filter(item=>item.hay.includes(query)).sort((a,b)=>b.date.localeCompare(a.date));
+}
 function runCalSearch(){
   const raw=(document.getElementById('calSearchInput').value||'').trim();
   const q=raw.toLowerCase();
@@ -18305,9 +18330,12 @@ function runCalSearch(){
   const setState=s=>{setSearchResultFeedback('calSearchInput',raw,s==='no-result'?0:1);if(!field)return;field.classList.remove('no-result','has-result');if(s)field.classList.add(s);};
   box.innerHTML='';
   if(!q){box.innerHTML=calRecentHTML();setState(null);return;}
-  const hits=calSearchItems().filter(it=>it.hay.includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
+  const hits=findCalSearchHits(q);
   if(!hits.length){box.innerHTML=`<div class="cal-sr-hint">没有匹配「${esc(raw)}」的记录</div>`;setState('no-result');return;}
   setState('has-result');
+  appendCalSearchHits(box,hits,jumpCalSearch);
+}
+function appendCalSearchHits(box,hits,onPick){
   const head=document.createElement('div');head.className='cal-sr-count';
   head.textContent=`找到 ${hits.length} 条`;
   box.appendChild(head);
@@ -18330,15 +18358,15 @@ function runCalSearch(){
         `<span class="cal-sr-date">${esc(it.date.slice(5))}</span>`+   /* 年份在卡头，行内只留月-日 */
         `<div class="cal-sr-t">${esc(it.title)}${dayTag}</div>`+
         `<span class="cal-sr-rel">${esc(calRelTime(it.date))}</span>`;
-      row.onclick=()=>jumpCalSearch(it.date);
+      row.onclick=()=>onPick(it.date);
       card.appendChild(row);
     });
     box.appendChild(card);
   });
 }
-function jumpCalSearch(dateStr){
+function jumpCalSearch(dateStr,query=document.getElementById('calSearchInput')?.value){
   // 点到了结果 = 这条查询确实有用，收进最近搜索。必须赶在 closeCalSearch() 清空输入框之前
-  pushCalRecent((document.getElementById('calSearchInput')||{}).value);
+  pushCalRecent(query);
   const [y,mo]=dateStr.split('-');
   calYear=parseInt(y);calMonth=parseInt(mo)-1;
   closeCalSearch();
