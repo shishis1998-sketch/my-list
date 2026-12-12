@@ -14055,8 +14055,10 @@ function renderSeriesRecords(item){
       </div>
     </section>
     <section class="dt-sec">
-      <div class="dt-seclbl-row"><h3 class="dt-seclbl series-label">整剧感想</h3><button type="button" class="dt-lnk" onclick="tapNoteCard(event,'note')">${item.note?'编辑':'写感想'}</button></div>
-      ${item.note?`<div class="dt-card series-card"><div class="dt-note dt-paragraphs">${renderDetailParagraphs(item.note)}</div></div>`:''}
+      <h3 class="dt-seclbl dt-overview-label series-label">感想</h3>
+      <div class="dt-card" role="button" tabindex="0" aria-label="编辑感想" onclick="tapNoteCard(event,'note')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();tapNoteCard(event,'note')}">
+        ${item.note?`<div class="dt-note dt-paragraphs">${renderDetailParagraphs(item.note)}</div>`:'<div class="dt-tl-empty">点击添加感想</div>'}
+      </div>
     </section>`;
 }
 
@@ -14544,7 +14546,7 @@ function openNoteSheet(id,key,pidx){
     renderPeopleEditor(260);
   }else{
     const bn=(k==='booknote');
-    document.getElementById('noteSheetTitle').textContent=bn?bookNoteLbl(it):(k==='intro'?'简介':isSeriesRecord(it)?'整剧感想':'备注');
+    document.getElementById('noteSheetTitle').textContent=bn?bookNoteLbl(it):(k==='intro'?'简介':isSeriesRecord(it)?'感想':'备注');
     ta.placeholder=bn?'第一章 ...\n\n第二章 ...':(k==='intro'?'输入简介…':'想说的话…');
     noteSheetOrig=(bn?it.bookNote:(k==='intro'?it.intro:it.note))||'';
     ta.value=noteSheetOrig;
