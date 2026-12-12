@@ -10163,19 +10163,26 @@ window.PV = (function(){
   let heatFoodCategory = null;
   const heatHistorySession = String(Date.now());
   let heatHistoryDepth = 0;
+  let heatHistoryLeaving = false;
+  let heatReturnScroll = null;
   let heatSearchQuery = '';
   let heatSearchSelection = null;
 
   // 从「经期 / 年度」切进来 → 跟随那边当前停留的年月；
   // 从「日历」切进来 → 保留自己的位置，本次日历页会话里第一次进入才回到当前月
   function openHeat(prev){
-    if (!heatHistoryDepth && heatSection !== 'overview') setHeatSection('overview', true);
-    if (prev === 'month' || prev === 'year') {
+    const returnScroll = heatReturnScroll;
+    heatReturnScroll = null;
+    if (returnScroll === null && (prev === 'month' || prev === 'year')) {
       heatYear = year; heatMonth = viewMonth; heatPos = true;
     } else if (!heatPos) {
       heatToToday();
     }
+    const searching = document.getElementById('calViewHeat').classList.contains('is-searching');
+    document.body.classList.toggle('heat-search-active', searching);
+    if (!heatHistoryLeaving) resumeHeatHistory();
     renderHeat();
+    if (returnScroll !== null) window.scrollTo({top:returnScroll, behavior:'instant'});
   }
   function heatToToday(){
     const now = new Date();
@@ -10602,8 +10609,24 @@ window.PV = (function(){
       heatHistoryDepth = depth;
     } catch (e) {}
   }
+  function resumeHeatHistory(){
+    if (heatHistoryDepth || heatSection === 'overview') return;
+    writeHeatHistory(heatSection, null);
+    if (heatSection === 'food' && heatFoodCategory !== null) {
+      writeHeatHistory('food', heatFoodCategory);
+    }
+  }
   function restoreHeatHistory(state){
     const route = state?.heatRoute;
+    if (heatHistoryLeaving) {
+      if (route?.session === heatHistorySession) {
+        history.go(-route.depth);
+      } else {
+        heatHistoryLeaving = false;
+        if (heatReturnScroll === null) resumeHeatHistory();
+      }
+      return true;
+    }
     if (route?.session !== heatHistorySession && !heatHistoryDepth) return false;
     const valid = route?.session === heatHistorySession;
     heatHistoryDepth = valid ? route.depth : 0;
@@ -10615,12 +10638,17 @@ window.PV = (function(){
     return true;
   }
   function leaveHeatHistory(){
+    if (heatReturnScroll !== null) return;
+    heatReturnScroll = window.scrollY;
     closeHeatMore();
-    if (document.getElementById('calViewHeat').classList.contains('is-searching')) closeHeatSearch();
-    const depth = heatHistoryDepth;
-    if (history.state?.heatRoute?.session !== heatHistorySession || !depth) return;
+    document.getElementById('hmSearchInput').blur();
+    document.body.classList.remove('heat-search-active');
+    if (!heatHistoryDepth) return;
+    // 有浮层时，先让共用的返回处理器弹出浮层记录，再退回统计首页的记录。
+    heatHistoryLeaving = true;
     heatHistoryDepth = 0;
-    history.go(-depth);
+    const route = history.state?.heatRoute;
+    if (route?.session === heatHistorySession) history.go(-route.depth);
   }
   function setHeatSection(section, restoring = false){
     if (!restoring) {
