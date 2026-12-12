@@ -3761,6 +3761,21 @@ body.cal-open.cal-view-heat .main{overflow:visible;}
 #calViewHeat .hm-searchclear{width:24px;height:24px;flex:0 0 24px;border:0;border-radius:50%;
   padding:0;background:var(--surface-2);color:var(--text-secondary);display:grid;place-items:center;cursor:pointer;}
 #calViewHeat .hm-searchclear svg{width:13px;height:13px;}
+#calViewHeat .hm-search-tabs{
+  display:flex;align-items:stretch;margin:0 0 var(--sp-12);padding:0 var(--sp-4);
+  background:var(--bg);border-bottom:1px solid var(--border-soft);
+}
+#calViewHeat .hm-search-tabs button{
+  position:relative;flex:1;min-height:44px;padding:var(--sp-8) var(--sp-4);
+  border:0;background:transparent;color:var(--text-secondary);
+  font-family:var(--zh);font-size:var(--fs-caption);font-weight:400;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+#calViewHeat .hm-search-tabs button[aria-pressed="true"]{color:var(--accent);font-weight:700;}
+#calViewHeat .hm-search-tabs button[aria-pressed="true"]::after{
+  content:'';position:absolute;bottom:0;left:var(--sp-8);right:var(--sp-8);
+  height:3px;border-radius:3px;background:var(--accent);
+}
 #calViewHeat .hm-search-summary{margin:0 0 var(--sp-12);font-size:var(--fs-foot);color:var(--text-muted);}
 #calViewHeat .hm-search-options{display:flex;flex-direction:column;gap:var(--sp-8);}
 #calViewHeat .hm-search-option{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-8);width:100%;padding:var(--sp-12);border:var(--bd) solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text-primary);font:inherit;text-align:left;cursor:pointer;}
@@ -10165,6 +10180,8 @@ window.PV = (function(){
   let heatHistoryDepth = 0;
   let heatHistoryLeaving = false;
   let heatReturnScroll = null;
+  const heatSearchScopes = [['全部', '全部'], ['食记', '食记'], ['标签', '统计']];
+  let heatSearchScope = '全部';
   let heatSearchQuery = '';
   let heatSearchSelection = null;
 
@@ -10362,10 +10379,25 @@ window.PV = (function(){
     renderHeat();
   }
 
+  function setHeatSearchScope(scope){
+    if (scope === heatSearchScope) return;
+    heatSearchScope = scope;
+    heatSearchSelection = null;
+    renderHeat();
+    document.getElementById('hmSearchScope-' + scope)?.focus({preventScroll:true});
+  }
+  function heatSearchTabsHtml(){
+    return '<div class="hm-search-tabs" role="group" aria-label="搜索结果分类">' +
+      heatSearchScopes.map(([scope, label]) =>
+        `<button id="hmSearchScope-${scope}" type="button" aria-pressed="${scope === heatSearchScope}" onclick="PV.setHeatSearchScope('${scope}')">${label}</button>`
+      ).join('') + '</div>';
+  }
+
   function closeHeatSearch(){
     document.getElementById('heatTools').classList.remove('search-open');
     document.body.classList.remove('heat-search-active');
     heatSearchSelection = null;
+    heatSearchScope = '全部';
     heatSearchQuery = '';
     document.getElementById('calViewHeat').classList.remove('is-searching');
     document.getElementById('hmSearchInput').value = '';
@@ -10504,7 +10536,7 @@ window.PV = (function(){
       return months.get(key);
     };
     const addDay = (y, m, d, tag, type, count) => {
-      if (heatTypeFilter !== '全部' && heatTypeFilter !== type) return;
+      if (heatSearchScope !== '全部' && heatSearchScope !== type) return;
       if (!String(tag).toLocaleLowerCase().includes(normalizedQuery)) return;
       if (heatSearchSelection && (tag !== heatSearchSelection.tag || type !== heatSearchSelection.type)) return;
       const month = getMonth(y, m);
@@ -10545,7 +10577,7 @@ window.PV = (function(){
     if (!groups.length) {
       box.innerHTML = '<div class="hm-empty"><div class="hm-empty-ic">🌱</div>' +
         `<p>没有找到“${escapeHtml(heatSearchQuery.trim())}”</p>` +
-        '<small>试试其他关键词，或切换右上角的筛选范围</small></div>';
+        '<small>试试其他关键词，或切换上方分类</small></div>';
       return;
     }
     if (!heatSearchSelection) {
@@ -10795,7 +10827,7 @@ window.PV = (function(){
     if(!normalizedQuery)setSearchResultFeedback('hmSearchInput','',0);
     if (normalizedQuery) {
       renderGlobalHeatSearch(box, normalizedQuery);
-      box.insertAdjacentHTML('afterbegin', '<h2 class="hm-section-heading">食记</h2>');
+      box.insertAdjacentHTML('afterbegin', heatSearchTabsHtml());
       scheduleHeatLayout();
       return;
     }
@@ -10904,7 +10936,7 @@ window.PV = (function(){
 
   return {
     init, open, render, resetPos, hasPos,
-    openHeat, renderHeat, setHeatSection, showHeatFoodCategory, restoreHeatHistory, leaveHeatHistory, toggleHeatMore, toggleHeatFilter, closeHeatFilter, openHeatSearch, setHeatSearch, closeHeatSearch,
+    openHeat, renderHeat, setHeatSection, showHeatFoodCategory, restoreHeatHistory, leaveHeatHistory, toggleHeatMore, toggleHeatFilter, closeHeatFilter, openHeatSearch, setHeatSearch, setHeatSearchScope, closeHeatSearch,
     // 供内联 onclick 使用的处理器
     changeYear, openYearPicker, closeYearPicker,
     toggleHomeFilter, openSymSearch, closeSymSearch, runSymSearch, toggleLabelsExpanded, setHomeView, changeViewMonth,
