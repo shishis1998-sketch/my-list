@@ -6407,13 +6407,13 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
 
 /* 手机书影：浮动更多菜单与日历同款添加按钮。 */
 .media-tools{display:none;}
-:is(#mediaMore,#heatMore){display:flex;gap:4px;max-width:0;overflow:hidden;opacity:0;visibility:hidden;transition:max-width .2s ease,opacity .15s ease;}
-.media-tools.more-open :is(#mediaMore,#heatMore){max-width:140px;opacity:1;visibility:visible;}
-.media-tools:not(.more-open) :is(#mediaMore,#heatMore){margin-right:-8px;}
-.media-tools.search-open :is(#mediaMore,#heatMore){display:none;}
-:is(#mediaMore,#heatMore) button{flex:0 0 44px;}
-@media(prefers-reduced-motion:reduce){:is(#mediaMore,#heatMore){transition:none;}}
-:is(#mediaMore,#heatMore) button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--r);background:transparent;color:inherit;cursor:pointer;}
+:is(#mediaMore,#heatMore,#calMore){display:flex;gap:4px;max-width:0;overflow:hidden;opacity:0;visibility:hidden;transition:max-width .2s ease,opacity .15s ease;}
+.media-tools.more-open :is(#mediaMore,#heatMore,#calMore){max-width:140px;opacity:1;visibility:visible;}
+.media-tools:not(.more-open) :is(#mediaMore,#heatMore,#calMore){margin-right:-8px;}
+.media-tools.search-open :is(#mediaMore,#heatMore,#calMore){display:none;}
+:is(#mediaMore,#heatMore,#calMore) button{flex:0 0 44px;}
+@media(prefers-reduced-motion:reduce){:is(#mediaMore,#heatMore,#calMore){transition:none;}}
+:is(#mediaMore,#heatMore,#calMore) button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--r);background:transparent;color:inherit;cursor:pointer;}
 .media-search-box{display:none;}
 .media-tools.search-open{width:calc(100vw - 32px);box-sizing:border-box;}
 .media-tools.search-open>button{display:none;}
@@ -6421,7 +6421,7 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
 .media-search-box input{flex:1;min-width:0;height:44px;border:0;outline:none;background:transparent;color:var(--text-primary);font-family:var(--zh);font-size:var(--fs-input);}
 .media-search-box>svg{flex:none;color:var(--text-muted);}
 .media-tools .media-search-box button{width:44px;height:44px;flex:none;}
-:is(#mediaMore,#heatMore) button:active{background:var(--accent-light);}
+:is(#mediaMore,#heatMore,#calMore) button:active{background:var(--accent-light);}
 
 @media(max-width:1024px), (pointer:coarse){
  body:not(.notes-mode) #bottombar>.bb-actions{display:none;}
@@ -6430,7 +6430,8 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
  body.media-search-active.tabs-hidden:not(.kb-open):not(.vv-track) .bottombar{transform:translateY(0);}
  body.media-search-active .media-tools{transform:translateY(calc(-1 * var(--kb,0px)));}
 
- body:not(.notes-mode):not(.cal-open):not(.sb-open):not(.detail-open) .media-tools:not(#heatTools),
+ body:not(.notes-mode):not(.cal-open):not(.sb-open):not(.detail-open) .media-tools:not(#heatTools,#calTools),
+ body.cal-open:not(.cal-view-food):not(.cal-view-period):not(.cal-view-heat):not(.cal-searching):not(.sb-open):not(.detail-open) #calTools,
  body.cal-open.cal-view-heat:not(.sb-open):not(.detail-open) #heatTools{display:flex;align-items:center;gap:8px;position:fixed;right:calc(var(--sp-16) - 7px);bottom:calc(var(--sp-16) + 64px + env(safe-area-inset-bottom) - 7px);z-index:80;box-sizing:border-box;height:58px;min-height:58px;max-height:58px;padding:4px;border:1px solid var(--border);border-radius:999px;background:var(--surface);}
  .media-tools button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;color:var(--text-primary);background:transparent;cursor:pointer;}
  .media-tools .media-add{color:var(--on-accent);background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 46%,rgba(0,0,0,.20)),var(--accent);}
@@ -6444,7 +6445,14 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
  #heatMore .hm-filter-btn{width:44px;}
  #heatMore .hm-filter-btn svg{display:block;width:20px;height:20px;}
  #heatMore .hm-filter-label{display:none;}
- #heatTools.more-open #heatMore{max-width:44px;}
+ #heatTools.more-open #heatMore,#calTools.more-open #calMore{max-width:44px;}
+ body.cal-open:not(.cal-view-food) #calViewCalendar .cal-nav :is(.cal-filterbtn,.cal-searchbtn){display:none;}
+ #calTools .cal-filterpop{top:auto;bottom:calc(100% + var(--sp-8));right:0;
+   max-height:calc(100dvh - 150px);overflow-y:auto;}
+ #calTools .cal-filterpop button{width:100%;height:auto;display:flex;border-radius:var(--r);}
+ #calTools .cal-filter-btn.on{color:var(--accent);background:var(--accent-light);}
+ .cal-filter-scrim.cal-floating-filter{position:fixed;z-index:79;}
+ body.cal-open:not(.cal-view-food):not(.cal-searching) #calViewCalendar{padding-bottom:72px;}
  #heatTools #hmSearchBtn svg{width:20px;height:20px;}
  body.cal-open.cal-view-heat #hmContent{padding-bottom:72px;}
  body.cal-open.cal-view-heat.heat-search-active.kb-open .bottombar{visibility:hidden;pointer-events:none;}
@@ -7328,6 +7336,14 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   <div class="media-search-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input id="mediaSearch" type="search" placeholder="搜索书影…" oninput="onSearchBB(this.value)" autocomplete="off" aria-label="搜索书影"><button type="button" onclick="closeMediaSearch()" aria-label="退出搜索" title="退出搜索"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
 </div>
 
+
+<div class="media-tools" id="calTools" aria-label="日历操作">
+  <div id="calMore" aria-label="日历更多操作" inert>
+    <button type="button" class="cal-filter-btn" id="calFloatingFilterBtn" onclick="toggleCalFilter()" aria-label="筛选分类" aria-controls="calFilterPop" aria-expanded="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="17" x2="14" y2="17"/></svg></button>
+  </div>
+  <button type="button" id="calMoreToggle" onclick="toggleCalMore()" aria-controls="calMore" aria-expanded="false" aria-label="更多操作" title="更多操作"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+  <button type="button" class="media-add" onclick="openCalSearch()" aria-label="搜索" title="搜索"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
+</div>
 
 <div class="media-tools" id="heatTools" aria-label="统计操作">
   <div id="heatMore" aria-label="统计更多操作" inert></div>
@@ -18166,6 +18182,39 @@ function renderCalLegend(){
   const ind=document.getElementById('calFilterInd');
   if(ind)ind.style.display=calHiddenCats.size?'block':'none';
 }
+const calFloatingActions=matchMedia('(max-width:1024px), (pointer:coarse)');
+function setCalMore(open){
+  document.getElementById('calTools').classList.toggle('more-open',open);
+  document.getElementById('calMore').inert=!open;
+  document.getElementById('calMoreToggle').setAttribute('aria-expanded',String(open));
+}
+function toggleCalMore(){
+  if(document.getElementById('calTools').classList.contains('more-open'))closeCalFilter();
+  else setCalMore(true);
+}
+function placeCalFilter(){
+  const floating=calFloatingActions.matches&&calView==='cal';
+  const pop=document.getElementById('calFilterPop');
+  const scrim=document.getElementById('calFilterScrim');
+  const tools=document.getElementById('calTools');
+  const view=document.getElementById('calViewCalendar');
+  if(floating){
+    tools.appendChild(pop);
+    tools.before(scrim);
+  }else{
+    view.querySelector('.cal-hdr').appendChild(pop);
+    view.insertBefore(scrim,view.querySelector('.cal-scroll'));
+  }
+  scrim.classList.toggle('cal-floating-filter',floating);
+}
+calFloatingActions.addEventListener('change',()=>{
+  closeCalFilter();
+  placeCalFilter();
+});
+document.addEventListener('click',event=>{
+  const tools=document.getElementById('calTools');
+  if(tools.classList.contains('more-open')&&!tools.contains(event.target))closeCalFilter();
+});
 // 分类筛选面板 开/关
 function toggleCalFilter(){
   const btn=document.getElementById('calFilterBtn');if(btn)btn.blur();
@@ -18173,18 +18222,26 @@ function toggleCalFilter(){
   document.getElementById('calFilterPop').classList.contains('open')?closeCalFilter():openCalFilter();
 }
 function openCalFilter(){
+  placeCalFilter();
   renderCalLegend();
   document.getElementById('calFilterPop').classList.add('open');
   document.getElementById('calFilterScrim').classList.add('open');
   document.getElementById('calFilterBtn').classList.add('on');
+  const floating=document.getElementById('calFloatingFilterBtn');
+  floating.classList.add('on');
+  floating.setAttribute('aria-expanded','true');
 }
 function closeCalFilter(){
   document.getElementById('calFilterPop').classList.remove('open');
   document.getElementById('calFilterScrim').classList.remove('open');
   document.getElementById('calFilterBtn').classList.remove('on');
+  const floating=document.getElementById('calFloatingFilterBtn');
+  floating.classList.remove('on');
+  floating.setAttribute('aria-expanded','false');
+  setCalMore(false);
 }
 
-// —— 日历搜索：右上角放大镜 → 顶部搜索栏 → 结果列表 → 点一条跳到那天 ——
+// —— 日历搜索：放大镜 → 顶部搜索栏 → 结果列表 → 点一条跳到那天 ——
 function toggleCalSearch(){
   const btn=document.getElementById('calSearchBtn');if(btn)btn.blur();  // 防止移动端焦点残留
   document.body.classList.contains('cal-searching')?closeCalSearch():openCalSearch();
