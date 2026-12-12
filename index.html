@@ -13158,6 +13158,7 @@ const BACK_LAYERS=[
   {id:'mfSheet',            cls:'show', close:()=>closeMemoSheet(false)},   // 同点遮罩：按取消
   {id:'calNotePreviewModal',cls:'open', close:()=>closeCalNotePreview()},
   {id:'calFilterPop',       cls:'open', close:()=>closeCalFilter()},
+  {id:'calSearchWrap',      cls:'search-open', close:()=>closeCalSearch()},
   {id:'yearPickerOverlay',  cls:'show', close:()=>PV.closeYearPicker()},
   {id:'pvTagSheet',         cls:'open', close:()=>PV.closeTagSheet()},
   {id:'pvSheet',            cls:'open', close:()=>PV.closeDaySheet()},
@@ -18264,12 +18265,17 @@ function toggleCalSearch(){
 function openCalSearch(value='',focus=true){
   closeCalFilter();                     // 打开搜索前收起筛选面板
   document.body.classList.add('cal-searching');
+  const search=document.getElementById('calSearchWrap');
+  search.classList.add('search-open');
+  backLayerOpenedNow('calSearchWrap');
   const btn=document.getElementById('calSearchBtn');if(btn)btn.classList.add('on');
   const inp=document.getElementById('calSearchInput');
   inp.value=value;
   runCalSearch();
   scrollResultsTop();
-  if(focus)setTimeout(()=>inp.focus(),60);
+  if(focus)setTimeout(()=>{
+    if(search.classList.contains('search-open'))inp.focus();
+  },60);
 }
 // 手指在结果区一滑就把输入框的焦点撤掉（顺带收起键盘）。
 // Chrome 安卓端在页面里有输入框处于聚焦状态时会把地址栏钉住不收，滑动看结果
@@ -18287,8 +18293,10 @@ function closeCalSearch(){
   calSearchReturn=null;                 // 点 × / 切换日历内部视图时才是真正退出搜索
   const wasSearching=document.body.classList.contains('cal-searching');
   document.body.classList.remove('cal-searching');
+  document.getElementById('calSearchWrap').classList.remove('search-open');
   const btn=document.getElementById('calSearchBtn');if(btn)btn.classList.remove('on');
-  const inp=document.getElementById('calSearchInput');if(inp)inp.value='';
+  const inp=document.getElementById('calSearchInput');
+  if(inp){inp.blur();inp.value='';}
   // 关掉时把三态描边一并清掉，否则下次打开还挂着上一轮的红边/绿边
   const f=document.getElementById('calSearchField');if(f)f.classList.remove('no-result','has-result');setSearchResultFeedback('calSearchInput','',0);
   if(wasSearching)flushWeekPills();   // 搜索态把本周卡片藏了，这会儿露出来，欠着的那摊补摆上
