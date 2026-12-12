@@ -14224,7 +14224,7 @@ function renderDetail(previewBox=null, viewTab=dtTab){
             <button type="button" class="people-more-item" data-timeline-toggle-all onclick="detailTopAction('chapters',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 4-4 4 4M8 18l4 4 4-4M4 10h16M4 14h16"/></svg><span>收起/展开</span></button>
             <button type="button" class="people-more-item" onclick="detailTopAction('booknote',this,event)">${ICON_EDIT_DOC}<span>编辑全文</span></button>
             <div class="people-more-divider" role="separator"></div>
-            <button type="button" class="people-more-item" onclick="detailTopAction('edit',this)">${ICON_EDIT_DOC}<span>编辑记录</span></button>
+            <button type="button" class="people-more-item" onclick="detailTopAction('edit',this)">${ICON_EDIT_DOC}<span>${series?'编辑概览':'编辑记录'}</span></button>
           </div>
         </details>
       </div>
@@ -14271,7 +14271,7 @@ function renderDetail(previewBox=null, viewTab=dtTab){
         ${tagsH?`<div class="dt-tags">${tagsH}</div>`:'<div class="dt-tl-empty">还没有标签，点这里添加</div>'}
       </div>
       </div>
-      <button class="dt-fab dt-edit-fab" onclick="openEdit(detailId)" aria-label="编辑记录"><svg class="app-icon-edit" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-edit"/></svg></button>`:''}
+      <button class="dt-fab dt-edit-fab" onclick="openEdit(detailId)" aria-label="${series?'编辑概览':'编辑记录'}"><svg class="app-icon-edit" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-edit"/></svg></button>`:''}
 
     ${viewTab==='note'?(series?renderSeriesRecords(item):`
       <div class="dt-sec">
@@ -16579,7 +16579,7 @@ function openAdd(){
 function openEdit(id){
   const item=data.find(d=>d.id===id); if(!item)return;
   editId=id;
-  document.getElementById('mtitle').textContent='编辑记录';
+  document.getElementById('mtitle').textContent=detailId===id&&isSeriesRecord(item)?'编辑概览':'编辑记录';
   renderTypeSelect();
   document.getElementById('f-name').value=item.name;
   document.getElementById('f-type').value=item.type;
