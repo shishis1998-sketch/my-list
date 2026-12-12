@@ -10795,7 +10795,7 @@ window.PV = (function(){
     if(!normalizedQuery)setSearchResultFeedback('hmSearchInput','',0);
     if (normalizedQuery) {
       renderGlobalHeatSearch(box, normalizedQuery);
-      box.insertAdjacentHTML('afterbegin', heatSectionHeading('calendar'));
+      box.insertAdjacentHTML('afterbegin', '<h2 class="hm-section-heading">食记</h2>');
       scheduleHeatLayout();
       return;
     }
