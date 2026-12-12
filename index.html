@@ -3792,7 +3792,7 @@ body.cal-open.cal-view-heat .main{overflow:visible;}
   display:grid;place-content:center;text-align:center;width:68%;aspect-ratio:1;border-radius:50%;background:var(--surface);
 }
 #calViewHeat .hm-composition-total strong{font-size:var(--fs-title);}
-#calViewHeat .hm-composition-total span,#calViewHeat .hm-composition-note{font-size:var(--fs-foot);color:var(--text-secondary);}
+#calViewHeat .hm-composition-total span{font-size:var(--fs-foot);color:var(--text-secondary);}
 #calViewHeat .hm-composition-list{list-style:none;padding:0;margin:0;}
 #calViewHeat .hm-composition-list .hm-food-category{min-height:44px;padding:var(--sp-8);gap:var(--sp-8);font-size:var(--fs-caption);}
 #calViewHeat .hm-food-day{margin-bottom:var(--sp-12);padding:var(--sp-12);}
@@ -3808,7 +3808,6 @@ body.cal-open.cal-view-heat .main{overflow:visible;}
 #calViewHeat .hm-composition-list li+li{border-top:var(--bd) solid var(--border);}
 #calViewHeat .hm-composition-dot{width:10px;height:10px;border-radius:50%;background:var(--food-color);flex:none;}
 #calViewHeat .hm-composition-list strong{margin-inline-start:auto;}
-#calViewHeat .hm-composition-note{margin:var(--sp-8) 0 0;}
 /* 统计卡改回迷你月历：一行三张，每张仍代表一个标签或食记。
    月历按周一开头排列，日期数字直接放进格内；有记录的日期用主题色填充。 */
 #calViewHeat .hm-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
@@ -10661,21 +10660,22 @@ window.PV = (function(){
   function heatCompositionHtml(counts){
     const total = counts.reduce((sum, item) => sum + item.count, 0);
     if (!total) return '<div class="hm-empty"><p>这个月还没有食记</p></div>';
+    const visibleCategories = [...counts.entries()].filter(([, item]) => item.count);
     let cumulative = 0;
-    const slices = counts.filter(item => item.count).map(item => {
+    const slices = visibleCategories.map(([, item]) => {
       const start = cumulative / total * 100;
       cumulative += item.count;
       return `${item.color} ${start}% ${cumulative / total * 100}%`;
     });
     return '<section class="hm-composition" aria-label="食物类别占比">' +
-      `<div class="hm-composition-chart" style="background:${slices.length === 1 ? counts.find(item => item.count).color : `conic-gradient(${slices.join(',')})`}">` +
+      `<div class="hm-composition-chart" style="background:${slices.length === 1 ? visibleCategories[0][1].color : `conic-gradient(${slices.join(',')})`}">` +
       `<div class="hm-composition-total"><strong>${total} 条</strong><span>食记条目</span></div></div>` +
-      '<ul class="hm-composition-list">' + counts.map((item, index) =>
+      '<ul class="hm-composition-list">' + visibleCategories.map(([index, item]) =>
         `<li><button class="hm-section-link hm-food-category" id="hmFoodCategory-${index}" type="button" onclick="PV.showHeatFoodCategory(${index})">` +
         `<span class="hm-composition-dot" style="--food-color:${item.color}"></span><span>${item.label}</span>` +
         `<strong>${item.count} 条 · ${Number((item.count / total * 100).toFixed(1))}%</strong>` +
         heatIcon('<path d="m9 6 6 6-6 6"/>', 16) + '</button></li>'
-      ).join('') + '</ul><p class="hm-composition-note">药物单独归类，已识别的混合餐按食材拆分，无法识别的计入未分类。</p></section>';
+      ).join('') + '</ul></section>';
   }
 
   function renderHeat(){
