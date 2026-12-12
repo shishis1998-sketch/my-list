@@ -588,10 +588,25 @@ body.detail-open .content{display:none!important;}
 .series-head,.series-row,.series-meter{
   display:flex;align-items:center;justify-content:space-between;gap:var(--sp-12);
 }
-.series-row{
-  color:inherit;background:none;border:0;text-align:left;font:inherit;cursor:pointer;
+.series-row{color:inherit;}
+.series-progress{color:var(--text-primary);}
+.series-edit-menu.dt-fab{display:block;position:fixed;}
+.series-edit-menu.dt-fab:active{transform:none;}
+.series-edit-menu.people-more>summary,.series-edit-menu.people-more[open]>summary{
+  width:100%;height:100%;background:transparent;color:inherit;
 }
-.series-progress{display:block;width:100%;color:var(--text-primary);text-align:left;font:inherit;}
+.series-edit-menu>.people-more-menu{top:auto;bottom:calc(100% + var(--sp-8));transform-origin:bottom right;}
+.series-edit-menu .series-episode-menu>summary{
+  display:flex;justify-content:space-between;width:100%;height:auto;border-radius:var(--r);
+}
+.series-episode-menu>summary::after{content:"›";}
+.series-episode-menu[open]>summary::after{transform:rotate(90deg);}
+.series-episode-options{max-height:min(28vh,220px);overflow:auto;overscroll-behavior:contain;}
+@media(min-width:769px){
+  .series-edit-menu.dt-fab{position:sticky;bottom:var(--sp-16);z-index:8;align-self:flex-end;
+    width:48px;height:48px;border-radius:50%;color:var(--on-accent);
+    background:linear-gradient(160deg,rgba(255,255,255,.22),transparent 46%,rgba(0,0,0,.2)),var(--accent);}
+}
 .series-count,.series-meter,.series-row time{color:var(--text-secondary);font-size:var(--fs-caption);font-variant-numeric:tabular-nums;}
 .series-meter{margin-top:var(--sp-8);}
 .series-meter progress{flex:1;min-width:0;height:7px;appearance:none;border:0;border-radius:8px;
@@ -14034,21 +14049,21 @@ function renderSeriesRecords(item){
   const total=seriesCount(item.series?.total);
   const percent=total?Math.min(100,Math.round(watched/total*100)):null;
   const episodes=seriesEpisodes(item);
-  const row=entry=>`<button type="button" class="series-row" onclick="openSeriesEditor('episode',${Number(entry.number)})">
+  const row=entry=>`<div class="series-row">
     <span class="series-row-body"><strong>第 ${Number(entry.number)} 集</strong>
     ${entry.note?`<span class="series-row-note">${esc(entry.note)}</span>`:''}</span>
     ${entry.date?`<time datetime="${esc(entry.date)}">${esc(fmtWatchShort(entry.date))}</time>`:''}
-  </button>`;
+  </div>`;
   return `
     <section class="dt-sec">
       <h3 class="dt-seclbl series-label">观看进度</h3>
-      <button type="button" class="dt-card series-progress" aria-label="编辑观看进度" onclick="openSeriesEditor('progress')">
-        <span class="series-head"><span>已看集数</span><span class="series-count">${total?`${watched} / ${total} 集`:watched?`已看 ${watched} 集 · 总集数待填`:'设置集数'} ›</span></span>
+      <div class="dt-card series-card series-progress">
+        <span class="series-head"><span>已看集数</span><span class="series-count">${total?`${watched} / ${total} 集`:watched?`已看 ${watched} 集 · 总集数待填`:'尚未填写'}</span></span>
         ${percent===null?'':`<span class="series-meter"><progress max="100" value="${percent}" aria-label="观看进度"></progress><span>${percent}%</span></span>`}
-      </button>
+      </div>
     </section>
     <section class="dt-sec">
-      <div class="dt-seclbl-row"><h3 class="dt-seclbl series-label">单集记录</h3><button type="button" class="dt-lnk" onclick="openSeriesEditor('episode')">＋ 记一集</button></div>
+      <h3 class="dt-seclbl series-label">单集记录</h3>
       <div class="dt-card series-card">
         ${episodes.length?episodes.slice(0,3).map(row).join(''):'<div class="dt-tl-empty">还没有单集记录</div>'}
         ${episodes.length>3?`<details><summary>更多记录（${episodes.length-3}）</summary>${episodes.slice(3).map(row).join('')}</details>`:''}
@@ -14056,10 +14071,34 @@ function renderSeriesRecords(item){
     </section>
     <section class="dt-sec">
       <h3 class="dt-seclbl dt-overview-label series-label">感想</h3>
-      <div class="dt-card" role="button" tabindex="0" aria-label="编辑感想" onclick="tapNoteCard(event,'note')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();tapNoteCard(event,'note')}">
-        ${item.note?`<div class="dt-note dt-paragraphs">${renderDetailParagraphs(item.note)}</div>`:'<div class="dt-tl-empty">点击添加感想</div>'}
+      <div class="dt-card series-card">
+        ${item.note?`<div class="dt-note dt-paragraphs">${renderDetailParagraphs(item.note)}</div>`:'<div class="dt-tl-empty">还没有感想</div>'}
       </div>
-    </section>`;
+    </section>
+    <details class="dt-fab people-more series-edit-menu">
+      <summary aria-label="编辑观看记录" title="编辑观看记录" onclick="togglePeopleMenu(event,this)">
+        <svg class="app-icon-edit" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-edit"/></svg>
+      </summary>
+      <div class="people-more-menu">
+        <button type="button" class="people-more-item" onclick="seriesEditAction(this,'progress')">编辑观看进度</button>
+        <button type="button" class="people-more-item" onclick="seriesEditAction(this,'episode')">记一集</button>
+        ${episodes.length?`<details class="series-episode-menu">
+          <summary class="people-more-item">编辑单集记录</summary>
+          <div class="series-episode-options">
+            ${episodes.map(entry=>`<button type="button" class="people-more-item" onclick="seriesEditAction(this,'episode',${Number(entry.number)})">第 ${Number(entry.number)} 集</button>`).join('')}
+          </div>
+        </details>`:''}
+        <button type="button" class="people-more-item" onclick="seriesEditAction(this,'note')">${item.note?'编辑感想':'写感想'}</button>
+      </div>
+    </details>`;
+}
+
+function seriesEditAction(button,mode,number=0){
+  const menu=button.closest('.series-edit-menu');
+  menu.open=false;
+  menu.querySelector('summary').focus({preventScroll:true});
+  if(mode==='note')openNoteSheet(detailId,'note');
+  else openSeriesEditor(mode,number);
 }
 
 let seriesEditorTrigger=null;
@@ -14067,7 +14106,7 @@ function closeSeriesEditor(){
   const dialog=document.getElementById('seriesDialog');
   if(!dialog.classList.contains('open'))return;
   dialog.classList.remove('open');
-  const target=seriesEditorTrigger?.isConnected?seriesEditorTrigger:document.querySelector('#dtBody .series-progress');
+  const target=seriesEditorTrigger?.isConnected?seriesEditorTrigger:document.querySelector('#dtBody .series-edit-menu > summary');
   seriesEditorTrigger=null;
   target?.focus({preventScroll:true});
 }
