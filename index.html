@@ -585,7 +585,7 @@ body.detail-open .content{display:none!important;}
   padding:var(--sp-14) var(--sp-16);cursor:pointer;transition:border-color .12s;}
 .series-card{cursor:default;}
 .series-label{margin:0;}
-.series-head,.series-row,.series-meter,.series-dialog-actions{
+.series-head,.series-row,.series-meter{
   display:flex;align-items:center;justify-content:space-between;gap:var(--sp-12);
 }
 .series-row{
@@ -608,17 +608,6 @@ body.detail-open .content{display:none!important;}
 .series-card .dt-note{overflow-wrap:anywhere;}
 .series-card summary{padding-top:10px;color:var(--accent);cursor:pointer;font-size:var(--fs-caption);}
 .series-card details[open] summary{padding-bottom:10px;}
-.series-dialog{width:min(420px,calc(100% - 32px));max-height:calc(100dvh - 32px);
-  padding:20px;border:1px solid var(--border);border-radius:var(--rxl);
-  background:var(--surface);color:var(--text-primary);box-shadow:var(--shadowlg);}
-.series-dialog::backdrop{background:rgba(0,0,0,.42);}
-.series-dialog h2{margin:0 0 16px;font-size:var(--fs-heading);}
-.series-dialog .fg{min-width:0;margin:0;}
-.series-dialog input,.series-dialog textarea{width:100%;}
-.series-dialog form,.series-form-fields{display:grid;gap:12px;}
-.series-form-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-.series-dialog-actions{justify-content:flex-end;}
-
 /* 头部卡：书名要有喘气的地方，上下比其余卡各多 2 */
 .dt-hd{padding:var(--sp-16);}
 /* 头部两行两列：左边书名 / 作者，右边评分 / 状态。
@@ -1208,16 +1197,16 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;}
   /* z-index 120：详情页打开时底栏被提到 115（见 body.detail-open 那条），
      不越过它的话，从详情页点出来的这张面板底部「取消 / 保存」会被底栏盖住。
      同 #icsColorModal 的处理。 */
-  :is(#modal,#timeModal,#recordTagsModal).moverlay{z-index:120;align-items:flex-end;justify-content:center;padding-bottom:0;}
-  :is(#modal,#timeModal,#recordTagsModal).moverlay.open .mbox{animation:mboxSheetUp var(--nav-dur) var(--nav-ease);}
-  :is(#modal,#timeModal,#recordTagsModal) .mbox{
+  :is(#modal,#timeModal,#seriesDialog,#recordTagsModal).moverlay{z-index:120;align-items:flex-end;justify-content:center;padding-bottom:0;}
+  :is(#modal,#timeModal,#seriesDialog,#recordTagsModal).moverlay.open .mbox{animation:mboxSheetUp var(--nav-dur) var(--nav-ease);}
+  :is(#modal,#timeModal,#seriesDialog,#recordTagsModal) .mbox{
     width:100%;max-width:100%;height:70vh;max-height:70vh;min-height:0;
     border-radius:var(--rxl) var(--rxl) 0 0;
     box-shadow:0 -4px 24px rgba(0,0,0,.18);
     transform:translateZ(0);            /* 同 #noteModal：安卓 Chrome 的圆角裁剪 */
   }
   /* 抽屉顶部小抓手；贴底的面板不需要给刘海让位，把通用规则那份 padding-top 收回来 */
-  :is(#modal,#timeModal,#recordTagsModal) .tlsheet-head{position:relative;}
+  :is(#modal,#timeModal,#seriesDialog,#recordTagsModal) .tlsheet-head{position:relative;}
 
   /* 编辑笔记弹窗：改成从底部升起的抽屉，约占 2/3 屏（不满屏） */
   /* padding-bottom:0 覆盖下方为导航条留白的通用规则，让抽屉真正贴到屏幕底边，不悬空 */
@@ -2440,13 +2429,13 @@ body.cal-searching .cw-card{display:none;}
 .tlsheet-grip{width:34px;height:4px;border-radius:2px;background:var(--on-accent-faint);margin:0 auto 4px;}
 .tlsheet-title{font-size:var(--fs-headline);font-weight:700;color:var(--on-accent);line-height:1.4;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-#tlSheet .tlsheet-head,:is(#modal,#timeModal,#recordTagsModal) .tlsheet-head{background:var(--surface);padding:7px 16px 12px;border-bottom:1px solid var(--border-soft);}
-#tlSheet .tlsheet-grip,:is(#modal,#timeModal,#recordTagsModal) .tlsheet-grip{width:36px;height:4px;margin:0 auto 8px;background:rgba(86,86,90,.34);
+#tlSheet .tlsheet-head,:is(#modal,#timeModal,#seriesDialog,#recordTagsModal) .tlsheet-head{background:var(--surface);padding:7px 16px 12px;border-bottom:1px solid var(--border-soft);}
+#tlSheet .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#recordTagsModal) .tlsheet-grip{width:36px;height:4px;margin:0 auto 8px;background:rgba(86,86,90,.34);
   transition:background .14s ease,transform .14s ease;}
-#tlSheet .tlsheet-head:active .tlsheet-grip,:is(#modal,#timeModal,#recordTagsModal) .tlsheet-head:active .tlsheet-grip,
-#tlSheet.dragging .tlsheet-grip,:is(#modal,#timeModal,#recordTagsModal) .mbox.dragging .tlsheet-grip{background:var(--accent);transform:scaleX(1.08);}
-#tlSheet .tlsheet-headrow,:is(#modal,#timeModal,#recordTagsModal) .tlsheet-headrow{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;gap:8px;}
-#tlSheet .tlsheet-title,:is(#modal,#timeModal,#recordTagsModal) .tlsheet-title{min-width:0;text-align:center;color:var(--text-primary);}
+#tlSheet .tlsheet-head:active .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#recordTagsModal) .tlsheet-head:active .tlsheet-grip,
+#tlSheet.dragging .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#recordTagsModal) .mbox.dragging .tlsheet-grip{background:var(--accent);transform:scaleX(1.08);}
+#tlSheet .tlsheet-headrow,:is(#modal,#timeModal,#seriesDialog,#recordTagsModal) .tlsheet-headrow{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;gap:8px;}
+#tlSheet .tlsheet-title,:is(#modal,#timeModal,#seriesDialog,#recordTagsModal) .tlsheet-title{min-width:0;text-align:center;color:var(--text-primary);}
 .tlsheet-action{height:36px;padding:0 14px;border:0;border-radius:18px;background:rgba(118,118,128,.08);
   color:var(--text-primary);font:inherit;font-size:var(--fs-body);font-weight:600;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;transition:background .12s,transform .12s;}
@@ -5648,21 +5637,21 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 
 
 /* ADD/EDIT 记录抽屉：与时间线章节编辑统一顶部操作栏和高度 */
-:is(#modal,#timeModal,#recordTagsModal) .mbox{height:70vh;max-height:70vh;min-height:0;background:var(--bg);}
+:is(#modal,#timeModal,#seriesDialog,#recordTagsModal) .mbox{height:70vh;max-height:70vh;min-height:0;background:var(--bg);}
 
 
 /* 概览编辑抽屉：背景与编辑经期一致（--bg 灰底），表单控件继续保持白色 surface。 */
-:is(#modal,#timeModal,#recordTagsModal) .tlsheet-head{background:var(--bg);}
+:is(#modal,#timeModal,#seriesDialog,#recordTagsModal) .tlsheet-head{background:var(--bg);}
 /* 记录表单：每行左侧标签、右侧输入区，日期和长文本也保留可用宽度。 */
 #modal .frow2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-12);}
 #modal .fg{display:grid;gap:var(--sp-4);min-width:0;}
-#timeModal .time-edit-row,#noteModal .fg{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:var(--sp-12);}
-#modal .fg>label,#timeModal .time-edit-row>label,#noteModal .fg>label{margin:0;}
-#modal .fg>label,#timeModal .time-edit-row>label,#noteModal .fg>label,
+#timeModal .time-edit-row,#seriesDialog .fg,#noteModal .fg{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:var(--sp-12);}
+#modal .fg>label,#timeModal .time-edit-row>label,#seriesDialog .fg>label,#noteModal .fg>label{margin:0;}
+#modal .fg>label,#timeModal .time-edit-row>label,#seriesDialog .fg>label,#noteModal .fg>label,
 #diary-block-editor :is(.diary-block-title,.diary-read-heading){
   letter-spacing:0;line-height:var(--lh-normal);font-size:var(--fs-input);font-weight:600;color:var(--text-secondary);
 }
-#modal .fg>input,#modal .fg>select,#timeModal .time-edit-row>input,#noteModal .fg>input,#noteModal .fg>select,#noteModal .fg>textarea{min-width:0;width:100%;box-sizing:border-box;}
+#modal .fg>input,#modal .fg>select,#timeModal .time-edit-row>input,#seriesDialog .fg>:is(input,textarea),#noteModal .fg>input,#noteModal .fg>select,#noteModal .fg>textarea{min-width:0;width:100%;box-sizing:border-box;}
 #recordTagsModal .mbox{height:auto;max-height:min(70vh,100%);}
 #recordTagsModal .mbody{flex:0 1 auto;min-height:0;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));}
 #recordTagsModal .record-tags-row{margin:0;}
@@ -5911,8 +5900,8 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 .people-more-item.menu-action-pending{pointer-events:none;}
 
 /* 独立时间编辑：三行表单，沿用记录编辑的取消 / 完成操作栏。 */
-#timeModal .mbox{height:auto;max-height:min(70vh,100%);}
-#timeModal .mbody{flex:0 1 auto;min-height:0;padding-bottom:calc(var(--sp-24) + env(safe-area-inset-bottom,0px));}
+:is(#timeModal,#seriesDialog) .mbox{height:auto;max-height:min(70vh,100%);}
+:is(#timeModal,#seriesDialog) .mbody{flex:0 1 auto;min-height:0;padding-bottom:calc(var(--sp-24) + env(safe-area-inset-bottom,0px));}
 #timeModal .time-edit-row{min-height:44px;}
 #timeModal .time-edit-row output{display:flex;align-items:center;min-width:0;min-height:44px;padding:0 var(--sp-12);box-sizing:border-box;font-size:var(--fs-input);line-height:var(--lh-normal);color:var(--text-primary);font-variant-numeric:tabular-nums;}
 
@@ -6254,12 +6243,12 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
   }
 
   .moverlay,
-  :is(#modal,#timeModal,#recordTagsModal,#noteModal,#noteTagPicker,#calNotePreviewModal,
+  :is(#modal,#timeModal,#seriesDialog,#recordTagsModal,#noteModal,#noteTagPicker,#calNotePreviewModal,
       #icsColorModal,#icsDelModal,#trashModal,#syncModal).moverlay{
     align-items:center;justify-content:center;padding:var(--sp-24);
   }
   .moverlay.open .mbox,
-  :is(#modal,#timeModal,#recordTagsModal,#noteModal,#noteTagPicker,#calNotePreviewModal,
+  :is(#modal,#timeModal,#seriesDialog,#recordTagsModal,#noteModal,#noteTagPicker,#calNotePreviewModal,
       #icsColorModal,#icsDelModal,#trashModal,#syncModal).moverlay.open .mbox{
     animation:desktopModalIn var(--nav-dur) var(--nav-ease);
   }
@@ -6272,7 +6261,7 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
   :is(#catmodal,#nsubModal,#tagMgrModal,#icsColorModal,#icsDelModal,#trashModal) .mbox{
     width:min(100%,620px);max-width:620px;
   }
-  :is(#timeModal,#recordTagsModal,#tlEditModal) .mbox{width:min(100%,600px);max-width:600px;}
+  :is(#timeModal,#seriesDialog,#recordTagsModal,#tlEditModal) .mbox{width:min(100%,600px);max-width:600px;}
   #calNotePreviewModal:not(.food-actions) .mbox{width:min(100%,640px);max-width:640px;}
   #noteTagPicker .mbox{
     width:min(100%,620px);max-width:620px;height:auto;max-height:min(68vh,560px);
@@ -6280,10 +6269,10 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
   }
 
   /* 电脑端没有下拉关闭手势，去掉所有抽屉抓手。 */
-  :is(#modal,#timeModal,#recordTagsModal) .tlsheet-grip,
+  :is(#modal,#timeModal,#seriesDialog,#recordTagsModal) .tlsheet-grip,
   :is(#noteModal,#noteTagPicker,#calNotePreviewModal,#icsColorModal,#icsDelModal) .mhdr::before,
   .tlsheet-grip,.mfsheet-grip,.pv-sheet-grab,#syncModal .sync-grip{display:none;}
-  :is(#modal,#timeModal,#recordTagsModal) .tlsheet-head,
+  :is(#modal,#timeModal,#seriesDialog,#recordTagsModal) .tlsheet-head,
   :is(#noteModal,#noteTagPicker,#calNotePreviewModal,#icsColorModal,#icsDelModal) .mhdr{
     cursor:default;touch-action:auto;
   }
@@ -7939,7 +7928,19 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 </div>
 
 <!-- 本机保险库：PIN 只留在当前页面内存，刷新或重新打开后必须再次输入。 -->
-<dialog class="series-dialog" id="seriesDialog" aria-labelledby="seriesDialogTitle"></dialog>
+<div class="moverlay" id="seriesDialog" onclick="if(event.target===this)closeSeriesEditor()">
+  <form class="mbox" role="dialog" aria-modal="true" aria-labelledby="seriesDialogTitle">
+    <div class="tlsheet-head">
+      <div class="tlsheet-grip"></div>
+      <div class="tlsheet-headrow">
+        <button type="button" class="tlsheet-action" onclick="closeSeriesEditor()">取消</button>
+        <div class="tlsheet-title" id="seriesDialogTitle"></div>
+        <button type="submit" class="tlsheet-action">保存</button>
+      </div>
+    </div>
+    <div class="mbody"></div>
+  </form>
+</div>
 <div class="vault-lock" id="vaultLock" role="dialog" aria-modal="true" aria-labelledby="vaultLockTitle">
   <form class="vault-lock-card" id="vaultLockForm">
     <div class="vault-lock-icon" aria-hidden="true">
@@ -12996,6 +12997,7 @@ const BACK_LAYERS=[
   {id:'detailRoot',         cls:'open', close:()=>closeDetail()},
   {id:'noteMonthState',     cls:'open', close:()=>closeNoteMonth()},
   {id:'timeModal',          cls:'open', close:()=>closeTimeEditor()},
+  {id:'seriesDialog',       cls:'open', close:()=>closeSeriesEditor()},
   {id:'modal',              cls:'open', close:()=>closeModal()},
   {id:'recordTagsModal',    cls:'open', close:()=>closeRecordTagsEditor()},
   {id:'noteSheet',          cls:'show', close:()=>closeNoteSheet()},
@@ -13447,6 +13449,7 @@ function hideDetail(){
   if(noteSheetId!=null) closeNoteSheet();   // 详情页收起前先落盘备注
   if(tlSheetIdx!=null) closeChapterSheet();  // 章节弹窗还开着就一并收掉（同样先落盘）
   closeTimeEditor();
+  closeSeriesEditor();
   detailId=null;desktopChapterForm=null;
   document.getElementById('detailRoot').classList.remove('open');
   document.body.classList.remove('detail-open');
@@ -14057,6 +14060,23 @@ function renderSeriesRecords(item){
     </section>`;
 }
 
+let seriesEditorTrigger=null;
+function closeSeriesEditor(){
+  const dialog=document.getElementById('seriesDialog');
+  if(!dialog.classList.contains('open'))return;
+  dialog.classList.remove('open');
+  const target=seriesEditorTrigger?.isConnected?seriesEditorTrigger:document.querySelector('#dtBody .series-progress');
+  seriesEditorTrigger=null;
+  target?.focus({preventScroll:true});
+}
+document.getElementById('seriesDialog').addEventListener('keydown',event=>{
+  if(event.key==='Escape'){
+    event.preventDefault();
+    event.stopPropagation();
+    closeSeriesEditor();
+  }
+});
+
 function openSeriesEditor(mode,number=0){
   const item=data.find(d=>d.id===detailId);
   if(!item||!isSeriesRecord(item))return;
@@ -14067,24 +14087,13 @@ function openSeriesEditor(mode,number=0){
   const episodes=seriesEpisodes(item);
   const entry=episodes.find(x=>Number(x.number)===number);
   const suggested=Math.max(watched,Number(episodes[0]?.number)||0)+1;
-  dialog.innerHTML=`
-    <h2 id="seriesDialogTitle">${progress?'观看进度':entry?'编辑单集记录':'记一集'}</h2>
-    <form>
-      ${progress?`<div class="series-form-pair">
-        <label class="fg">已看集数<input name="watched" type="number" min="0" max="9007199254740991" step="1" value="${watched}" required autofocus></label>
-        <label class="fg">总集数<input name="total" type="number" min="1" max="9007199254740991" step="1" value="${total||''}" placeholder="可留空"></label>
-      </div>`:`<div class="series-form-fields">
-        <div class="series-form-pair">
-          <label class="fg">集数<input name="number" type="number" min="1" step="1" max="${total||Number.MAX_SAFE_INTEGER}" value="${number||(!total||suggested<=total?suggested:'')}" required autofocus></label>
-          <label class="fg">观看日期<input name="date" type="date" value="${esc(entry?.date??today())}"></label>
-        </div>
-        <label class="fg">单集感想<textarea name="note" rows="4" placeholder="记下这一集的感想">${esc(entry?.note)}</textarea></label>
-      </div>`}
-      <div class="series-dialog-actions">
-        <button type="button" class="btn btn-g" onclick="this.closest('dialog').close()">取消</button>
-        <button type="submit" class="btn btn-p">保存</button>
-      </div>
-    </form>`;
+  dialog.querySelector('.tlsheet-title').textContent=progress?'观看进度':entry?'编辑单集记录':'记一集';
+  dialog.querySelector('.mbody').innerHTML=progress?`
+    <div class="fg"><label for="seriesWatched">已看集数</label><input id="seriesWatched" name="watched" type="number" inputmode="numeric" min="0" max="9007199254740991" step="1" value="${watched}" required></div>
+    <div class="fg"><label for="seriesTotal">总集数</label><input id="seriesTotal" name="total" type="number" inputmode="numeric" min="1" max="9007199254740991" step="1" value="${total||''}" placeholder="可留空"></div>`:`
+    <div class="fg"><label for="seriesNumber">集数</label><input id="seriesNumber" name="number" type="number" inputmode="numeric" min="1" step="1" max="${total||Number.MAX_SAFE_INTEGER}" value="${number||(!total||suggested<=total?suggested:'')}" required></div>
+    <div class="fg"><label for="seriesDate">观看日期</label><input id="seriesDate" name="date" type="date" value="${esc(entry?.date??today())}"></div>
+    <div class="fg"><label for="seriesNote">单集感想</label><textarea id="seriesNote" name="note" rows="4" placeholder="记下这一集的感想">${esc(entry?.note)}</textarea></div>`;
   const editor=dialog.querySelector('form');
   editor.oninput=()=>{
     for(const input of editor.querySelectorAll('input[type="number"]'))input.setCustomValidity('');
@@ -14092,7 +14101,7 @@ function openSeriesEditor(mode,number=0){
   editor.onsubmit=event=>{
     event.preventDefault();
     const current=data.find(d=>d.id===item.id);
-    if(!current||!isSeriesRecord(current)){dialog.close();return;}
+    if(!current||!isSeriesRecord(current)){closeSeriesEditor();return;}
     const form=new FormData(event.currentTarget);
     const episodes=seriesEpisodes(current);
     const state=current.series||{};
@@ -14123,12 +14132,16 @@ function openSeriesEditor(mode,number=0){
     current.series=next;
     touchRec(current);
     persist();
-    dialog.close();
     render();
     if(detailId===current.id)renderDetail();
+    closeSeriesEditor();
     toast('已保存','success');
   };
-  dialog.showModal();
+  seriesEditorTrigger=document.activeElement;
+  dialog.classList.add('open');
+  bindSheetDrag(editor,dialog.querySelector('.tlsheet-head'),closeSeriesEditor);
+  backLayerOpenedNow('seriesDialog');
+  dialog.querySelector('.tlsheet-action').focus({preventScroll:true});
 }
 
 function renderDetail(previewBox=null, viewTab=dtTab){
