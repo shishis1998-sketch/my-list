@@ -5914,7 +5914,6 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 #seriesDialog .mbody{flex:1 1 auto;}
 .series-editor-section + .series-editor-section{margin-top:var(--sp-16);}
 .series-editor-section h3{margin:0 0 var(--sp-8);font-size:var(--fs-body);}
-.series-editor-section textarea[name="thoughts"]{grid-column:1/-1;}
 .series-editor-episode{margin-bottom:var(--sp-8);padding:var(--sp-8) var(--sp-12);
   background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);}
 .series-editor-episode>summary{cursor:pointer;padding:var(--sp-6) 0;}
@@ -14088,8 +14087,8 @@ function renderSeriesRecords(item){
     </section>
     <section class="dt-sec">
       <h3 class="dt-seclbl dt-overview-label series-label">感想</h3>
-      <div class="dt-card series-card">
-        ${item.note?`<div class="dt-note dt-paragraphs">${renderDetailParagraphs(item.note)}</div>`:'<div class="dt-tl-empty">还没有感想</div>'}
+      <div class="dt-card" role="button" tabindex="0" aria-label="编辑感想" onclick="tapNoteCard(event,'note')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();tapNoteCard(event,'note')}">
+        ${item.note?`<div class="dt-note dt-paragraphs">${renderDetailParagraphs(item.note)}</div>`:'<div class="dt-tl-empty">点击添加感想</div>'}
       </div>
     </section>
     <button type="button" class="dt-fab series-edit-fab" aria-label="编辑观看记录" title="编辑观看记录" onclick="openSeriesEditor()">
@@ -14199,10 +14198,6 @@ function openSeriesEditor(){
       <div class="fg"><label for="seriesTotal">总集数</label><input id="seriesTotal" name="total" type="number" inputmode="numeric" min="1" max="${Number.MAX_SAFE_INTEGER}" step="1" value="${seriesCount(item.series?.total)||''}" placeholder="可留空"></div>
     </section>
     <section class="series-editor-section">
-      <h3>感想</h3>
-      <div class="fg"><textarea name="thoughts" aria-label="感想" rows="4" placeholder="写下感想">${esc(item.note)}</textarea></div>
-    </section>
-    <section class="series-editor-section">
       <div class="dt-seclbl-row"><h3>单集记录</h3><button type="button" class="dt-lnk series-add-episode">＋ 记一集</button></div>
       <div class="series-edit-episodes">${originalEpisodes.map(seriesEpisodeFields).join('')}</div>
     </section>`;
@@ -14254,7 +14249,6 @@ function openSeriesEditor(){
     }
     if(total&&watched>total){fail(editor.elements.total,'总集数不能小于已看集数');return;}
     current.series={...current.series,watched,total:total||null,episodes};
-    current.note=editor.elements.thoughts.value.trim();
     touchRec(current);
     persist();
     render();
@@ -14648,9 +14642,10 @@ function openNoteSheet(id,key,pidx){
   const it=data.find(d=>d.id===(id!=null?id:detailId));
   if(!it) return;
   const k=(key==='people'||key==='booknote'||key==='intro')?key:'note';
+  const thoughts=k==='note'&&isSeriesRecord(it);
   noteSheetId=it.id; noteSheetKey=k;
   const noteSheet=document.getElementById('noteSheet');
-  noteSheet.classList.toggle('intro-editor',k==='intro');
+  noteSheet.classList.toggle('intro-editor',k==='intro'||thoughts);
   noteSheet.classList.toggle('people-editor',k==='people');
   const ta=document.getElementById('noteSheetTa'), box=document.getElementById('noteSheetPeople');
   ta.classList.toggle('tall',k==='booknote');          // 正文是整本书的笔记，框子给足
@@ -14669,8 +14664,8 @@ function openNoteSheet(id,key,pidx){
     renderPeopleEditor(260);
   }else{
     const bn=(k==='booknote');
-    document.getElementById('noteSheetTitle').textContent=bn?bookNoteLbl(it):(k==='intro'?'简介':isSeriesRecord(it)?'感想':'备注');
-    ta.placeholder=bn?'第一章 ...\n\n第二章 ...':(k==='intro'?'输入简介…':'想说的话…');
+    document.getElementById('noteSheetTitle').textContent=bn?bookNoteLbl(it):(k==='intro'?'简介':thoughts?'感想':'备注');
+    ta.placeholder=bn?'第一章 ...\n\n第二章 ...':(k==='intro'?'输入简介…':thoughts?'输入感想…':'想说的话…');
     noteSheetOrig=(bn?it.bookNote:(k==='intro'?it.intro:it.note))||'';
     ta.value=noteSheetOrig;
     box.style.display='none'; ta.style.display='';
