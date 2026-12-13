@@ -1592,9 +1592,7 @@ body.cal-open .content{display:none!important;}
   #calGridClip.cal-month-enter,#calViewPeriod:not(.pv-year) #calendar.cal-month-enter,#hmContent.cal-month-enter{animation:none;}
 }
 
-.cal-todaybtn{display:none;font-weight:600;border-radius:50%;}
-.cal-view-food .cal-filterbtn{display:none;}
-.cal-view-food .cal-todaybtn{display:inline-flex;}
+.cal-todaybtn{display:inline-flex;font-weight:600;border-radius:50%;}
 .cal-filter-ind{display:none;position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--accent);border:1.5px solid var(--surface);}
 .cal-filter-scrim{display:none;position:absolute;inset:0;z-index:8;}
 .cal-filter-scrim.open{display:block;}
@@ -1757,6 +1755,18 @@ body.cal-open .content{display:none!important;}
 .cal-day-filters button:focus-visible{outline:1px solid var(--accent);outline-offset:2px;}
 .cal-day-card .cal-tl{overflow:visible;padding-inline:var(--cal-day-inset);}
 .cal-day-card .cal-tl-row{margin-inline:0;}
+.cal-food-add{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;min-height:36px;
+  padding:0 var(--sp-8);border:0;border-radius:var(--rsm);background:var(--accent-light);color:var(--accent);
+  font:700 var(--fs-caption)/var(--lh-tight) var(--zh);white-space:nowrap;cursor:pointer;}
+.cal-food-add svg{width:14px;height:14px;}
+.cal-food-card{scroll-margin-top:calc(68px + env(safe-area-inset-top));}
+.cal-food-card .cal-empty{padding-block:var(--sp-4) var(--sp-8);}
+.cal-food-card .cal-tl-nm{display:block;white-space:pre-wrap;overflow-wrap:anywhere;}
+.cal-food-card .cal-tl-row:focus-visible,.cal-food-add:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+@media(max-width:360px){
+  .cal-food-card{--cal-day-inset:14px;}
+  .cal-food-card .cal-day-filters{gap:var(--sp-6);}
+}
 /* 时间线：每条记录一个节点，时间在右；当天节点墨绿实心、往年空心 */
 /* 上留白归零（标题自己的 12 就是那道间距），左右 10 对齐第一张卡：
    时间线的节点/竖线落在周一那列里，右侧时间文字末端与周日那列的右缘齐平 */
@@ -1802,7 +1812,7 @@ body.cal-open .content{display:none!important;}
 .cal-hint{text-align:center;color:var(--text-muted);padding:var(--sp-16) var(--sp-12);font-size:var(--fs-caption);}
 
 
-/* ===== 本周卡片：月历和「当天」卡之间的一张周概览 =====
+/* ===== 本周卡片：选中日期所在的一周 =====
    月历格子只有圆点，看得出「有事」看不出「是什么」；这张卡把选中日所在那一周铺开。
    一件事一个色块，块按名字长短撑开、起点贴着它那一天；一行塞得下就接着塞，塞不下才换行
    （一事一行会排成一道楼梯，七天各占一行，反而看不出「一周」）。 */
@@ -3626,8 +3636,7 @@ body.cal-view-period #calViewPeriod{flex:0 0 auto;overflow:visible;min-height:0;
 .cal-vtoggle .cvt-thumb{width:calc(50% - 3px);}
 .cal-vtoggle.cvt3 .cvt-thumb{width:calc((100% - 6px)/3);}
 .cal-vtoggle.cvt4{display:flex;width:100%;}   /* 四段视图切换铺满整行（等分） */
-.cal-viewbar .cal-vtoggle .cvt-thumb{width:calc((100% - 6px)/3);}
-.cal-viewbar .cal-period-toggle .cvt-thumb{width:calc((100% - 6px)/2);}
+.cal-viewbar .cal-vtoggle .cvt-thumb{width:calc((100% - 6px)/2);}
 .cal-viewbar .cal-period-toggle,
 body.cal-view-period .cal-viewbar .cal-vtoggle:not(.cal-period-toggle){display:none;}
 body.cal-view-period .cal-viewbar .cal-period-toggle{display:flex;}
@@ -4379,7 +4388,7 @@ body:has(#calViewPeriod.pv-sym-searching) #pvEditFab{display:none!important;}
 /* 经期月视图 · 右下角编辑按钮。尺寸、位置和详情/笔记页的 .dt-fab 对齐；
    全站纯平面，不加阴影。按钮层级固定在 80，经期遮罩/抽屉是 200/201，
    所以打开编辑抽屉后按钮自然留在弹窗后面，不会浮到最上层。 */
-#pvEditFab,#foodAddBtn{
+#pvEditFab{
   display:none;place-items:center;position:fixed;z-index:80;
   right:var(--sp-16);bottom:calc(var(--sp-16) + 64px + env(safe-area-inset-bottom));
   width:48px;height:48px;padding:0;border:0;border-radius:50%;
@@ -4388,15 +4397,12 @@ body:has(#calViewPeriod.pv-sym-searching) #pvEditFab{display:none!important;}
   cursor:pointer;transition:transform .16s ease,opacity .16s ease;
 }
 body.cal-view-period #pvEditFab{display:grid;}
-body.cal-open.cal-view-food #foodAddBtn{display:grid;}
-#foodAddBtn{background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 46%,rgba(0,0,0,.20)),var(--accent);}
 @media (hover:hover) and (pointer:fine){
   #pvEditFab:hover{background:#B32640;}
-  #foodAddBtn:hover{background:color-mix(in srgb,var(--accent) 88%,#000);}
 }
 #pvEditFab[hidden]{display:none !important;}
-#pvEditFab:active,#foodAddBtn:active{transform:scale(.92);}
-#pvEditFab svg,#foodAddBtn svg{width:20px;height:20px;}
+#pvEditFab:active{transform:scale(.92);}
+#pvEditFab svg{width:20px;height:20px;}
 .note-search-toggle{display:none;}
 @media(max-width:1024px), (pointer:coarse){
   /* 手机收集、日历记录的月份菜单只显示年月文字。 */
@@ -6485,7 +6491,7 @@ body.kb-open .search-drawer .media-search-box{margin-bottom:var(--sp-8);}
  body:not(.notes-mode) #bottombar>.bb-actions{display:none;}
 
  body:not(.notes-mode):not(.cal-open):not(.sb-open):not(.detail-open) .media-tools:not(#heatTools,#calTools),
- body.cal-open:not(.cal-view-food):not(.cal-view-period):not(.cal-view-heat):not(.sb-open):not(.detail-open) #calTools,
+ body.cal-open:not(.cal-view-period):not(.cal-view-heat):not(.sb-open):not(.detail-open) #calTools,
  body.cal-open.cal-view-heat:not(.sb-open):not(.detail-open) #heatTools{display:flex;align-items:center;gap:8px;position:fixed;right:calc(var(--sp-16) - 7px);bottom:calc(var(--sp-16) + 64px + env(safe-area-inset-bottom) - 7px);z-index:80;box-sizing:border-box;height:58px;min-height:58px;max-height:58px;padding:4px;border:1px solid var(--border);border-radius:999px;background:var(--surface);}
  .media-tools button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;color:var(--text-primary);background:transparent;cursor:pointer;}
  .media-tools .media-add{color:var(--on-accent);background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 46%,rgba(0,0,0,.20)),var(--accent);}
@@ -6498,13 +6504,13 @@ body.kb-open .search-drawer .media-search-box{margin-bottom:var(--sp-8);}
  #heatMore .hm-filter-btn svg{display:block;width:20px;height:20px;}
  #heatMore .hm-filter-label{display:none;}
  #heatTools.more-open #heatMore,#calTools.more-open #calMore{max-width:44px;}
- body.cal-open:not(.cal-view-food) #calViewCalendar .cal-nav :is(.cal-filterbtn,.cal-searchbtn){display:none;}
+ body.cal-open #calViewCalendar .cal-nav :is(.cal-filterbtn,.cal-searchbtn){display:none;}
  #calTools .cal-filterpop{top:auto;bottom:calc(100% + var(--sp-8));right:0;
    max-height:calc(100dvh - 150px);overflow-y:auto;}
  #calTools .cal-filterpop button{width:100%;height:auto;min-height:44px;display:flex;padding:var(--sp-8);border-radius:var(--r);}
  #calTools .cal-filter-btn.on{color:var(--accent);background:var(--accent-light);}
  .cal-filter-scrim.cal-floating-filter{position:fixed;z-index:79;}
- body.cal-open:not(.cal-view-food) #calViewCalendar{padding-bottom:72px;}
+ body.cal-open #calViewCalendar{padding-bottom:72px;}
  #heatTools #hmSearchBtn svg{width:20px;height:20px;}
  body.cal-open.cal-view-heat #hmContent{padding-bottom:72px;}
 }
@@ -6890,9 +6896,6 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <button type="button" class="nitem nitem-cal" data-calendar-view="cal" onclick="openCalendar('cal')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3z M7 3v4m10-4v4M3 10h18"/></svg>日历
       </button>
-      <button type="button" class="nitem nitem-cal" data-calendar-view="food" onclick="openCalendar('food')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v7m3-7v7M3 3v5a3 3 0 0 0 6 0V3M6 11v10M18 3v18M18 3c-4 3-4 9 0 9"/></svg>食记
-      </button>
       <button type="button" class="nitem nitem-cal" data-calendar-view="heat" onclick="openCalendar('heat')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-5m5 5V4m5 12V8"/></svg>统计
       </button>
@@ -7109,13 +7112,12 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   <!-- ===== CALENDAR VIEW：与 .content 平级的同级视图，不是浮层 ===== -->
   <div class="cal-view" id="calRoot">
     <div class="cal-modal">
-      <!-- 顶部四段条：只留给桌面端（那边没有底栏）。手机端整条隐藏，改成
+      <!-- 顶部视图切换只留给桌面端。手机端改成
            在日历页再点一次底栏「日历」tab，从 tab 头上弹出 #calViewSheet 小卡片。 -->
       <div class="cal-viewbar">
         <div class="cal-vtoggle cvt4" role="tablist" aria-label="视图切换">
           <span class="cvt-thumb"></span>
           <button class="cvt on" data-cv="cal" onclick="setCalView('cal')">日历</button>
-          <button class="cvt" data-cv="food" onclick="setCalView('food')">食记</button>
           <button class="cvt" data-cv="heat" onclick="setCalView('heat')">统计</button>
         </div>
         <div class="cal-vtoggle cvt4 cal-period-toggle" role="tablist" aria-label="经期视图切换">
@@ -7173,7 +7175,21 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
         </header>
         <div class="cal-tl" id="calDetailList"></div>
       </section>
-      <!-- 本周卡片：选中日所在那一周的事件概览，排在「当天」卡下面，点标题栏收起/展开 -->
+      <section class="cal-card cal-day-card cal-food-card" id="calFoodCard" aria-labelledby="calFoodTitle" hidden>
+        <header class="cal-day-card-header">
+          <div class="cal-card-date" id="calFoodTitle">食记</div>
+          <div class="cal-day-filters" id="calFoodFilters" role="group" aria-label="食记日期筛选">
+            <button type="button" data-filter="all" aria-pressed="true">全部</button>
+            <button type="button" data-filter="current" aria-pressed="false">今日</button>
+            <button type="button" data-filter="history" aria-pressed="false">那年今日</button>
+          </div>
+          <button type="button" class="cal-food-add" id="calFoodAdd" onclick="openFoodEntry()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>记一笔
+          </button>
+        </header>
+        <div class="cal-tl" id="calFoodList"></div>
+      </section>
+      <!-- 本周卡片：选中日所在那一周的事件概览，点标题栏收起/展开 -->
       <div class="cw-card" id="calWeekCard"></div>
       </div><!-- /.cal-records-pane -->
       </div><!-- /#calViewCalendar -->
@@ -7340,13 +7356,6 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 <!-- 经期月视图右下角编辑入口：放在 app 根节点外，确保 fixed 永远按视口定位。 -->
 <button type="button" class="pv-edit-fab" id="pvEditFab" data-hover="off" aria-label="编辑经期" title="编辑经期"
   onclick="PV.openEditFab()" hidden>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
-    <line x1="12" y1="5" x2="12" y2="19"/>
-    <line x1="5" y1="12" x2="19" y2="12"/>
-  </svg>
-</button>
-<button type="button" class="pv-edit-fab" id="foodAddBtn" data-hover="off" aria-label="添加食记" title="添加食记"
-  onclick="openFoodEntry()">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
     <line x1="12" y1="5" x2="12" y2="19"/>
     <line x1="5" y1="12" x2="19" y2="12"/>
@@ -10725,7 +10734,7 @@ window.PV = (function(){
   function renderHeatSearchResults(box, query){
     box.replaceChildren();
     const calendarHits = heatSearchScope === '全部' || heatSearchScope === '日历'
-      ? findCalSearchHits(query.toLowerCase(), 'cal') : [];
+      ? findCalSearchHits(query.toLowerCase(), false) : [];
     const heatCount = heatSearchScope === '日历' ? 0 : renderGlobalHeatSearch(box, query);
     const count = heatCount + calendarHits.length;
     setSearchResultFeedback('hmSearchInput', heatSearchQuery, count);
@@ -11135,19 +11144,14 @@ window.onPvHomeViewChange=function(v){
 };
 function setCalView(v){
   if(window.PV)PV.closeSymSearch();
-  // v: 'cal'（日历） | 'month'（经期·月） | 'year'（经期·年） | 'heat'（标签）——合并成一个四段控件
-  if(v!=='cal'&&v!=='food'&&v!=='month'&&v!=='year'&&v!=='heat')v='cal';
+  if(!CAL_VIEWS.some(view=>view.id===v))v='cal';
   const prev=calView;
-  if(prev==='food'&&v!=='food')rememberFoodCalendarPosition();
   calView=v;
-  if(v==='food'&&prev!=='food'&&calFoodPosition){
-    calYear=calFoodPosition.year;calMonth=calFoodPosition.month;calSelDate=calFoodPosition.date;
-  }
   const isP=(v==='month'||v==='year');   // 经期日历
   const isH=(v==='heat');                // 统计视图
   if(!isH&&prev==='heat')PV.leaveHeatHistory();
   document.body.classList.toggle('cal-view-heat',isH);
-  // 日历 / 食记 / 经期 / 年度 / 统计都是独立页面；切换后从顶部开始，
+  // 日历 / 经期 / 年度 / 统计切换后从顶部开始，
   // 不能沿用年度长页面留下的 window.scrollY。
   if(prev!==v)window.scrollTo(0,0);
   const cv=document.getElementById('calViewCalendar');
@@ -11166,9 +11170,8 @@ function setCalView(v){
   });
   closeCalSearch();closeCalFilter();
   calHiddenCats=loadCalHidden();
-  document.body.classList.toggle('cal-view-food',v==='food');
-  if(prev!==v&&(v==='food'||v==='cal'))resetCalGridExpansion(v==='food');
-  renderCalLegend();renderCal();renderCalDetail();renderWeekCard(true);
+  if(prev!==v&&v==='cal')resetCalGridExpansion();
+  renderCalLegend();renderCal();renderCalDetail();renderCalFoodCard();renderWeekCard(true);
   if(!isP&&!isH)flushWeekPills();   // 切回日历视图：本周卡片刚露出来，欠着的那摊补摆上
   if(isH&&window.PV&&periodData){
     if(!_pvInited){PV.init(periodData);_pvInited=true;}
@@ -11177,7 +11180,7 @@ function setCalView(v){
   if(isP&&window.PV&&periodData){
     if(!_pvInited){PV.init(periodData);_pvInited=true;}
     // 从日历进入（或刚重开日历页、位置已重置）→ 停在上次停留的年月，首次才回当前月
-    if(prev==='cal'||prev==='food'||prev==='heat'||!PV.hasPos())PV.open(v);
+    if(prev==='cal'||prev==='heat'||!PV.hasPos())PV.open(v);
     else PV.setHomeView(v);            // 月↔年 只换缩放层级，保留当前位置
   }
 }
@@ -11187,7 +11190,6 @@ function setCalView(v){
 // 卡片本身就是排序/筛选那张 .bb-sortpanel，只是改成对准 tab 居中、加一个小三角。
 const CAL_VIEWS=[
   {id:'cal',  lbl:'日历', ic:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'},
-  {id:'food',lbl:'食记',ic:'<path d="M5 3v7m3-7v7M3 3v5a3 3 0 0 0 6 0V3M6 11v10M18 3v18M18 3c-4 3-4 9 0 9"/>'},
   {id:'month',lbl:'经期', ic:'<path d="M12 3.2s6.2 6.7 6.2 10.5A6.2 6.2 0 0 1 5.8 13.7C5.8 9.9 12 3.2 12 3.2z"/>'},
   {id:'year', lbl:'年度', ic:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h2M11 9h2M15 9h2M7 13h2M11 13h2M15 13h2"/>'},
   {id:'heat', lbl:'统计', ic:'<path d="M20.6 13.4 12 4.8H4.8V12l8.6 8.6a1.6 1.6 0 0 0 2.3 0l4.9-4.9a1.6 1.6 0 0 0 0-2.3z"/><circle cx="8.4" cy="8.4" r="1.3"/>'}
@@ -11957,7 +11959,7 @@ async function decryptJSON(blob,pass){
 let _localVaultKey=null,_localVaultSalt='',_vaultReady=false;
 let _vaultWriteChain=Promise.resolve();
 let _lastSuccessfulSync=null;
-let _syncDiffMemory=null,_calendarRecentMemory={cal:[],food:[]};
+let _syncDiffMemory=null,_calendarRecentMemory={cal:[]};
 let _pendingRestoreGist='',_notesRestoreMarkers={};
 const LEGACY_SENSITIVE_KEYS=[
   SK,CK,NSK,NSUBK,PERIOD_KEY,'my_list_trash_v1',OVU_KEY,'my_list_cal_colors_v1',
@@ -12021,7 +12023,9 @@ function applyVaultPayload(p){
   _lastSuccessfulSync=lastSync?.gistId&&Number.isFinite(lastSync.time)?lastSync:null;
   _syncDiffMemory=privateState.syncDiff&&typeof privateState.syncDiff==='object'?privateState.syncDiff:null;
   const recent=privateState.calendarRecent&&typeof privateState.calendarRecent==='object'?privateState.calendarRecent:{};
-  _calendarRecentMemory={cal:Array.isArray(recent.cal)?recent.cal:[],food:Array.isArray(recent.food)?recent.food:[]};
+  const calendarRecent=Array.isArray(recent.cal)?recent.cal:[];
+  const foodRecent=Array.isArray(recent.food)?recent.food:[];
+  _calendarRecentMemory={cal:[...new Set([...calendarRecent,...foodRecent])].slice(0,CAL_RECENT_MAX)};
   _pendingRestoreGist=typeof privateState.pendingRestoreGist==='string'?privateState.pendingRestoreGist:'';
   _notesRestoreMarkers=privateState.notesRestoreMarkers&&typeof privateState.notesRestoreMarkers==='object'
     ?privateState.notesRestoreMarkers:{};
@@ -18013,10 +18017,8 @@ function toast(msg,hap='tap'){
   haptic(hap);
 }
 
-// Food calendar shares calendar rendering; only records with this explicit ID belong to it.
-function calendarNotes(view=calView){
-  if(view!=='food')return notes.filter(n=>n.calendarId!=='food');
-  return foodNotes();
+function calendarNotes(){
+  return notes.filter(n=>n.calendarId!=='food');
 }
 function foodNotes(date){
   // 新增记录在 notes 头部；先反转，保证同一毫秒添加的记录也按先后排列。
@@ -18024,7 +18026,6 @@ function foodNotes(date){
     ((Number.isFinite(a.foodOrder)?a.foodOrder:Number.MAX_SAFE_INTEGER)-(Number.isFinite(b.foodOrder)?b.foodOrder:Number.MAX_SAFE_INTEGER))||
     (a.createdAt||0)-(b.createdAt||0));
 }
-function calendarMedia(view=calView){return view==='food'?[]:data;}
 // 一行可列多种食物；逗号/句号后的说明及括号备注不参与名称匹配。
 // 同一条记录内同名食物只计一次，不同记录分别计次。
 function foodNames(body){
@@ -18139,34 +18140,29 @@ function openFoodEntry(id){
   setTimeout(()=>document.getElementById('nf-body').focus(),80);
 }
 function refreshFoodCalendar(){
-  renderCalLegend();renderCal();renderCalDetail();renderWeekCard(true);
+  renderCal();renderCalFoodCard();
 }
 
 // ── Calendar ─────────────────────────────────────────────────────
 let calYear, calMonth, calSelDate=null;
-// 食记独立保留浏览日期，避免其它日历视图及重新打开页面覆盖它。
-let calFoodPosition=null;
-function rememberFoodCalendarPosition(){
-  calFoodPosition={year:calYear,month:calMonth,date:calSelDate};
-}
 let calGridRows=6;                 // 当前月网格行数（拖动收起时算全程距离用）
 let calCollapseTravel=224;         // 收起全程像素（整月高 − 收起高），跟手距离用
 let calSearchReturn=null;          // 离开日历时暂存搜索词；null 表示当时没有打开搜索
 (function initCal(){const n=new Date();calYear=n.getFullYear();calMonth=n.getMonth();})();
 
-// 食记进入时默认只显示焦点周；同步高度、位移、遮罩及把手状态。
-function resetCalGridExpansion(collapsed){
+// 新打开月历时恢复完整网格。
+function resetCalGridExpansion(){
   const clip=document.getElementById('calGridClip');
   if(clip){
     [clip,...clip.querySelectorAll('.cal-grid,.cal-fade')].forEach(el=>{
       el.classList.remove('cal-animating');
-      el.style.setProperty('--p',collapsed?'1':'0');
+      el.style.setProperty('--p','0');
     });
   }
   const grab=document.getElementById('calGrabRow');
   if(grab){
-    grab.classList.toggle('cal-grab-on',collapsed);
-    grab.setAttribute('aria-expanded',String(!collapsed));
+    grab.classList.remove('cal-grab-on');
+    grab.setAttribute('aria-expanded','true');
   }
 }
 
@@ -18182,15 +18178,11 @@ function openCalendar(view){
   renderSidebar();
   document.getElementById('calRoot').classList.add('open');
   const today=new Date();
-  if(initialView==='food'&&calFoodPosition){
-    calYear=calFoodPosition.year;calMonth=calFoodPosition.month;calSelDate=calFoodPosition.date;
-  }else{
-    calYear=today.getFullYear();calMonth=today.getMonth();
-    calSelDate=calFmtDate(today);  // 首次进入选中今天
-  }
+  calYear=today.getFullYear();calMonth=today.getMonth();
+  calSelDate=calFmtDate(today);
   renderCalLegend();
   renderCal();
-  resetCalGridExpansion(initialView==='food');
+  resetCalGridExpansion();
   renderCalDetail();               // 内嵌下半区：直接填入今天的记录
   closeCalSearch();                // 确保搜索收起
   closeCalFilter();                // 确保筛选面板收起
@@ -18211,7 +18203,6 @@ function openCalendar(view){
 function closeCalendar(){
   if(window.PV)PV.closeSymSearch();
   if(calView==='heat')PV.leaveHeatHistory();
-  if(calView==='food')rememberFoodCalendarPosition();
   const inp=document.getElementById('calSearchInput');
   const returnSearch=document.getElementById('calSearchDrawer').open?inp.value:null;
   document.getElementById('calRoot').classList.remove('open');
@@ -18259,7 +18250,7 @@ function calReselect(){
   const last=new Date(calYear,calMonth+1,0).getDate();
   if(day>last)day=last;
   calSelDate=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-  renderCal();renderCalDetail();renderWeekCard();
+  renderCal();renderCalDetail();renderCalFoodCard();renderWeekCard();
 }
 // —— 底部抽屉：点某天弹出 / 收起 ——
 // 周卡片上的 ‹ ›：把选中日整周挪一格，星期几不变（这周三 → 上周三），
@@ -18300,6 +18291,7 @@ function openCalDay(dateStr){
   }
   renderCal();                     // 刷新选中高亮
   renderCalDetail();               // 刷新月历下方的日期明细
+  renderCalFoodCard();
   renderWeekCard();                // 点到别的周去了才重画
 }
 
@@ -18364,7 +18356,7 @@ function bindCalendarMonthSwipe(root,clip,swipeArea,viewEnabled,stepMonth){
 }
 bindCalendarMonthSwipe(
   document.getElementById('calViewCalendar'),document.getElementById('calGridClip'),
-  '.cal-hdr,.cal-scroll',()=>calView==='food'||calView==='cal',
+  '.cal-hdr,.cal-scroll',()=>calView==='cal',
   dir=>dir>0?calNext():calPrev()
 );
 bindCalendarMonthSwipe(
@@ -18439,10 +18431,10 @@ const CAL_CATS=[
   {key:'note',     name:'笔记',    color:'#1A5F7A'},
   {key:'calendar', name:'日历',    color:'#A09A8E'},   // 导入的日历事件（暖灰）
 ];
-function calStorageKey(key,view=calView){return view==='food'?key+'_food':key;}
-function loadCalHidden(view=calView){try{return new Set(JSON.parse(localStorage.getItem(calStorageKey('my_list_cal_hidden_v1',view)))||[]);}catch{return new Set();}}
+const CAL_HIDDEN_KEY='my_list_cal_hidden_v1';
+function loadCalHidden(){try{return new Set(JSON.parse(localStorage.getItem(CAL_HIDDEN_KEY))||[]);}catch{return new Set();}}
 let calHiddenCats=loadCalHidden();
-function persistCalHidden(){localStorage.setItem(calStorageKey('my_list_cal_hidden_v1'),JSON.stringify([...calHiddenCats]));}
+function persistCalHidden(){localStorage.setItem(CAL_HIDDEN_KEY,JSON.stringify([...calHiddenCats]));}
 // 一条日历记录属于哪个分类
 function calRecCat(r){
   if(!r._isNote)return 'media';
@@ -18453,7 +18445,7 @@ function calRecCat(r){
   if(s==='日历')return 'calendar';
   return 'note';
 }
-function calCatVisible(cat){return calView==='food'||!calHiddenCats.has(cat);}
+function calCatVisible(cat){return !calHiddenCats.has(cat);}
 function calRecVisible(r){return calCatVisible(calRecCat(r));}
 function toggleCalCat(key){
   if(calHiddenCats.has(key))calHiddenCats.delete(key);else calHiddenCats.add(key);
@@ -18466,13 +18458,13 @@ function renderCalLegend(){
   const el=document.getElementById('calLegend');
   // 统计每类在日历里的条目数（仅计入会进日历的记录）
   const counts={};CAL_CATS.forEach(c=>counts[c.key]=0);
-  calendarMedia().forEach(r=>{if(/^\d{4}-\d{2}-\d{2}$/.test(r.watchDate||''))counts.media++;});
+  data.forEach(r=>{if(/^\d{4}-\d{2}-\d{2}$/.test(r.watchDate||''))counts.media++;});
   calendarNotes().forEach(n=>{if(/^\d{4}\/\d{2}\/\d{2}$/.test(n.title||''))counts[calRecCat({_isNote:true,subCat:n.subCat})]++;});
   // 面板里每类一行；点击切换显示/隐藏（只列有内容的分类）
   el.innerHTML=CAL_CATS.filter(c=>counts[c.key]>0).map(c=>{
     const off=calHiddenCats.has(c.key)?' off':'';
     return `<button type="button" class="cal-filter-row${off}" data-key="${esc(c.key)}">`+
-      `<span class="cal-filter-name">${esc(calView==='food'&&c.key==='note'?'食记':c.name)}</span>`+
+      `<span class="cal-filter-name">${esc(c.name)}</span>`+
       `<svg class="cal-filter-chk" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></button>`;
   }).join('');
   el.querySelectorAll('.cal-filter-row').forEach(b=>b.onclick=()=>toggleCalCat(b.dataset.key));
@@ -18560,11 +18552,9 @@ function searchDrawerEmpty(title,hint){
     '<strong>'+esc(title)+'</strong><p>'+esc(hint)+'</p></div>';
 }
 // 收集所有「能落到某一天」的记录，跟随图例筛选（隐藏的分类不参与搜索）
-function calSearchItems(view=calView){
+function calSearchItems(includeFood){
   const items=[];
-  const hidden=view===calView?calHiddenCats:loadCalHidden(view);
-  const visible=cat=>view==='food'||!hidden.has(cat);
-  if(visible('media'))calendarMedia(view).forEach(r=>{
+  if(calCatVisible('media'))data.forEach(r=>{
     if(!/^\d{4}-\d{2}-\d{2}$/.test(r.watchDate||''))return;
     const c=getCat(r.type);
     items.push({date:r.watchDate,uid:'',title:r.name||'(未命名)',dayLabel:'',
@@ -18572,13 +18562,15 @@ function calSearchItems(view=calView){
       hay:[r.name,r.creator,r.note,peopleText(r.people),(r.tags||[]).join(' ')].join(' ').toLowerCase()});
   });
   const re=/^(\d{4})\/(\d{2})\/(\d{2})$/;
-  calendarNotes(view).forEach(n=>{
+  const searchNotes=includeFood?[...calendarNotes(),...foodNotes()]:calendarNotes();
+  searchNotes.forEach(n=>{
     const m=(n.title||'').match(re);if(!m)return;
-    if(!visible(calRecCat({_isNote:true,subCat:n.subCat})))return;
-    const dm=(n.body||'').match(/第(\d+)\/(\d+)天/);   // 跨天事件正文里的「第X/Y天」
+    const isFood=n.calendarId==='food';
+    if(!isFood&&!calRecVisible({_isNote:true,subCat:n.subCat}))return;
+    const dm=!isFood&&(n.body||'').match(/第(\d+)\/(\d+)天/);   // 跨天事件正文里的「第X/Y天」
     items.push({date:`${m[1]}-${m[2]}-${m[3]}`,uid:n._ics||'',
       title:calNoteTitle({body:n.body||'',subCat:n.subCat}),dayLabel:dm?`第${dm[1]}天`:'',
-      meta:n.subCat||'笔记',color:calNoteColor(n),
+      meta:n.subCat||'笔记',color:isFood?'var(--accent)':calNoteColor(n),isFood,
       hay:[n.body,(n.tags||[]).join(' ')].join(' ').toLowerCase()});
   });
   return items;
@@ -18616,13 +18608,13 @@ function calRelTime(dateStr){
 // —— 最近搜索 ——
 // 只在「这条查询确实有用」时才记：点了某条结果、或按了回车。
 // 按 oninput 实时记会把每个前缀都存进去（「生」「生日」…），列表立刻就废了。
-const CAL_RECENT_KEY='my_list_cal_recent_v1', CAL_RECENT_MAX=8;
+const CAL_RECENT_MAX=8;
 function getCalRecent(){
-  const a=calView==='food'?_calendarRecentMemory.food:_calendarRecentMemory.cal;
+  const a=_calendarRecentMemory.cal;
   return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()):[];
 }
 function saveCalRecent(list){
-  if(calView==='food')_calendarRecentMemory.food=list;else _calendarRecentMemory.cal=list;
+  _calendarRecentMemory.cal=list;
   persistLocalVault();
 }
 function pushCalRecent(raw){
@@ -18649,8 +18641,8 @@ function calRecentHTML(){
                 ` onclick="useCalRecent(this.dataset.q)"><span>${esc(q)}</span></button>`).join('')+
     '</div></div>';
 }
-function findCalSearchHits(query,view=calView){
-  return calSearchItems(view).filter(item=>item.hay.includes(query)).sort((a,b)=>b.date.localeCompare(a.date));
+function findCalSearchHits(query,includeFood=true){
+  return calSearchItems(includeFood).filter(item=>item.hay.includes(query)).sort((a,b)=>b.date.localeCompare(a.date));
 }
 function runCalSearch(){
   const raw=(document.getElementById('calSearchInput').value||'').trim();
@@ -18692,19 +18684,21 @@ function appendCalSearchHits(box,hits,onPick,query){
         `<span class="cal-sr-date">${esc(it.date.slice(5))}</span>`+   /* 年份在卡头，行内只留月-日 */
         `<span class="cal-sr-t">${hl(it.title,query)}${dayTag}</span>`+
         `<span class="cal-sr-rel">${esc(calRelTime(it.date))}</span>`;
-      row.onclick=()=>onPick(it.date);
+      row.onclick=()=>onPick(it.date,query,it.isFood);
       card.appendChild(row);
     });
     box.appendChild(card);
   });
 }
-function jumpCalSearch(dateStr,query=document.getElementById('calSearchInput')?.value){
+function jumpCalSearch(dateStr,query=document.getElementById('calSearchInput')?.value,isFood=false){
   // 点到了结果 = 这条查询确实有用，收进最近搜索。必须赶在 closeCalSearch() 清空输入框之前
   pushCalRecent(query);
   const [y,mo]=dateStr.split('-');
   calYear=parseInt(y);calMonth=parseInt(mo)-1;
   closeCalSearch();
-  openCalDay(dateStr);                   // 切到该月 + 弹出当天记录
+  if(isFood&&calFoodFilter==='history')calFoodFilter='current';
+  openCalDay(dateStr);
+  if(isFood)document.getElementById('calFoodCard').scrollIntoView({block:'start'});
 }
 
 function deleteFoodEntry(id){
@@ -18926,7 +18920,7 @@ function renderCal(){
   // 收集当月网格里的所有日历项（媒体 + 日期笔记）
   const items=[];
   const mediaOn=calCatVisible('media');
-  if(mediaOn)calendarMedia().forEach(item=>{
+  if(mediaOn)data.forEach(item=>{
     if(!/^\d{4}-\d{2}-\d{2}$/.test(item.watchDate||''))return;
     items.push({date:item.watchDate,uid:'',title:item.name||'(未命名)',color:getCat(item.type).color,isCal:false});
   });
@@ -18942,6 +18936,7 @@ function renderCal(){
   // 归并成 span（同 uid 连续日期 = 一条跨天条）+ 分配泳道
   const spans=buildCalSpans(items);
   assignCalLanes(spans);
+  const foodDays=new Set(notes.filter(note=>note.calendarId==='food').map(note=>String(note.title||'').replace(/\//g,'-')));
   const laneMap={};                       // 不再限制条数，当天所有事件都铺出来
   spans.forEach(sp=>sp.dates.forEach(d=>{
     (laneMap[d]=laneMap[d]||[])[sp.lane]={title:sp.title,color:sp.color,start:sp.start,end:sp.end,date:d,isCal:sp.isCal};
@@ -18961,7 +18956,7 @@ function renderCal(){
     const cd=new Date(gridStart);cd.setDate(gridStart.getDate()+c);
     const ds=fmtd(cd);
     const isOther=cd.getMonth()!==calMonth;
-    grid.appendChild(makeCalCell(cd.getDate(),isOther,ds,ds===todayStr,ds===calSelDate,laneMap[ds]||null));
+    grid.appendChild(makeCalCell(cd.getDate(),isOther,ds,ds===todayStr,ds===calSelDate,laneMap[ds]||null,foodDays.has(ds)));
   }
   // 拖动收起：写入网格行数 + 焦点周下标（收起时保留「选中日 → 今天 → 第 0 行」所在的一行）
   const rows=cellCount/7;
@@ -19019,7 +19014,7 @@ function assignCalLanes(spans){
     sp.lane=L; laneEnd[L]=sp.end;
   });
 }
-function makeCalCell(day,isOther,dateStr,isToday,isSel,lanes){
+function makeCalCell(day,isOther,dateStr,isToday,isSel,lanes,hasFood){
   const cell=document.createElement('div');
   cell.className='cal-day';
   if(isOther)cell.classList.add('cal-other');
@@ -19028,16 +19023,17 @@ function makeCalCell(day,isOther,dateStr,isToday,isSel,lanes){
   const num=document.createElement('div');
   num.className='cal-daynum';num.textContent=isToday?'今':day;cell.appendChild(num);
 
-  if(lanes&&lanes.length){
+  if(hasFood||lanes?.length){
     // 当天出现过的每种类目色只画一个圆点（去重），表达「今天收集了哪些类型」而非数量
-    const seen=new Set(), colors=[];
-    for(const seg of lanes){
+    const seen=new Set(), colors=hasFood?['var(--accent)']:[];
+    for(const seg of lanes||[]){
       if(seg&&!seen.has(seg.color)){seen.add(seg.color);colors.push(seg.color);}
     }
     if(colors.length){
       const badges=document.createElement('div');badges.className='cal-badges';
       colors.slice(0,5).forEach(col=>{                  // 最多 5 个点，避免格子拥挤
         const d=document.createElement('span');d.className='cal-dot';d.style.background=col;
+        if(col==='var(--accent)'){d.title='有食记';d.setAttribute('aria-label','有食记');}
         badges.appendChild(d);
       });
       cell.appendChild(badges);
@@ -19048,7 +19044,7 @@ function makeCalCell(day,isOther,dateStr,isToday,isSel,lanes){
     calYear=+p[0];calMonth=+p[1]-1;
     if(calSelDate===dateStr){
       calSelDate=null;
-      renderCal();renderCalDetail();
+      renderCal();renderCalDetail();renderCalFoodCard();
       return;
     }
     openCalDay(dateStr);
@@ -19058,7 +19054,7 @@ function makeCalCell(day,isOther,dateStr,isToday,isSel,lanes){
 
 // 把一条笔记转成日历记录对象
 function toCalNoteRec(n){return {_isNote:true,id:n.id,title:n.title,body:n.body||'',subCat:n.subCat||'',
-  tags:n.tags||[],createdAt:n.createdAt,_ics:n._ics,_icsCal:n._icsCal,_icsColor:n._icsColor};}   // 配色字段一并带上，时间线节点要用；_ics 是周视图并块的凭据
+  tags:n.tags||[],calendarId:n.calendarId,createdAt:n.createdAt,_ics:n._ics,_icsCal:n._icsCal,_icsColor:n._icsColor};}   // 配色字段一并带上，时间线节点要用；_ics 是周视图并块的凭据
 
 // 笔记分类 → 图例色（与顶部图例一致）
 function noteDotColor(subCat){
@@ -19171,9 +19167,10 @@ function bindFoodDrag(row,dot,rec){
 function makeCalTlRow(r,tail,isCur){
   const div=document.createElement('div');
   div.className='cal-tl-row'+(isCur?' cal-tl-cur':'');
+  const isFood=r.calendarId==='food';
   let main;
   if(r._isNote){
-    main=`<span class="cal-tl-nm">${esc(calNoteTitle(r))}</span>`;
+    main=`<span class="cal-tl-nm">${esc(isFood?r.body:calNoteTitle(r))}</span>`;
     div.onclick=e=>openCalRec(r,{x:e.clientX,y:e.clientY});
   }else{
     const c=getCat(r.type);
@@ -19181,21 +19178,30 @@ function makeCalTlRow(r,tail,isCur){
     main=`<span class="cal-row-cover">${coverH}</span><span class="cal-tl-nm">${esc(r.name)}</span>`;
     div.onclick=e=>openCalRec(r,{x:e.clientX,y:e.clientY});
   }
-  const created=calView==='food'&&isCur&&r._isNote?renderNoteCreatedAt(r.createdAt,true):'';
+  const created=isFood&&isCur?renderNoteCreatedAt(r.createdAt,true):'';
   const details=[tail,created].filter(Boolean).join(' · ');
   div.innerHTML=`<span class="cal-tl-dot"></span>${main}<span class="cal-tl-tail">${details}</span>`;
   // 节点用这条记录自己的颜色（和月历格子里的圆点同一套色）：
   // 当天=实心，往年今日=空心圆环，都上色
-  const col=calView==='food'?'var(--accent)':(r._isNote?calNoteColor(r):getCat(r.type).color);
+  const col=isFood?'var(--accent)':(r._isNote?calNoteColor(r):getCat(r.type).color);
   const dot=div.querySelector('.cal-tl-dot');
   dot.style.borderColor=col;
   if(isCur)dot.style.background=col;
-  if(calView==='food'&&r._isNote)bindFoodDrag(div,dot,r);
+  if(isFood){
+    div.tabIndex=0;
+    div.setAttribute('role','button');
+    div.onkeydown=event=>{
+      if(event.key!=='Enter'&&event.key!==' ')return;
+      event.preventDefault();
+      const bounds=div.getBoundingClientRect();
+      openCalRec(r,{x:bounds.left,y:bounds.bottom});
+    };
+    bindFoodDrag(div,dot,r);
+  }
   return div;
 }
 // 当天记录右侧信息：笔记→跨天「第X天」(带起止日区间)；影音→分类(+评分)
 function calCurTail(r){
-  if(calView==='food')return '';
   if(r._isNote){
     const dm=(r.body||'').match(/第(\d+)\/(\d+)天/);
     if(dm){
@@ -19253,7 +19259,7 @@ function calToday(){return calFmtDate(new Date());}
 // 当天记录，口径和 renderCalDetail 的「① 当天记录」一致（同样按图例筛选）
 function calWeekRecs(ds){
   const [y,m,d]=ds.split('-');
-  const media=calCatVisible('media')?calendarMedia().filter(r=>r.watchDate===ds):[];
+  const media=calCatVisible('media')?data.filter(r=>r.watchDate===ds):[];
   const nts=calendarNotes().filter(n=>n.title===`${y}/${m}/${d}`).map(toCalNoteRec).filter(calRecVisible);
   return [...media,...nts];
 }
@@ -19331,9 +19337,7 @@ function layoutWeekPills(days){
     const el=document.createElement('div');
     el.className='cw-p'+(isSpan?' cw-span':'');
     // 高度不写死：交给 CSS 按一行/两行自己长（top 等量完再补，见下）
-    // 食记是一组同类内容，不需要沿用日历「笔记」分类的固定蓝绿色；
-    // 改用当前主题的浅色底，切换主题/深色模式时也会一起变化。
-    const pillBg=calView==='food'?'var(--accent-light)':calHexA(g.color,.44);
+    const pillBg=calHexA(g.color,.44);
     el.style.cssText=`left:${left}px;width:${w}px`+
       // 普通日历继续使用各分类的 44% 淡色，保留一眼区分不同记录类型的能力。
       `;background:${pillBg}`;
@@ -19414,7 +19418,14 @@ function toggleWeekCard(){
 }
 
 let calDayFilter='all';
+let calFoodFilter='all';
 let calDetailResize=null;
+document.getElementById('calFoodFilters').addEventListener('click',event=>{
+  const button=event.target.closest('button[data-filter]');
+  if(!button||button.dataset.filter===calFoodFilter)return;
+  calFoodFilter=button.dataset.filter;
+  renderCalFoodCard();
+});
 document.getElementById('calDayFilters').addEventListener('click',event=>{
   const button=event.target.closest('button[data-filter]');
   if(!button||button.dataset.filter===calDayFilter)return;
@@ -19438,14 +19449,14 @@ function renderCalDetail(animate=false){
   const _nre=/^(\d{4})\/(\d{2})\/(\d{2})$/;
 
   // ① 当天记录（同年同月同日）——按图例筛选
-  const mediaRecs=calCatVisible('media')?calendarMedia().filter(r=>r.watchDate===calSelDate):[];
+  const mediaRecs=calCatVisible('media')?data.filter(r=>r.watchDate===calSelDate):[];
   const noteRecs=calendarNotes().filter(n=>n.title===titleDate).map(toCalNoteRec).filter(calRecVisible);
   const recs=[...mediaRecs,...noteRecs];
 
   // ② 别的年份的这一天：同月同日、不同年，按年份分组——同样按图例筛选。
   //    注意不只是「往年」：记录可以填未来日期（到期日、保质期之类），这里一并收进来。
   const otherByYear={};
-  if(calCatVisible('media'))calendarMedia().forEach(r=>{
+  if(calCatVisible('media'))data.forEach(r=>{
     if(!/^\d{4}-\d{2}-\d{2}$/.test(r.watchDate||''))return;
     const [ry,rm,rd]=r.watchDate.split('-');
     if(rm===cm&&rd===cd&&ry!==cy)(otherByYear[ry]=otherByYear[ry]||[]).push(r);
@@ -19456,36 +19467,9 @@ function renderCalDetail(animate=false){
     const[,ry,rm,rd]=mm;
     if(rm===cm&&rd===cd&&ry!==cy)(otherByYear[ry]=otherByYear[ry]||[]).push(toCalNoteRec(n));
   });
-  // 排序：先过去、后未来，两段各自「离这一天由近到远」。
-  // 原来是单纯按年份倒序(b-a)——只考虑了往年，倒序恰好等于「由近到远」；
-  // 可未来年份也落在这个表里，倒序就成了由远到近，于是「2 年后」排在「1 年后」前面。
-  const otherYears=Object.keys(otherByYear).sort((a,b)=>{
-    const da=a-cy, db=b-cy;                       // >0 未来，<0 过去
-    if((da>0)!==(db>0)) return da>0?1:-1;         // 过去那一段整体排在未来前面
-    return Math.abs(da)-Math.abs(db);             // 段内按距离由近到远
-  });
   document.getElementById('calDetailTitle').textContent=`${Number(cm)} 月 ${Number(cd)} 日`;
-  document.querySelectorAll('#calDayFilters button').forEach(button=>{
-    button.setAttribute('aria-pressed',String(button.dataset.filter===calDayFilter));
-  });
-  list.replaceChildren();
-  if(calDayFilter!=='history'){
-    recs.forEach(r=>list.appendChild(makeCalTlRow(r,calCurTail(r),true)));
-  }
-  if(calDayFilter!=='current'){
-    otherYears.forEach(year=>{
-      const ago=Number(cy)-Number(year);
-      if(calDayFilter==='history'&&ago<0)return;
-      const tail=ago>0?`${ago} 年前`:`${-ago} 年后`;
-      otherByYear[year].forEach(r=>list.appendChild(makeCalTlRow(r,tail,false)));
-    });
-  }
-  if(!list.children.length){
-    const empty=document.createElement('div');
-    empty.className='cal-empty';
-    empty.textContent=calDayFilter==='history'?'往年这一天没有记录':'这一天没有记录';
-    list.appendChild(empty);
-  }
+  renderCalDayFilters('calDayFilters',calDayFilter);
+  renderCalTimeline(list,calDayFilter,recs,otherByYear,Number(cy));
   if(play){
     const height=list.getBoundingClientRect().height;
     // 沿用旧版日期切换的节奏：先撑开列表，再让记录依次淡入。
@@ -19499,6 +19483,57 @@ function renderCalDetail(animate=false){
     }
     animateCalendarRows(list.children,true,resizing?expandDuration:0);
   }
+}
+
+function renderCalDayFilters(id,filter){
+  document.querySelectorAll('#'+id+' button').forEach(button=>{
+    button.setAttribute('aria-pressed',String(button.dataset.filter===filter));
+  });
+}
+
+function renderCalTimeline(list,filter,recs,otherByYear,year,isFood=false){
+  list.replaceChildren();
+  if(filter!=='history'){
+    recs.forEach(rec=>list.appendChild(makeCalTlRow(rec,isFood?'':calCurTail(rec),true)));
+  }
+  if(filter!=='current'){
+    // 先过去、后未来，各自按离选中日期的年份由近到远排列。
+    const offsets=Object.keys(otherByYear).map(value=>Number(value)-year)
+      .filter(offset=>filter!=='history'||offset<0)
+      .sort((a,b)=>Number(a>0)-Number(b>0)||Math.abs(a)-Math.abs(b));
+    offsets.forEach(offset=>{
+      const tail=offset<0?`${-offset} 年前`:`${offset} 年后`;
+      otherByYear[year+offset].forEach(rec=>list.appendChild(makeCalTlRow(rec,tail,false)));
+    });
+  }
+  if(!list.children.length){
+    const empty=document.createElement('div');
+    empty.className='cal-empty';
+    const kind=isFood?'食记':'记录';
+    empty.textContent=filter==='history'?'往年这一天没有'+kind:'这一天没有'+kind;
+    list.appendChild(empty);
+  }
+}
+
+function renderCalFoodCard(){
+  const card=document.getElementById('calFoodCard');
+  card.hidden=!calSelDate;
+  if(!calSelDate)return;
+  const [year,month,day]=calSelDate.split('-');
+  const match=month+'/'+day;
+  const recs=[];
+  const otherByYear={};
+  foodNotes().forEach(note=>{
+    if(note.title.length!==10||note.title.slice(5)!==match)return;
+    const noteYear=note.title.slice(0,4);
+    if(!/^\d{4}$/.test(noteYear))return;
+    const rec=toCalNoteRec(note);
+    if(noteYear===year)recs.push(rec);
+    else (otherByYear[noteYear]??=[]).push(rec);
+  });
+  document.getElementById('calFoodAdd').setAttribute('aria-label',`${year}/${month}/${day} 记一笔食记`);
+  renderCalDayFilters('calFoodFilters',calFoodFilter);
+  renderCalTimeline(document.getElementById('calFoodList'),calFoodFilter,recs,otherByYear,Number(year),true);
 }
 
 // ── Notes (笔记功能) ─────────────────────────────────────────────
@@ -22527,7 +22562,10 @@ function saveNote(){
       newNote.body=body;
     }
     if(diaryData)Object.assign(newNote,diaryData);
-    if(foodEditor)newNote.calendarId='food';
+    if(foodEditor){
+      newNote.calendarId='food';
+      if(calFoodFilter==='history')calFoodFilter='current';
+    }
     notes.unshift(newNote);
     // 新增后把 editNoteId 切换到刚创建的笔记，以便继续编辑
     editNoteId=newNote.id;
