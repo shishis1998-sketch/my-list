@@ -6465,6 +6465,13 @@ html:has(.search-drawer[open]){overflow:hidden;}
 body.kb-open .search-drawer .media-search-box{margin-bottom:var(--sp-8);}
 .search-drawer .media-search-box:focus-within{border-color:var(--accent-mid);}
 .search-drawer input{padding:0;font-size:max(16px,var(--fs-input));}
+.search-drawer input::-webkit-search-cancel-button{display:none;}
+.search-drawer .search-clear{
+ display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;margin-inline-end:calc(-1 * var(--sp-8));
+ padding:0;border:0;border-radius:50%;background:none;color:var(--accent);cursor:pointer;
+}
+.search-drawer .search-clear:active{background:var(--accent-light);}
+.search-drawer input:placeholder-shown+.search-clear{display:none;}
 
 .media-tools.search-open{width:calc(100vw - 32px);box-sizing:border-box;}
 .media-tools.search-open>button{display:none;}
@@ -7376,6 +7383,9 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     </div>
     <div class="media-search-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
       <input id="mediaSearch" type="search" placeholder="搜索书影…" oninput="renderMediaSearch()" autocomplete="off" enterkeyhint="search" aria-label="搜索书影">
+      <button type="button" class="search-clear" aria-label="清空搜索" onmousedown="event.preventDefault()" onclick="clearDrawerSearch(this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
+      </button>
     </div>
   </div>
 </dialog>
@@ -7393,6 +7403,9 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     <div class="media-search-box">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
       <input id="calSearchInput" type="search" placeholder="搜索日历里的记录" aria-label="搜索日历" oninput="runCalSearch()" onkeydown="if(event.key==='Enter'&&!event.isComposing){pushCalRecent(this.value);this.blur();}" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="search-clear" aria-label="清空搜索" onmousedown="event.preventDefault()" onclick="clearDrawerSearch(this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
+      </button>
     </div>
   </div>
 </dialog>
@@ -7410,6 +7423,9 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     <div class="media-search-box">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
       <input id="hmSearchInput" type="search" placeholder="搜索标签、食记或日历" aria-label="搜索统计" oninput="PV.setHeatSearch(this.value)" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="search-clear" aria-label="清空搜索" onmousedown="event.preventDefault()" onclick="clearDrawerSearch(this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
+      </button>
     </div>
   </div>
 </dialog>
@@ -16290,6 +16306,12 @@ function syncMediaSearchTop(){
   if(height>0)document.documentElement.style.setProperty('--media-search-top',height+'px');
 }
 new ResizeObserver(syncMediaSearchTop).observe(document.getElementById('catfrow'));
+function clearDrawerSearch(button){
+  const input=button.previousElementSibling;
+  input.value='';
+  input.focus({preventScroll:true});
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+}
 function showSearchDrawer(drawer,close){
   if(drawer.open)return;
   bindSheetDrag(drawer,drawer.querySelector('.tlsheet-head'),close,isMobileLayout);
