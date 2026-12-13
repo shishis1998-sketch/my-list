@@ -2415,13 +2415,13 @@ body.cal-searching .cw-card{display:none;}
 .tlsheet-grip{width:34px;height:4px;border-radius:2px;background:var(--on-accent-faint);margin:0 auto 4px;}
 .tlsheet-title{font-size:var(--fs-headline);font-weight:700;color:var(--on-accent);line-height:1.4;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-#tlSheet .tlsheet-head,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-head{background:var(--surface);padding:7px 16px 12px;border-bottom:1px solid var(--border-soft);}
-#tlSheet .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-grip{width:36px;height:4px;margin:0 auto 8px;background:rgba(86,86,90,.34);
+:is(#tlSheet,#mediaSearchDrawer) .tlsheet-head,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-head{background:var(--surface);padding:7px 16px 12px;border-bottom:1px solid var(--border-soft);}
+:is(#tlSheet,#mediaSearchDrawer) .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-grip{width:36px;height:4px;margin:0 auto 8px;background:rgba(86,86,90,.34);
   transition:background .14s ease,transform .14s ease;}
-#tlSheet .tlsheet-head:active .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-head:active .tlsheet-grip,
-#tlSheet.dragging .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .mbox.dragging .tlsheet-grip{background:var(--accent);transform:scaleX(1.08);}
-#tlSheet .tlsheet-headrow,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-headrow{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;gap:8px;}
-#tlSheet .tlsheet-title,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-title{min-width:0;text-align:center;color:var(--text-primary);}
+:is(#tlSheet,#mediaSearchDrawer) .tlsheet-head:active .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-head:active .tlsheet-grip,
+:is(#tlSheet,#mediaSearchDrawer).dragging .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .mbox.dragging .tlsheet-grip{background:var(--accent);transform:scaleX(1.08);}
+:is(#tlSheet,#mediaSearchDrawer) .tlsheet-headrow,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-headrow{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;gap:8px;}
+:is(#tlSheet,#mediaSearchDrawer) .tlsheet-title,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-title{min-width:0;text-align:center;color:var(--text-primary);}
 .tlsheet-action{height:36px;padding:0 14px;border:0;border-radius:18px;background:rgba(118,118,128,.08);
   color:var(--text-primary);font:inherit;font-size:var(--fs-body);font-weight:600;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;transition:background .12s,transform .12s;}
@@ -6440,19 +6440,14 @@ html:has(#mediaSearchDrawer[open]){overflow:hidden;}
 }
 #mediaSearchDrawer[open]{animation:media-search-enter .24s cubic-bezier(.2,.8,.2,1) both;}
 #mediaSearchDrawer::backdrop{background:rgba(0,0,0,.32);}
-@keyframes media-search-enter{from{transform:translateY(100%);}to{transform:translateY(0);}}
+@keyframes media-search-enter{from{translate:0 100%;}to{translate:0 0;}}
 @media(prefers-reduced-motion:reduce){#mediaSearchDrawer[open]{animation:none;}}
 .media-search-panel{height:100%;display:flex;flex-direction:column;}
-.media-search-header{
- display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--sp-8);
- padding:var(--sp-12) var(--sp-16);
+#mediaSearchTitle{margin:0;}
+@media(min-width:1025px) and (not (pointer:coarse)){
+ #mediaSearchDrawer .tlsheet-head{cursor:default;touch-action:auto;}
+ #mediaSearchDrawer .tlsheet-grip{display:none;}
 }
-.media-search-header h2{margin:0;font-size:var(--fs-title);}
-.media-search-header button{
- justify-self:start;min-height:44px;padding:0 var(--sp-12);border:0;border-radius:999px;
- background:var(--accent-light);color:var(--accent);font:inherit;cursor:pointer;
-}
-.media-search-header button:last-child{justify-self:end;}
 .media-search-content{position:relative;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;}
 .media-search-empty{
  min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;
@@ -7413,10 +7408,13 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 
 <dialog id="mediaSearchDrawer" aria-labelledby="mediaSearchTitle" oncancel="event.preventDefault();closeMediaSearch()" onclick="dismissMediaSearchBackdrop(event)">
   <div class="media-search-panel">
-    <header class="media-search-header">
-      <button type="button" autofocus onclick="closeMediaSearch()">取消</button>
-      <h2 id="mediaSearchTitle">搜索书影</h2>
-      <button type="button" onclick="closeMediaSearch(false);openAdd()">添加</button>
+    <header class="tlsheet-head">
+      <div class="tlsheet-grip" aria-hidden="true"></div>
+      <div class="tlsheet-headrow">
+        <button type="button" class="tlsheet-action" autofocus onclick="closeMediaSearch()">取消</button>
+        <h2 class="tlsheet-title" id="mediaSearchTitle">搜索书影</h2>
+        <button type="button" class="tlsheet-action" onclick="closeMediaSearch(false);openAdd()">添加</button>
+      </div>
     </header>
     <div class="media-search-content">
       <div class="media-search-empty"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
@@ -16330,6 +16328,7 @@ function openMediaSearch(){
   document.getElementById('mediaSearch').value=curSearch;
   syncMediaSearchTop();
   renderMediaSearch();
+  bindSheetDrag(drawer,drawer.querySelector('.tlsheet-head'),closeMediaSearch,isMobileLayout);
   drawer.showModal();
   drawer.classList.add('open');
   backLayerOpenedNow(drawer.id);
@@ -18638,13 +18637,13 @@ function showCalNotePreview(id,point){
 // 顶上那道小抓手原先只是画上去的，一直拉不动——横杠摆在那儿就是在说「能拉」。
 // 手势和章节抽屉那套一样（见 initTlSheetDrag），只是这里的遮罩是弹窗自己的父节点，
 // 不能跟着调透明度：opacity 落在父节点上，抽屉是它的孩子，会连抽屉一起淡掉。
-function bindSheetDrag(box,head,close){
+function bindSheetDrag(box,head,close,canDrag=()=>getComputedStyle(box.parentNode).alignItems==='flex-end'){
   if(!box||!head||head._sheetDrag)return;
   head._sheetDrag=true;
   let sy=0,dy=0,drag=false;
   head.addEventListener('pointerdown',e=>{
     // 电脑上这个弹窗是居中的对话框，没有抓手也无从下拉；只在底部抽屉那套版式里认这一手势
-    if(getComputedStyle(box.parentNode).alignItems!=='flex-end')return;
+    if(!canDrag())return;
     if(e.target.closest('button'))return;      // 按钮自己有事做，别把它当把手
     sy=e.clientY;dy=0;drag=true;
     box.classList.add('dragging');
