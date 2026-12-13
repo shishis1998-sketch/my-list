@@ -6425,7 +6425,6 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
  }
 }
 html:has(#mediaSearchDrawer[open]){overflow:hidden;}
-body:has(#mediaSearchDrawer[open]) #catfrow button[aria-pressed="true"]::after{background:transparent;}
 #mediaSearchDrawer{
  position:fixed;inset:auto 0 var(--kb,0px);box-sizing:border-box;
  width:min(100%,560px);max-width:100%;height:min(88dvh,760px);
@@ -6435,7 +6434,7 @@ body:has(#mediaSearchDrawer[open]) #catfrow button[aria-pressed="true"]::after{b
 }
 @media(max-width:1024px), (pointer:coarse){
  #mediaSearchDrawer{
-  inset:var(--media-search-top,0px) 0 var(--kb,0px);
+  inset:calc(var(--media-search-top,0px) + var(--sp-8)) 0 var(--kb,0px);
   width:100%;height:auto;max-height:none;
  }
 }
