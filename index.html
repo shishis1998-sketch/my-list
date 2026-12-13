@@ -6432,6 +6432,12 @@ html:has(#mediaSearchDrawer[open]){overflow:hidden;}
  overflow:hidden;border:1px solid var(--border);border-bottom:0;border-radius:28px 28px 0 0;
  background:var(--surface);color:var(--text-primary);
 }
+@media(max-width:1024px), (pointer:coarse){
+ #mediaSearchDrawer{
+  inset:var(--media-search-top,0px) 0 var(--kb,0px);
+  width:100%;height:auto;max-height:none;
+ }
+}
 #mediaSearchDrawer[open]{animation:media-search-enter .24s cubic-bezier(.2,.8,.2,1) both;}
 #mediaSearchDrawer::backdrop{background:rgba(0,0,0,.32);}
 @keyframes media-search-enter{from{transform:translateY(100%);}to{transform:translateY(0);}}
@@ -16311,12 +16317,18 @@ function toggleMediaMore(){
   document.getElementById('mediaMore').inert=!open;
   document.getElementById('mediaMoreToggle').setAttribute('aria-expanded',String(open));
 }
+function syncMediaSearchTop(){
+  const statusBar=document.getElementById('catfrow');
+  document.getElementById('mediaSearchDrawer').style.setProperty('--media-search-top',statusBar.offsetHeight+'px');
+}
+new ResizeObserver(syncMediaSearchTop).observe(document.getElementById('catfrow'));
 function openMediaSearch(){
   const drawer=document.getElementById('mediaSearchDrawer');
   if(drawer.open)return;
   closeMediaMore();
   document.body.classList.remove('tabs-hidden');
   document.getElementById('mediaSearch').value=curSearch;
+  syncMediaSearchTop();
   renderMediaSearch();
   drawer.showModal();
   drawer.classList.add('open');
