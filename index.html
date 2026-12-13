@@ -11171,7 +11171,6 @@ function setCalView(v){
   });
   closeCalSearch();closeCalFilter();
   calHiddenCats=loadCalHidden();
-  if(prev!==v&&v==='cal')resetCalGridExpansion();
   renderCalLegend();renderCal();renderCalDetail();renderCalFoodCard();renderWeekCard(true);
   if(!isP&&!isH)flushWeekPills();   // 切回日历视图：本周卡片刚露出来，欠着的那摊补摆上
   if(isH&&window.PV&&periodData){
@@ -18151,22 +18150,6 @@ let calCollapseTravel=224;         // 收起全程像素（整月高 − 收起�
 let calSearchReturn=null;          // 离开日历时暂存搜索词；null 表示当时没有打开搜索
 (function initCal(){const n=new Date();calYear=n.getFullYear();calMonth=n.getMonth();})();
 
-// 新打开月历时恢复完整网格。
-function resetCalGridExpansion(){
-  const clip=document.getElementById('calGridClip');
-  if(clip){
-    [clip,...clip.querySelectorAll('.cal-grid,.cal-fade')].forEach(el=>{
-      el.classList.remove('cal-animating');
-      el.style.setProperty('--p','0');
-    });
-  }
-  const grab=document.getElementById('calGrabRow');
-  if(grab){
-    grab.classList.remove('cal-grab-on');
-    grab.setAttribute('aria-expanded','true');
-  }
-}
-
 function openCalendar(view){
   const initialView=view||localStorage.getItem('my_list_cal_view')||'cal';
   closeNoteViewSheet();
@@ -18183,7 +18166,6 @@ function openCalendar(view){
   calSelDate=calFmtDate(today);
   renderCalLegend();
   renderCal();
-  resetCalGridExpansion();
   renderCalDetail();               // 内嵌下半区：直接填入今天的记录
   closeCalSearch();                // 确保搜索收起
   closeCalFilter();                // 确保筛选面板收起
