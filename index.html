@@ -1576,7 +1576,6 @@ body.cal-open .content{display:none!important;}
 /* 搜索态的结果卡：flex:0 0 auto —— 高度只跟着内容走。
    原来是 flex:1 1 auto，白卡会一路撑满整屏剩余高度，还没输关键词时就是一大片空白。
    内容长了不在卡内单独开滚动条，跟日历其余部分一样由整页滚（见上面 .cal-scroll 的注释）。 */
-body.cal-open.cal-searching .cal-scroll{flex:0 0 auto;border-top:1px solid var(--border);border-radius:var(--rxl);margin-top:var(--sp-8);}
 .cal-legdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
 /* —— 分类筛选：收进头部按钮 → 弹出小面板 —— */
 .cal-filterbtn{color:var(--accent);position:relative;}
@@ -1614,12 +1613,6 @@ body.cal-open.cal-searching .cal-scroll{flex:0 0 auto;border-top:1px solid var(-
 /* 左右 18 = 页边 14 + 结果区那 4px 内边距：输入框的边正好压在结果卡片的边上
    （卡片 18→375）。「取消」已经搬进输入框里，这一行只剩输入框，撑满即与卡片等长。 */
 .cal-searchwrap{display:none;align-items:center;gap:var(--sp-10);padding:calc(var(--sp-14) + env(safe-area-inset-top)) 18px var(--sp-12);flex-shrink:0;}
-/* 搜索框随整页滚动吸顶；祖先不能用 overflow:hidden 截断 sticky 的滚动参照。 */
-body.cal-open.cal-searching .main{overflow:visible;}
-body.cal-searching .cal-searchwrap{display:flex;position:sticky;top:0;z-index:10;background:var(--bg);}
-body.cal-searching .cal-hdr{display:none;}                     /* 搜索时隐藏顶部月份/导航整行 */
-body.cal-searching #calLegend,body.cal-searching .cal-weekrow,body.cal-searching #calGrid,body.cal-searching #calGridClip,body.cal-searching #calGrabRow{display:none;}
-body.cal-searching .cal-day-card,.cal-day-card[hidden]{display:none;}
 /* 上下内边距 8 → 6：框高 44 → 40，跟一条结果行（40.8）齐平。搜索框和结果行上下
    紧挨着，高一截会显得它比一条记录"重"；同高之后整屏是同一个行高节奏。
    高度由框内那颗 26px 的 ✕ 撑着（26 + 6×2 + 描边 2 = 40），不是写死的数值。 */
@@ -1662,22 +1655,14 @@ body.cal-searching .cal-day-card,.cal-day-card[hidden]{display:none;}
 .cal-scancel::after{content:'';position:absolute;inset:-6px;}
 .cal-scancel svg{display:block;}
 .cal-scancel:active{background:var(--border);color:var(--text-secondary);}
-.cal-searchresults{display:none;flex-direction:column;}
-body.cal-searching .cal-searchresults{display:flex;}
+.cal-day-card[hidden]{display:none;}
 /* 搜索结果按年份分组。年份独立放在卡片上方，下面是一张白色清单卡；
    每条只保留日期、标题和距今时间，分类颜色缩成左侧实色短竖条。 */
-.cal-sr-hint{padding:var(--sp-24) var(--sp-4);color:var(--text-muted);font-size:var(--fs-caption);text-align:center;}
 /* 搜索框到「找到 N 条」原来隔了 30px（搜索行下内边距 12 + 结果区上外边距 8 +
    这条自己的上内边距 8），中间是一片空白。上内边距收到 4、结果区的上外边距归零，
    隔开 18px 就够——它是紧跟着搜索框的一句说明，不是独立的一段。 */
 .cal-sr-count{padding:var(--sp-4) var(--sp-4) var(--sp-8);color:var(--text-muted);font-size:var(--fs-foot);letter-spacing:.02em;}
 #calSearchResults .cal-sr-count{padding-inline:15px;}
-/* 搜索态下外层那张大白卡退成透明：白卡改由每个年份各自持有。
-   1279 行的 body.cal-open.cal-searching 优先级更高（多一个类），
-   不把它一起写上，它那条 border-top 会留在搜索框下面变成一道横线。 */
-body.cal-searching .cal-scroll,
-body.cal-open.cal-searching .cal-scroll{background:transparent;border:none;border-radius:0;
-  margin-top:0;padding:0 var(--sp-4) var(--sp-10);}
 /* 年份裸放在页面灰底上；白卡由下面的结果行共同组成。 */
 .cal-sr-year{background:transparent;border:none;border-radius:0;padding:0;margin-bottom:var(--sp-14);}
 .cal-sr-yhd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-10);
@@ -1907,7 +1892,6 @@ body.cal-open.cal-searching .cal-scroll{background:transparent;border:none;borde
 .cw-p:active{opacity:.75;}
 .cw-empty{font-size:var(--fs-caption);color:var(--text-muted);padding:var(--sp-4) 0 var(--sp-2);}
 /* 搜索态整页只剩结果列表，本周卡片跟着让路（同 .cal-scroll 的处理） */
-body.cal-searching .cw-card{display:none;}
 
 
 /* 独立页：底部导航浮在整页之上，隐藏搜索/添加行，只留 4 个 tab 便于切换页面 */
@@ -2415,13 +2399,13 @@ body.cal-searching .cw-card{display:none;}
 .tlsheet-grip{width:34px;height:4px;border-radius:2px;background:var(--on-accent-faint);margin:0 auto 4px;}
 .tlsheet-title{font-size:var(--fs-headline);font-weight:700;color:var(--on-accent);line-height:1.4;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-:is(#tlSheet,#mediaSearchDrawer) .tlsheet-head,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-head{background:var(--surface);padding:7px 16px 12px;border-bottom:1px solid var(--border-soft);}
-:is(#tlSheet,#mediaSearchDrawer) .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-grip{width:36px;height:4px;margin:0 auto 8px;background:rgba(86,86,90,.34);
+:is(#tlSheet,.search-drawer) .tlsheet-head,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-head{background:var(--surface);padding:7px 16px 12px;border-bottom:1px solid var(--border-soft);}
+:is(#tlSheet,.search-drawer) .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-grip{width:36px;height:4px;margin:0 auto 8px;background:rgba(86,86,90,.34);
   transition:background .14s ease,transform .14s ease;}
-:is(#tlSheet,#mediaSearchDrawer) .tlsheet-head:active .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-head:active .tlsheet-grip,
-:is(#tlSheet,#mediaSearchDrawer).dragging .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .mbox.dragging .tlsheet-grip{background:var(--accent);transform:scaleX(1.08);}
-:is(#tlSheet,#mediaSearchDrawer) .tlsheet-headrow,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-headrow{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;gap:8px;}
-:is(#tlSheet,#mediaSearchDrawer) .tlsheet-title,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-title{min-width:0;text-align:center;color:var(--text-primary);}
+:is(#tlSheet,.search-drawer) .tlsheet-head:active .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-head:active .tlsheet-grip,
+:is(#tlSheet,.search-drawer).dragging .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .mbox.dragging .tlsheet-grip{background:var(--accent);transform:scaleX(1.08);}
+:is(#tlSheet,.search-drawer) .tlsheet-headrow,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-headrow{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;gap:8px;}
+:is(#tlSheet,.search-drawer) .tlsheet-title,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-title{min-width:0;text-align:center;color:var(--text-primary);}
 .tlsheet-action{height:36px;padding:0 14px;border:0;border-radius:18px;background:rgba(118,118,128,.08);
   color:var(--text-primary);font:inherit;font-size:var(--fs-body);font-weight:600;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;transition:background .12s,transform .12s;}
@@ -3610,7 +3594,7 @@ mark.shl{
    排在前面的 @media 会被后面的基础规则盖掉。 */
 @media (max-width:1024px), (pointer: coarse){
   .cal-viewbar{display:none;}
-  body:not(.cal-searching) #calViewCalendar :is(.cal-hdr,.cal-scroll,.cal-day-card,.cw-card){
+  body #calViewCalendar :is(.cal-hdr,.cal-scroll,.cal-day-card,.cw-card){
     margin-inline:0;
     border-radius:0;
   }
@@ -3665,13 +3649,13 @@ body.cal-view-period .cal-viewbar .cal-period-toggle{display:flex;}
 #calViewCalendar{flex:1 1 auto;display:flex;flex-direction:column;overflow:visible;}
 .cal-records-pane{display:contents;}
 @media(min-width:1025px) and (pointer:fine){
-  body.cal-open:not(.cal-searching) #calViewCalendar{
+  body.cal-open #calViewCalendar{
     display:grid;grid-template-columns:minmax(290px,400px) minmax(0,1fr);
     grid-template-rows:auto minmax(0,1fr);align-items:start;
   }
   #calViewCalendar>.cal-hdr{grid-area:1 / 1;}
   #calViewCalendar>.cal-scroll{grid-area:2 / 1;}
-  body.cal-open:not(.cal-searching) .cal-records-pane{
+  body.cal-open .cal-records-pane{
     display:block;grid-area:1 / 2 / 3 / 3;min-width:0;
     margin-top:var(--sp-6);border-inline-start:1px solid var(--border);
     max-height:calc(100dvh - 60px);overflow:auto;
@@ -3727,21 +3711,6 @@ body.cal-open.cal-view-heat .main{overflow:visible;}
   display:block;width:100%;border:0;background:transparent;text-align:start;
   color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
 :is(#calViewHeat,#heatTools) .hm-filter-item.on{background:var(--accent-light);color:var(--accent);font-weight:700;}
-#calViewHeat .hm-searchbar{display:none;
-  padding:calc(env(safe-area-inset-top) + var(--sp-12)) var(--sp-14) var(--sp-12);}
-#calViewHeat.is-searching .hm-hdr{display:none;}
-#calViewHeat.is-searching .hm-searchbar{display:block;}
-#calViewHeat .hm-searchfield{height:40px;display:flex;align-items:center;gap:var(--sp-8);
-  padding:0 var(--sp-12);background:var(--surface);border:var(--bd) solid var(--border);
-  border-radius:999px;color:var(--text-muted);}
-#calViewHeat .hm-searchfield:focus-within{border-color:var(--accent);}
-#calViewHeat .hm-searchfield>svg{width:16px;height:16px;flex:0 0 16px;}
-#calViewHeat .hm-searchfield input{min-width:0;flex:1;border:0;outline:0;background:transparent;
-  color:var(--text-primary);font:inherit;font-size:16px;padding:0;}
-#calViewHeat .hm-searchfield input::placeholder{color:var(--text-muted);}
-#calViewHeat .hm-searchclear{width:24px;height:24px;flex:0 0 24px;border:0;border-radius:50%;
-  padding:0;background:var(--surface-2);color:var(--text-secondary);display:grid;place-items:center;cursor:pointer;}
-#calViewHeat .hm-searchclear svg{width:13px;height:13px;}
 :is(.catfrow,.hm-search-tabs){
   align-items:stretch;gap:0;
   background:var(--bg);border-bottom:1px solid var(--border-soft);
@@ -3763,27 +3732,26 @@ body.cal-open.cal-view-heat .main{overflow:visible;}
 }
 :is(.catfrow,.hm-search-tabs) button[aria-pressed="true"]{background:transparent;color:var(--accent);font-weight:700;}
 :is(.catfrow,.hm-search-tabs) button[aria-pressed="true"]::after{background:var(--accent);}
-#calViewHeat.is-searching{padding-top:env(safe-area-inset-top);}
-#calViewHeat .hm-search-tabs{
+:is(#calViewHeat,#heatSearchDrawer) .hm-search-tabs{
   display:flex;position:sticky;top:0;z-index:30;
   margin:0 calc(-1 * var(--sp-14)) var(--sp-12);
 }
-#calViewHeat .hm-search-summary{margin:0 0 var(--sp-12);font-size:var(--fs-foot);color:var(--text-muted);}
-#calViewHeat .hm-search-options{display:flex;flex-direction:column;gap:var(--sp-8);}
-#calViewHeat .hm-search-option{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-8);width:100%;padding:var(--sp-12);border:var(--bd) solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text-primary);font:inherit;text-align:left;cursor:pointer;}
-#calViewHeat .hm-search-option span{min-width:0;overflow-wrap:anywhere;}
-#calViewHeat .hm-search-option small{flex-shrink:0;color:var(--text-muted);font-size:var(--fs-foot);}
-#calViewHeat .hm-search-option:hover,#calViewHeat .hm-search-option:focus-visible{background:var(--accent-light);border-color:var(--accent-mid);}
-#calViewHeat .hm-search-year{margin-top:var(--sp-16);}
-#calViewHeat .hm-search-year:first-of-type{margin-top:0;}
-#calViewHeat .hm-search-year-title{display:flex;align-items:center;gap:var(--sp-10);margin:0 0 var(--sp-12);font-size:15px;font-weight:700;color:var(--text-secondary);}
-#calViewHeat .hm-search-year-title::after{content:'';height:1px;flex:1;background:var(--border);}
-#calViewHeat .hm-search-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-16) var(--sp-8);align-items:stretch;}
-#calViewHeat .hm-search-months .hm-card{align-self:stretch;}
-#calViewHeat .hm-search-months .hm-search-month{margin:0;line-height:1.35;}
-#calViewHeat .hm-search-group{margin-top:var(--sp-16);}
-#calViewHeat .hm-search-group:first-of-type{margin-top:0;}
-#calViewHeat .hm-search-month{margin:0 0 var(--sp-8);font-size:var(--fs-caption);font-weight:700;
+:is(#calViewHeat,#heatSearchDrawer) .hm-search-summary{margin:0 0 var(--sp-12);font-size:var(--fs-foot);color:var(--text-muted);}
+:is(#calViewHeat,#heatSearchDrawer) .hm-search-options{display:flex;flex-direction:column;gap:var(--sp-8);}
+:is(#calViewHeat,#heatSearchDrawer) .hm-search-option{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-8);width:100%;padding:var(--sp-12);border:var(--bd) solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text-primary);font:inherit;text-align:left;cursor:pointer;}
+:is(#calViewHeat,#heatSearchDrawer) .hm-search-option span{min-width:0;overflow-wrap:anywhere;}
+:is(#calViewHeat,#heatSearchDrawer) .hm-search-option small{flex-shrink:0;color:var(--text-muted);font-size:var(--fs-foot);}
+:is(#calViewHeat,#heatSearchDrawer) .hm-search-option:hover,:is(#calViewHeat,#heatSearchDrawer) .hm-search-option:focus-visible{background:var(--accent-light);border-color:var(--accent-mid);}
+:is(#calViewHeat,#heatSearchDrawer) .hm-search-year{margin-top:var(--sp-16);}
+:is(#calViewHeat,#heatSearchDrawer) .hm-search-year:first-of-type{margin-top:0;}
+:is(#calViewHeat,#heatSearchDrawer) .hm-search-year-title{display:flex;align-items:center;gap:var(--sp-10);margin:0 0 var(--sp-12);font-size:15px;font-weight:700;color:var(--text-secondary);}
+:is(#calViewHeat,#heatSearchDrawer) .hm-search-year-title::after{content:'';height:1px;flex:1;background:var(--border);}
+:is(#calViewHeat,#heatSearchDrawer) .hm-search-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-16) var(--sp-8);align-items:stretch;}
+:is(#calViewHeat,#heatSearchDrawer) .hm-search-months .hm-card{align-self:stretch;}
+:is(#calViewHeat,#heatSearchDrawer) .hm-search-months .hm-search-month{margin:0;line-height:1.35;}
+:is(#calViewHeat,#heatSearchDrawer) .hm-search-group{margin-top:var(--sp-16);}
+:is(#calViewHeat,#heatSearchDrawer) .hm-search-group:first-of-type{margin-top:0;}
+:is(#calViewHeat,#heatSearchDrawer) .hm-search-month{margin:0 0 var(--sp-8);font-size:var(--fs-caption);font-weight:700;
   color:var(--text-secondary);}
 #calViewHeat .hm-title{font-size:var(--fs-title);font-weight:700;color:var(--text-primary);
   letter-spacing:.03em;padding:0;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;}
@@ -3847,30 +3815,30 @@ body.cal-open.cal-view-heat .main{overflow:visible;}
 #calViewHeat .hm-composition-list strong{margin-inline-start:auto;}
 /* 统计卡改回迷你月历：一行三张，每张仍代表一个标签或食记。
    月历按周一开头排列，日期数字直接放进格内；有记录的日期用主题色填充。 */
-#calViewHeat .hm-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+:is(#calViewHeat,#heatSearchDrawer) .hm-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   column-gap:var(--sp-8);row-gap:clamp(14px,3vh,24px);}
-#calViewHeat .hm-card{opacity:1;transition:opacity 180ms ease;background:var(--surface);border:var(--bd) solid var(--border);
+:is(#calViewHeat,#heatSearchDrawer) .hm-card{opacity:1;transition:opacity 180ms ease;background:var(--surface);border:var(--bd) solid var(--border);
   border-radius:var(--rlg);padding:var(--sp-8);min-width:0;}
-#calViewHeat .hm-card.hm-bottom-hidden{opacity:0;pointer-events:none;}
-@media (prefers-reduced-motion:reduce){#calViewHeat .hm-card{transition:none;}}
-#calViewHeat .hm-card-hd{display:block;min-width:0;margin-bottom:var(--sp-8);}
-#calViewHeat .hm-card-name{display:block;font-size:var(--fs-caption);font-weight:700;line-height:1.35;color:var(--text-primary);
+:is(#calViewHeat,#heatSearchDrawer) .hm-card.hm-bottom-hidden{opacity:0;pointer-events:none;}
+@media (prefers-reduced-motion:reduce){:is(#calViewHeat,#heatSearchDrawer) .hm-card{transition:none;}}
+:is(#calViewHeat,#heatSearchDrawer) .hm-card-hd{display:block;min-width:0;margin-bottom:var(--sp-8);}
+:is(#calViewHeat,#heatSearchDrawer) .hm-card-name{display:block;font-size:var(--fs-caption);font-weight:700;line-height:1.35;color:var(--text-primary);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-#calViewHeat .hm-card-meta{display:block;margin-top:1px;font-size:9px;line-height:1.3;color:var(--text-muted);
+:is(#calViewHeat,#heatSearchDrawer) .hm-card-meta{display:block;margin-top:1px;font-size:9px;line-height:1.3;color:var(--text-muted);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-#calViewHeat .hm-card-meta b{color:var(--accent);font-weight:700;}
-#calViewHeat .hm-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:2px;row-gap:5px;}
-#calViewHeat .hm-day{--day-color:var(--surface-2);height:14px;min-width:0;position:relative;z-index:0;
+:is(#calViewHeat,#heatSearchDrawer) .hm-card-meta b{color:var(--accent);font-weight:700;}
+:is(#calViewHeat,#heatSearchDrawer) .hm-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:2px;row-gap:5px;}
+:is(#calViewHeat,#heatSearchDrawer) .hm-day{--day-color:var(--surface-2);height:14px;min-width:0;position:relative;z-index:0;
   border-radius:999px;background:var(--day-color);color:var(--text-muted);display:grid;place-items:center;
   font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:9px;line-height:1;}
-#calViewHeat .hm-day.on{--day-color:var(--accent);color:var(--on-accent);font-weight:400;}
-#calViewHeat .hm-day.join-prev{border-top-left-radius:0;border-bottom-left-radius:0;}
-#calViewHeat .hm-day.join-next{border-top-right-radius:0;border-bottom-right-radius:0;}
-#calViewHeat .hm-day.join-prev::before,
-#calViewHeat .hm-day.join-next::after{content:'';position:absolute;z-index:-1;top:0;bottom:0;width:2px;background:var(--day-color);}
-#calViewHeat .hm-day.join-prev::before{right:100%;}
-#calViewHeat .hm-day.join-next::after{left:100%;}
-#calViewHeat .hm-day.blank{background:transparent;}
+:is(#calViewHeat,#heatSearchDrawer) .hm-day.on{--day-color:var(--accent);color:var(--on-accent);font-weight:400;}
+:is(#calViewHeat,#heatSearchDrawer) .hm-day.join-prev{border-top-left-radius:0;border-bottom-left-radius:0;}
+:is(#calViewHeat,#heatSearchDrawer) .hm-day.join-next{border-top-right-radius:0;border-bottom-right-radius:0;}
+:is(#calViewHeat,#heatSearchDrawer) .hm-day.join-prev::before,
+:is(#calViewHeat,#heatSearchDrawer) .hm-day.join-next::after{content:'';position:absolute;z-index:-1;top:0;bottom:0;width:2px;background:var(--day-color);}
+:is(#calViewHeat,#heatSearchDrawer) .hm-day.join-prev::before{right:100%;}
+:is(#calViewHeat,#heatSearchDrawer) .hm-day.join-next::after{left:100%;}
+:is(#calViewHeat,#heatSearchDrawer) .hm-day.blank{background:transparent;}
 /* 空状态：图标 34px 属图形尺寸，按 design.md 不进字号阶梯 */
 #calViewHeat .hm-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:var(--sp-10);padding:var(--sp-40) var(--sp-20);text-align:center;}
@@ -6424,8 +6392,8 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
   background:var(--surface);color:var(--text-secondary);font:inherit;cursor:pointer;
  }
 }
-html:has(#mediaSearchDrawer[open]){overflow:hidden;}
-:is(#mediaSearchDrawer,#mediaSearchAddLayer){
+html:has(.search-drawer[open]){overflow:hidden;}
+:is(.search-drawer,#mediaSearchAddLayer){
  position:fixed;inset:auto 0 var(--kb,0px);box-sizing:border-box;
  width:min(100%,560px);max-width:100%;height:min(88dvh,760px);
  max-height:calc(100dvh - var(--kb,0px) - 12px);margin:0 auto;padding:0;
@@ -6433,15 +6401,15 @@ html:has(#mediaSearchDrawer[open]){overflow:hidden;}
  background:var(--surface);color:var(--text-primary);
 }
 @media(max-width:1024px), (pointer:coarse){
- :is(#mediaSearchDrawer,#mediaSearchAddLayer){
+ :is(.search-drawer,#mediaSearchAddLayer){
   inset:calc(var(--media-search-top,0px) + var(--sp-8)) 0 var(--kb,0px);
   width:100%;height:auto;max-height:none;
  }
 }
-:is(#mediaSearchDrawer,#mediaSearchAddLayer)[open]{animation:media-search-enter .24s cubic-bezier(.2,.8,.2,1);}
-#mediaSearchDrawer::backdrop{background:rgba(0,0,0,.32);}
+:is(.search-drawer,#mediaSearchAddLayer)[open]{animation:media-search-enter .24s cubic-bezier(.2,.8,.2,1);}
+.search-drawer::backdrop{background:rgba(0,0,0,.32);}
 @keyframes media-search-enter{from{translate:0 100%;}to{translate:0 0;}}
-@media(prefers-reduced-motion:reduce){:is(#mediaSearchDrawer,#mediaSearchAddLayer)[open]{animation:none;}}
+@media(prefers-reduced-motion:reduce){:is(.search-drawer,#mediaSearchAddLayer)[open]{animation:none;}}
 #mediaSearchAddLayer::backdrop{background:rgba(0,0,0,.18);}
 #mediaSearchAddLayer #modal{position:absolute;inset:0;padding:0;background:transparent;animation:none;}
 #mediaSearchAddLayer #modal .mbox{
@@ -6449,10 +6417,10 @@ html:has(#mediaSearchDrawer[open]){overflow:hidden;}
  border:0;border-radius:inherit;box-shadow:none;animation:none;
 }
 .media-search-panel{height:100%;display:flex;flex-direction:column;}
-#mediaSearchTitle{margin:0;}
+.search-drawer .tlsheet-title{margin:0;}
 @media(min-width:1025px) and (not (pointer:coarse)){
- #mediaSearchDrawer .tlsheet-head{cursor:default;touch-action:auto;}
- #mediaSearchDrawer .tlsheet-grip{display:none;}
+ .search-drawer .tlsheet-head{cursor:default;touch-action:auto;}
+ .search-drawer .tlsheet-grip{display:none;}
 }
 .media-search-content{position:relative;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;}
 .media-search-empty{
@@ -6464,7 +6432,7 @@ html:has(#mediaSearchDrawer[open]){overflow:hidden;}
 .media-search-empty p{margin:0;color:var(--text-secondary);}
 #mediaSearchResults{list-style:none;padding:0 var(--sp-16);margin:0;}
 #mediaSearchResults li+li{border-top:1px solid var(--border-soft);}
-#mediaSearchResults mark.shl{color:var(--accent);font-weight:700;background:none;padding:0;}
+.search-drawer mark.shl{color:var(--accent);font-weight:700;background:none;padding:0;}
 #mediaSearchResults .mrow::after{display:none;}
 #mediaSearchResults .mrow{
  display:block;width:100%;height:auto;min-height:54px;padding:var(--sp-8);
@@ -6473,15 +6441,32 @@ html:has(#mediaSearchDrawer[open]){overflow:hidden;}
 }
 #mediaSearchResults .mrow:hover,#mediaSearchResults .mrow:focus-visible{background:var(--accent-light);}
 #mediaSearchResults :is(.cname,.csub){display:block;white-space:normal;overflow-wrap:anywhere;}
+#calSearchResults,#hmSearchResults{padding-inline:var(--sp-16);}
+#calSearchResults .cal-sr,#hmSearchResults .cal-sr,#hmSearchResults .hm-search-option{
+ width:100%;border:0;border-radius:0;text-align:start;
+}
+#calSearchResults .cal-sr+.cal-sr,#hmSearchResults .cal-sr+.cal-sr,
+#hmSearchResults .hm-search-option+.hm-search-option{border-top:1px solid var(--border-soft);}
+#hmSearchResults .hm-search-options{gap:0;}
+#hmSearchResults:has(.media-search-empty){display:flex;flex-direction:column;}
+#hmSearchResults .media-search-empty{flex:1;min-height:0;}
+@media(max-width:1024px), (pointer:coarse){
+ #calSearchDrawer,#heatSearchDrawer{
+  inset-block-start:calc(env(safe-area-inset-top) + var(--sp-8));
+ }
+ #heatSearchDrawer .hm-search-months{
+  grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));
+ }
+}
 .media-search-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
-#mediaSearchDrawer .media-search-box{
+.search-drawer .media-search-box{
  display:flex;align-items:center;gap:var(--sp-8);flex:none;
  margin:var(--sp-12) var(--sp-16) max(var(--sp-12),env(safe-area-inset-bottom));
  padding:0 var(--sp-14);border:1px solid var(--border);border-radius:999px;background:var(--surface-2);
 }
-body.kb-open #mediaSearchDrawer .media-search-box{margin-bottom:var(--sp-8);}
-#mediaSearchDrawer .media-search-box:focus-within{border-color:var(--accent-mid);}
-#mediaSearchDrawer input{padding:0;font-size:max(16px,var(--fs-input));}
+body.kb-open .search-drawer .media-search-box{margin-bottom:var(--sp-8);}
+.search-drawer .media-search-box:focus-within{border-color:var(--accent-mid);}
+.search-drawer input{padding:0;font-size:max(16px,var(--fs-input));}
 
 .media-tools.search-open{width:calc(100vw - 32px);box-sizing:border-box;}
 .media-tools.search-open>button{display:none;}
@@ -6495,13 +6480,11 @@ body.kb-open #mediaSearchDrawer .media-search-box{margin-bottom:var(--sp-8);}
  body:not(.notes-mode) #bottombar>.bb-actions{display:none;}
 
  body:not(.notes-mode):not(.cal-open):not(.sb-open):not(.detail-open) .media-tools:not(#heatTools,#calTools),
- body.cal-open:not(.cal-view-food):not(.cal-view-period):not(.cal-view-heat):not(.cal-searching):not(.sb-open):not(.detail-open) #calTools,
+ body.cal-open:not(.cal-view-food):not(.cal-view-period):not(.cal-view-heat):not(.sb-open):not(.detail-open) #calTools,
  body.cal-open.cal-view-heat:not(.sb-open):not(.detail-open) #heatTools{display:flex;align-items:center;gap:8px;position:fixed;right:calc(var(--sp-16) - 7px);bottom:calc(var(--sp-16) + 64px + env(safe-area-inset-bottom) - 7px);z-index:80;box-sizing:border-box;height:58px;min-height:58px;max-height:58px;padding:4px;border:1px solid var(--border);border-radius:999px;background:var(--surface);}
  .media-tools button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;color:var(--text-primary);background:transparent;cursor:pointer;}
  .media-tools .media-add{color:var(--on-accent);background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 46%,rgba(0,0,0,.20)),var(--accent);}
  .media-tools button:active{transform:scale(.92);}
- #heatTools:not(.search-open) .hm-searchbar{display:none;}
- #heatTools .hm-searchbar{width:100%;margin:0;padding:0;}
  #heatTools .hm-filter-btn.act{color:var(--accent);background:var(--accent-light);}
  #heatFilterSheet .bb-sortpanel{animation:people-menu-in .22s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom right;}
  @media(prefers-reduced-motion:reduce){#heatFilterSheet,#heatFilterSheet .bb-sortpanel{animation:none;}}
@@ -6517,25 +6500,8 @@ body.kb-open #mediaSearchDrawer .media-search-box{margin-bottom:var(--sp-8);}
  #calTools .cal-filter-btn.on{color:var(--accent);background:var(--accent-light);}
  .cal-filter-scrim.cal-floating-filter{position:fixed;z-index:79;}
  body.cal-open:not(.cal-view-food) #calViewCalendar{padding-bottom:72px;}
- body.cal-open.cal-searching:not(.cal-view-food) #calSearchWrap{
-   position:fixed;top:auto;bottom:calc(var(--sp-16) + 64px + env(safe-area-inset-bottom) - 7px);
-   left:var(--sp-16);right:var(--sp-16);z-index:80;height:58px;padding:0;background:transparent;
- }
- body.cal-open.cal-searching:not(.cal-view-food).kb-open #calSearchWrap{
-   top:0;bottom:auto;transform:translateY(var(--media-search-y,0px));
- }
- body.cal-open.cal-searching:not(.cal-view-food).kb-open .bottombar{visibility:hidden;pointer-events:none;}
- body.cal-open.cal-searching:not(.cal-view-food) #calSearchResults{padding-top:var(--sp-12);}
- #calSearchWrap #calSearchField{min-width:0;}
- body.cal-open.cal-searching:not(.cal-view-food) #calSearchField{
-   box-sizing:border-box;height:100%;padding:4px 8px 4px 14px;
- }
- body.cal-open.cal-searching:not(.cal-view-food) #calSearchInput{min-width:0;font-size:var(--fs-input);}
- body.cal-open.cal-searching:not(.cal-view-food) #calSearchField .cal-scancel{width:44px;height:44px;}
  #heatTools #hmSearchBtn svg{width:20px;height:20px;}
  body.cal-open.cal-view-heat #hmContent{padding-bottom:72px;}
- body.cal-open.cal-view-heat.heat-search-active.kb-open .bottombar{visibility:hidden;pointer-events:none;}
- body.heat-search-active.kb-open #heatTools{top:0;bottom:auto;transform:translateY(var(--media-search-y,0px));}
 }
 
 /* 电脑端书籍详情：移除标题卡，保留右侧更多操作，使用文字下划线导航。 */
@@ -6585,7 +6551,6 @@ body.kb-open #mediaSearchDrawer .media-search-box{margin-bottom:var(--sp-8);}
 /* 搜索有结果时保留主题色外框，失焦后也保持。组合框只给外层描边。 */
 input.has-result:not(#mediaSearch):not(#calSearchInput):not(#hmSearchInput):not(#pvPickerSearch),
 .media-search-box.has-result,
-#calViewHeat .hm-searchfield.has-result,
 .cal-sfield.has-result{border-color:var(--accent-mid)!important;}
 
 /* 搜索无结果统一红框反馈，保留各输入框布局。 */
@@ -6593,7 +6558,6 @@ input.no-result,input.no-result:focus,
 .people-search-field.no-result,.people-search-field.no-result:focus,
 .rg-searchbar input.no-result,.rg-searchbar input.no-result:focus,
 .media-search-box.no-result,.media-search-box.no-result:focus-within,
-#calViewHeat .hm-searchfield.no-result,#calViewHeat .hm-searchfield.no-result:focus-within,
 .cal-sfield.no-result,.cal-sfield.no-result:focus-within{border-color:var(--danger)!important;}
 
 /* 统一折线箭头：只调整图形，不改变按钮点击区域或已有旋转。 */
@@ -7169,24 +7133,13 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
             <span class="cal-filter-ind" id="calFilterInd"></span>
           </button>
           <button type="button" class="cal-navbtn cal-todaybtn" onclick="calJumpToToday()" aria-label="回到今天" title="回到今天">今</button>
-          <button class="cal-navbtn cal-searchbtn" id="calSearchBtn" onclick="toggleCalSearch()" aria-label="搜索">
+          <button class="cal-navbtn cal-searchbtn" id="calSearchBtn" aria-haspopup="dialog" aria-controls="calSearchDrawer" onclick="toggleCalSearch()" aria-label="搜索">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
           </button>
         </div>
         <div class="cal-filterpop" id="calFilterPop">
           <div class="cal-filterpop-hd">显示分类</div>
           <div id="calLegend"></div>
-        </div>
-      </div>
-      <div class="cal-searchwrap" id="calSearchWrap">
-        <div class="cal-sfield" id="calSearchField">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
-          <input type="text" id="calSearchInput" placeholder="搜索日历里的记录" oninput="runCalSearch()"
-                 onkeydown="if(event.key==='Enter'){pushCalRecent(this.value);this.blur();}"
-                 autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button class="cal-scancel" onclick="closeCalSearch()" aria-label="退出搜索" title="退出搜索">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg>
-          </button>
         </div>
       </div>
       <div class="cal-filter-scrim" id="calFilterScrim" onclick="closeCalFilter()"></div>
@@ -7202,7 +7155,6 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
         </div>
         <div class="cal-gridclip" id="calGridClip"><div class="cal-grid" id="calGrid"></div><i class="cal-fade top" id="calFadeTop"></i><i class="cal-fade bot" id="calFadeBot"></i></div>
         <div class="cal-grabrow" id="calGrabRow" role="button" tabindex="0" aria-expanded="true" aria-label="上拖收起日历，下拖展开"><span class="cal-grab-bar"></span></div>
-        <div class="cal-searchresults" id="calSearchResults"></div>
       </div>
       <div class="cal-records-pane">
       <section class="cal-card cal-day-card" id="calDayCard" aria-labelledby="calDetailTitle" hidden>
@@ -7367,17 +7319,8 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
               </button>
               <div class="hm-filter-menu" id="hmFilterMenu" role="group" aria-label="筛选统计条目"></div>
             </div>
-            <button class="hm-search-btn" id="hmSearchBtn" onclick="PV.openHeatSearch()" aria-label="搜索统计">
+            <button class="hm-search-btn" id="hmSearchBtn" aria-haspopup="dialog" aria-controls="heatSearchDrawer" onclick="PV.openHeatSearch()" aria-label="搜索统计">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="hm-searchbar" id="hmSearchBar">
-          <div class="hm-searchfield">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
-            <input id="hmSearchInput" type="text" placeholder="搜索标签或食记" oninput="PV.setHeatSearch(this.value)" autocomplete="off" autocapitalize="off" spellcheck="false">
-            <button class="hm-searchclear" type="button" onclick="PV.closeHeatSearch()" aria-label="退出搜索">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
             </button>
           </div>
         </div>
@@ -7415,7 +7358,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 
 </div>
 
-<dialog id="mediaSearchDrawer" aria-labelledby="mediaSearchTitle" oncancel="event.preventDefault();closeMediaSearch()" onclick="dismissMediaSearchBackdrop(event)">
+<dialog class="search-drawer" id="mediaSearchDrawer" aria-labelledby="mediaSearchTitle" oncancel="event.preventDefault();closeMediaSearch()" onclick="dismissSearchBackdrop(event,closeMediaSearch)">
   <div class="media-search-panel">
     <header class="tlsheet-head">
       <div class="tlsheet-grip" aria-hidden="true"></div>
@@ -7439,12 +7382,46 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   </div>
 </dialog>
 
+<dialog class="search-drawer" id="calSearchDrawer" aria-labelledby="calSearchTitle" oncancel="event.preventDefault();closeCalSearch()" onclick="dismissSearchBackdrop(event,closeCalSearch)">
+  <div class="media-search-panel">
+    <header class="tlsheet-head">
+      <div class="tlsheet-grip" aria-hidden="true"></div>
+      <div class="tlsheet-headrow">
+        <button type="button" class="tlsheet-action" autofocus onclick="closeCalSearch()">取消</button>
+        <h2 class="tlsheet-title" id="calSearchTitle">搜索日历</h2>
+      </div>
+    </header>
+    <div class="media-search-content" id="calSearchResults"></div>
+    <div class="media-search-box">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+      <input id="calSearchInput" type="search" placeholder="搜索日历里的记录" aria-label="搜索日历" oninput="runCalSearch()" onkeydown="if(event.key==='Enter'&&!event.isComposing){pushCalRecent(this.value);this.blur();}" autocomplete="off" enterkeyhint="search">
+    </div>
+  </div>
+</dialog>
+
+<dialog class="search-drawer" id="heatSearchDrawer" aria-labelledby="heatSearchTitle" oncancel="event.preventDefault();PV.closeHeatSearch()" onclick="dismissSearchBackdrop(event,PV.closeHeatSearch)">
+  <div class="media-search-panel">
+    <header class="tlsheet-head">
+      <div class="tlsheet-grip" aria-hidden="true"></div>
+      <div class="tlsheet-headrow">
+        <button type="button" class="tlsheet-action" autofocus onclick="PV.closeHeatSearch()">取消</button>
+        <h2 class="tlsheet-title" id="heatSearchTitle">搜索统计</h2>
+      </div>
+    </header>
+    <div class="media-search-content" id="hmSearchResults"></div>
+    <div class="media-search-box">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+      <input id="hmSearchInput" type="search" placeholder="搜索标签、食记或日历" aria-label="搜索统计" oninput="PV.setHeatSearch(this.value)" autocomplete="off" enterkeyhint="search">
+    </div>
+  </div>
+</dialog>
+
 <div class="media-tools" id="calTools" aria-label="日历操作">
   <div id="calMore" aria-label="日历更多操作" inert>
     <button type="button" class="cal-filter-btn" id="calFloatingFilterBtn" onclick="toggleCalFilter()" aria-label="筛选分类" aria-controls="calFilterPop" aria-expanded="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="17" x2="14" y2="17"/></svg></button>
   </div>
   <button type="button" id="calMoreToggle" onclick="toggleCalMore()" aria-controls="calMore" aria-expanded="false" aria-label="更多操作" title="更多操作"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
-  <button type="button" class="media-add" onclick="openCalSearch()" aria-label="搜索" title="搜索"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
+  <button type="button" class="media-add" aria-haspopup="dialog" aria-controls="calSearchDrawer" onclick="openCalSearch()" aria-label="搜索" title="搜索"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
 </div>
 
 <div class="media-tools" id="heatTools" aria-label="统计操作">
@@ -10307,8 +10284,6 @@ window.PV = (function(){
     } else if (!heatPos) {
       heatToToday();
     }
-    const searching = document.getElementById('calViewHeat').classList.contains('is-searching');
-    document.body.classList.toggle('heat-search-active', searching);
     if (!heatHistoryLeaving) resumeHeatHistory();
     renderHeat();
     if (returnScroll !== null) window.scrollTo({top:returnScroll, behavior:'instant'});
@@ -10326,7 +10301,7 @@ window.PV = (function(){
     else if (m > 12) { m = 1; heatYear += 1; }
     heatMonth = m;
     renderHeat();
-    if (!heatSearchQuery.trim()) playCalendarMonthEnter(document.getElementById('hmContent'), delta);
+    playCalendarMonthEnter(document.getElementById('hmContent'), delta);
   }
 
   // Flex 居中的是行框。用当前字体的实际字形边界与 DOM 基线计算视觉居中，
@@ -10406,23 +10381,20 @@ window.PV = (function(){
     const more = document.getElementById('heatMore');
     const header = document.getElementById('hmHeaderActions');
     const search = document.getElementById('hmSearchBtn');
-    const searchBar = document.getElementById('hmSearchBar');
     const filter = document.getElementById('hmFilter');
     const menu = document.getElementById('hmFilterMenu');
     closeHeatMore();
     if (heatMobileActions.matches) {
       more.append(filter);
-      tools.append(search, searchBar);
+      tools.append(search);
       document.getElementById('heatFilterSheet').append(menu);
     } else {
       header.append(filter, search);
       filter.append(menu);
-      document.getElementById('hmContent').before(searchBar);
     }
     menu.className = heatMobileActions.matches ? 'bb-sortpanel' : 'hm-filter-menu';
     if (!heatMobileActions.matches) menu.removeAttribute('style');
     search.classList.toggle('media-add', heatMobileActions.matches);
-    searchBar.firstElementChild.className = heatMobileActions.matches ? 'media-search-box' : 'hm-searchfield';
   }
   heatMobileActions.addEventListener('change', placeHeatActions);
   placeHeatActions();
@@ -10475,28 +10447,32 @@ window.PV = (function(){
 
   function openHeatSearch(){
     closeHeatMore();
-    document.getElementById('heatTools').classList.add('search-open');
-    document.body.classList.add('heat-search-active');
-    if (heatSection !== 'calendar') writeHeatHistory('calendar', null, heatHistoryDepth > 0);
-    heatSection = 'calendar';
-    heatFoodCategory = null;
-    renderHeat();
-    document.getElementById('calViewHeat').classList.add('is-searching');
-    document.getElementById('hmSearchInput').focus({preventScroll:true});
+    closeHeatFilter();
+    refreshHeatSearch();
+    showSearchDrawer(document.getElementById('heatSearchDrawer'),closeHeatSearch);
   }
-
+  function refreshHeatSearch(){
+    const query=heatSearchQuery.trim();
+    const results=document.getElementById('hmSearchResults');
+    document.getElementById('heatSearchTitle').textContent=query?'搜索结果':'搜索统计';
+    if(query)renderHeatSearchResults(results,query.toLocaleLowerCase());
+    else{
+      results.innerHTML=searchDrawerEmpty('搜索统计','输入关键词，搜索标签、食记或日历记录。');
+      setSearchResultFeedback('hmSearchInput','',0);
+    }
+    results.scrollTop=0;
+  }
   function setHeatSearch(value){
-    heatSearchSelection = null;
-    heatSearchQuery = String(value || '');
-    renderHeat();
+    heatSearchSelection=null;
+    heatSearchQuery=String(value||'');
+    refreshHeatSearch();
   }
-
   function setHeatSearchScope(scope){
-    if (scope === heatSearchScope) return;
-    heatSearchScope = scope;
-    heatSearchSelection = null;
-    renderHeat();
-    document.getElementById('hmSearchScope-' + scope)?.focus({preventScroll:true});
+    if(scope===heatSearchScope)return;
+    heatSearchScope=scope;
+    heatSearchSelection=null;
+    refreshHeatSearch();
+    document.getElementById('hmSearchScope-'+scope)?.focus({preventScroll:true});
   }
   function heatSearchTabsHtml(){
     return '<div class="hm-search-tabs" role="group" aria-label="搜索结果分类">' +
@@ -10506,15 +10482,12 @@ window.PV = (function(){
   }
 
   function closeHeatSearch(){
-    document.getElementById('heatTools').classList.remove('search-open');
-    document.body.classList.remove('heat-search-active');
-    heatSearchSelection = null;
-    heatSearchScope = '全部';
-    heatSearchQuery = '';
-    document.getElementById('calViewHeat').classList.remove('is-searching');
-    document.getElementById('hmSearchInput').value = '';
-    renderHeat();
-    document.getElementById('hmSearchBtn').focus({preventScroll:true});
+    closeSearchDrawer(document.getElementById('heatSearchDrawer'));
+    heatSearchSelection=null;
+    heatSearchScope='全部';
+    heatSearchQuery='';
+    document.getElementById('hmSearchInput').value='';
+    setSearchResultFeedback('hmSearchInput','',0);
   }
 
   document.addEventListener('click', event => {
@@ -10560,7 +10533,7 @@ window.PV = (function(){
     const nav = document.getElementById('bottombar');
     if (nav && nav.getClientRects().length) bottom = Math.min(bottom, nav.getBoundingClientRect().top);
     const view = document.getElementById('calViewHeat');
-    const header = view.querySelector(view.classList.contains('is-searching') ? '.hm-searchbar' : '.hm-hdr');
+    const header = view.querySelector('.hm-hdr');
     const contentTop = header ? Math.max(top, header.getBoundingClientRect().bottom) : top;
     return {top:contentTop, bottom: bottom - 10};
   }
@@ -10695,7 +10668,7 @@ window.PV = (function(){
       }));
       const items = [...candidates.values()];
       box.innerHTML = '<div class="hm-search-summary">选择要查看的项目</div><div class="hm-search-options">' +
-        items.map((item, index) => `<button type="button" class="hm-search-option" data-choice="${index}"><span>${escapeHtml(item.tag)}</span><small>${escapeHtml(item.type)} · ${item.months} 个月</small></button>`).join('') + '</div>';
+        items.map((item, index) => `<button type="button" class="hm-search-option" data-choice="${index}"><span>${hl(item.tag,heatSearchQuery)}</span><small>${escapeHtml(item.type)} · ${item.months} 个月</small></button>`).join('') + '</div>';
       box.querySelectorAll('[data-choice]').forEach(button => button.addEventListener('click', () => {
         const item = items[Number(button.dataset.choice)];
         heatSearchSelection = {tag:item.tag, type:item.type};
@@ -10703,14 +10676,15 @@ window.PV = (function(){
         const input = document.getElementById('hmSearchInput');
         input.value = item.tag;
         input.blur();
-        renderHeat();
+        refreshHeatSearch();
+        box.querySelector('.hm-search-summary')?.focus({preventScroll:true});
       }));
       return groups.length;
     }
     const resultCount = groups.reduce((sum, group) => sum + group.cards.reduce(
       (total, card) => total + (card.type === '食记' ? card.count : card.days.length), 0), 0);
     const resultUnit = heatSearchSelection.type === '食记' ? '次' : '天';
-    box.innerHTML = `<div class="hm-search-summary">找到 ${groups.length} 个月 · 共 ${resultCount} ${resultUnit}</div>` +
+    box.innerHTML = `<div class="hm-search-summary" tabindex="-1">找到 ${groups.length} 个月 · 共 ${resultCount} ${resultUnit}</div>` +
       [...new Set(groups.map(group => group.year))].map(year =>
         '<section class="hm-search-year">' +
         `<h3 class="hm-search-year-title">${year} 年</h3>` +
@@ -10734,15 +10708,15 @@ window.PV = (function(){
         results.innerHTML = '<h2 class="hm-section-heading">日历</h2>';
       }
       appendCalSearchHits(results, calendarHits, date => {
+        const keyword=heatSearchQuery;
+        closeHeatSearch();
         setCalView('cal');
-        jumpCalSearch(date, heatSearchQuery);
-      });
+        jumpCalSearch(date,keyword);
+      },heatSearchQuery);
       box.appendChild(results);
     }
     if (!count) {
-      box.innerHTML = '<div class="hm-empty"><div class="hm-empty-ic">🌱</div>' +
-        `<p>没有找到“${escapeHtml(heatSearchQuery.trim())}”</p>` +
-        '<small>试试其他关键词，或切换上方分类</small></div>';
+      box.innerHTML=searchDrawerEmpty('没有找到匹配的条目','试试其他关键词，或切换上方分类。');
     }
     box.insertAdjacentHTML('afterbegin', heatSearchTabsHtml());
   }
@@ -10806,8 +10780,7 @@ window.PV = (function(){
     if (heatReturnScroll !== null) return;
     heatReturnScroll = window.scrollY;
     closeHeatMore();
-    document.getElementById('hmSearchInput').blur();
-    document.body.classList.remove('heat-search-active');
+    closeHeatSearch();
     if (!heatHistoryDepth) return;
     // 有浮层时，先让共用的返回处理器弹出浮层记录，再退回统计首页的记录。
     heatHistoryLeaving = true;
@@ -10827,11 +10800,7 @@ window.PV = (function(){
     heatSection = section;
     heatFoodCategory = null;
     closeHeatFilter();
-    if (section === 'overview' && document.getElementById('calViewHeat').classList.contains('is-searching')) {
-      closeHeatSearch();
-    } else {
-      renderHeat();
-    }
+    renderHeat();
     const focusId = section === 'overview' ? 'hmSection-' + previous : 'hmSectionBack';
     document.getElementById(focusId)?.focus({preventScroll:true});
   }
@@ -10946,7 +10915,7 @@ window.PV = (function(){
     if (box.getClientRects().length) window.scrollTo(0, 0);
     if (!heatLayoutObserver && window.ResizeObserver) {
       heatLayoutObserver = new ResizeObserver(scheduleHeatLayout);
-      document.querySelectorAll('#calViewHeat .hm-hdr, #calViewHeat .hm-searchbar, #bottombar')
+      document.querySelectorAll('#calViewHeat .hm-hdr, #bottombar')
         .forEach(el => heatLayoutObserver.observe(el));
     }
     scheduleHeatLayout();
@@ -10956,14 +10925,6 @@ window.PV = (function(){
     renderHeatFilter();
 
     const dim = new Date(heatYear, heatMonth, 0).getDate();
-    const normalizedQuery = heatSearchQuery.trim().toLocaleLowerCase();
-    if(!normalizedQuery)setSearchResultFeedback('hmSearchInput','',0);
-    if (normalizedQuery) {
-      renderHeatSearchResults(box, normalizedQuery);
-      scheduleHeatLayout();
-      return;
-    }
-
     // 先按 SYMPTOMS_LIB 原序收集当月记过的标签
     const cards = [];
     (SYMPTOMS_LIB || []).forEach(tag => {
@@ -13246,7 +13207,8 @@ const BACK_LAYERS=[
   {id:'calNotePreviewModal',cls:'open', close:()=>closeCalNotePreview()},
   {id:'calFilterPop',       cls:'open', close:()=>closeCalFilter()},
   {id:'mediaSearchDrawer',  cls:'open', close:()=>closeMediaSearch()},
-  {id:'calSearchWrap',      cls:'search-open', close:()=>closeCalSearch()},
+  {id:'calSearchDrawer',    cls:'open', close:()=>closeCalSearch()},
+  {id:'heatSearchDrawer',   cls:'open', close:()=>PV.closeHeatSearch()},
   {id:'yearPickerOverlay',  cls:'show', close:()=>PV.closeYearPicker()},
   {id:'pvTagSheet',         cls:'open', close:()=>PV.closeTagSheet()},
   {id:'pvSheet',            cls:'open', close:()=>PV.closeDaySheet()},
@@ -16270,7 +16232,7 @@ function setSearchResultFeedback(input, query, count){
   input.classList.toggle('no-result',no);
   input.classList.toggle('has-result',has);
   if(no)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');
-  const field=input.closest('.media-search-box,.cal-sfield,.hm-searchfield');
+  const field=input.closest('.media-search-box,.cal-sfield');
   if(field){
     field.classList.toggle('no-result',no);
     field.classList.toggle('has-result',has);
@@ -16329,6 +16291,17 @@ function syncMediaSearchTop(){
   document.documentElement.style.setProperty('--media-search-top',statusBar.offsetHeight+'px');
 }
 new ResizeObserver(syncMediaSearchTop).observe(document.getElementById('catfrow'));
+function showSearchDrawer(drawer,close){
+  if(drawer.open)return;
+  bindSheetDrag(drawer,drawer.querySelector('.tlsheet-head'),close,isMobileLayout);
+  drawer.showModal();
+  drawer.classList.add('open');
+  backLayerOpenedNow(drawer.id);
+}
+function closeSearchDrawer(drawer){
+  if(drawer.open)drawer.close();
+  drawer.classList.remove('open');
+}
 function openMediaSearch(){
   const drawer=document.getElementById('mediaSearchDrawer');
   if(drawer.open)return;
@@ -16337,10 +16310,7 @@ function openMediaSearch(){
   document.getElementById('mediaSearch').value=curSearch;
   syncMediaSearchTop();
   renderMediaSearch();
-  bindSheetDrag(drawer,drawer.querySelector('.tlsheet-head'),closeMediaSearch,isMobileLayout);
-  drawer.showModal();
-  drawer.classList.add('open');
-  backLayerOpenedNow(drawer.id);
+  showSearchDrawer(drawer,closeMediaSearch);
 }
 function openMediaSearchAdd(){
   const layer=document.getElementById('mediaSearchAddLayer');
@@ -16353,8 +16323,7 @@ function openMediaSearchAdd(){
 function closeMediaSearch(restoreFocus=true){
   const drawer=document.getElementById('mediaSearchDrawer');
   if(!drawer.open)return;
-  drawer.close();
-  drawer.classList.remove('open');
+  closeSearchDrawer(drawer);
   const notification=drawer.querySelector('#toast');
   if(notification)document.body.append(notification);
   if(restoreFocus){
@@ -16363,12 +16332,12 @@ function closeMediaSearch(restoreFocus=true){
     button.focus({preventScroll:true});
   }
 }
-function dismissMediaSearchBackdrop(event){
+function dismissSearchBackdrop(event,close){
   const drawer=event.currentTarget;
   if(event.target!==drawer)return;
   const rect=drawer.getBoundingClientRect();
   if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom){
-    closeMediaSearch();
+    close();
   }
 }
 function renderMediaSearch(){
@@ -18092,7 +18061,7 @@ function openCalendar(view){
   // 早先排在 setCalView 前面，上次停在经期视图时 #calViewCalendar 还挂着上一轮的
   // display:none，量出来是 0，块就没摆——回到日历视图后卡片只剩一排日期，底下空着。
   renderWeekCard(true);            // 本周卡片：重开日历一律重画
-  if(returnSearch!==null)openCalSearch(returnSearch,false);
+  if(returnSearch!==null)openCalSearch(returnSearch);
   saveLastView();
 }
 function closeCalendar(){
@@ -18100,7 +18069,7 @@ function closeCalendar(){
   if(calView==='heat')PV.leaveHeatHistory();
   if(calView==='food')rememberFoodCalendarPosition();
   const inp=document.getElementById('calSearchInput');
-  const returnSearch=document.body.classList.contains('cal-searching')?(inp?inp.value:''):null;
+  const returnSearch=document.getElementById('calSearchDrawer').open?inp.value:null;
   document.getElementById('calRoot').classList.remove('open');
   document.body.classList.remove('cal-open');
   renderSidebar();
@@ -18211,13 +18180,12 @@ function playCalendarMonthEnter(content,dir){
 function bindCalendarMonthSwipe(root,clip,swipeArea,viewEnabled,stepMonth){
   if(!root||!clip)return;
   let touch=null,suppressClickUntil=0;
-  const enabled=()=>viewEnabled()&&document.body.classList.contains('cal-open')&&
-    !document.body.classList.contains('cal-searching');
+  const enabled=()=>viewEnabled()&&document.body.classList.contains('cal-open')&&!document.getElementById('calSearchDrawer').open;
   root.addEventListener('touchstart',e=>{
     touch=null;
     if(!enabled()||e.touches.length!==1)return;
     if(!e.target.closest(swipeArea)||
-      e.target.closest('button,input,#calGrabRow,.cal-filterpop,.cal-searchresults'))return;
+      e.target.closest('button,input,#calGrabRow,.cal-filterpop'))return;
     const t=e.touches[0];
     // 留出系统侧边返回手势区域。
     if(t.clientX<20||t.clientX>window.innerWidth-20)return;
@@ -18427,48 +18395,25 @@ function closeCalFilter(){
 }
 
 // —— 日历搜索：放大镜 → 搜索框 → 结果列表 → 点一条跳到那天 ——
-function toggleCalSearch(){
-  const btn=document.getElementById('calSearchBtn');if(btn)btn.blur();  // 防止移动端焦点残留
-  document.body.classList.contains('cal-searching')?closeCalSearch():openCalSearch();
-}
-function openCalSearch(value='',focus=true){
-  closeCalFilter();                     // 打开搜索前收起筛选面板
-  document.body.classList.add('cal-searching');
-  const search=document.getElementById('calSearchWrap');
-  search.classList.add('search-open');
-  backLayerOpenedNow('calSearchWrap');
-  const btn=document.getElementById('calSearchBtn');if(btn)btn.classList.add('on');
-  const inp=document.getElementById('calSearchInput');
-  inp.value=value;
+function toggleCalSearch(){ openCalSearch(); }
+function openCalSearch(value=''){
+  closeCalFilter();
+  const drawer=document.getElementById('calSearchDrawer');
+  document.getElementById('calSearchInput').value=value;
   runCalSearch();
-  scrollResultsTop();
-  if(focus)setTimeout(()=>{
-    if(search.classList.contains('search-open'))inp.focus();
-  },60);
+  showSearchDrawer(drawer,closeCalSearch);
 }
-// 手指在结果区一滑就把输入框的焦点撤掉（顺带收起键盘）。
-// Chrome 安卓端在页面里有输入框处于聚焦状态时会把地址栏钉住不收，滑动看结果
-// 时那颗焦点已经没用了。用 touchmove 而不是 scroll：键盘弹出/收起本身会触发
-// 滚动和 resize，绑 scroll 会在刚点进输入框时就把焦点抹掉，字都没法打。
-document.addEventListener('touchmove',function(e){
-  if(!document.body.classList.contains('cal-searching'))return;
-  const inp=document.getElementById('calSearchInput');
-  if(!inp||document.activeElement!==inp)return;
-  // 在输入框那一行里划（选文字、拖光标）不算「滑结果」
-  if(e.target&&e.target.closest&&e.target.closest('.cal-searchwrap'))return;
-  inp.blur();
-},{passive:true});
 function closeCalSearch(){
-  calSearchReturn=null;                 // 点 × / 切换日历内部视图时才是真正退出搜索
-  const wasSearching=document.body.classList.contains('cal-searching');
-  document.body.classList.remove('cal-searching');
-  document.getElementById('calSearchWrap').classList.remove('search-open');
-  const btn=document.getElementById('calSearchBtn');if(btn)btn.classList.remove('on');
-  const inp=document.getElementById('calSearchInput');
-  if(inp){inp.blur();inp.value='';}
-  // 关掉时把三态描边一并清掉，否则下次打开还挂着上一轮的红边/绿边
-  const f=document.getElementById('calSearchField');if(f)f.classList.remove('no-result','has-result');setSearchResultFeedback('calSearchInput','',0);
-  if(wasSearching)flushWeekPills();   // 搜索态把本周卡片藏了，这会儿露出来，欠着的那摊补摆上
+  calSearchReturn=null;
+  closeSearchDrawer(document.getElementById('calSearchDrawer'));
+  const input=document.getElementById('calSearchInput');
+  input.value='';
+  setSearchResultFeedback(input,'',0);
+}
+function searchDrawerEmpty(title,hint){
+  return '<div class="media-search-empty">'+
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>'+
+    '<strong>'+esc(title)+'</strong><p>'+esc(hint)+'</p></div>';
 }
 // 收集所有「能落到某一天」的记录，跟随图例筛选（隐藏的分类不参与搜索）
 function calSearchItems(view=calView){
@@ -18546,12 +18491,12 @@ function pushCalRecent(raw){
 function clearCalRecent(){saveCalRecent([]);runCalSearch();}
 function useCalRecent(q){
   const inp=document.getElementById('calSearchInput');
-  inp.value=q; runCalSearch(); inp.focus();
+  inp.value=q; runCalSearch(); inp.focus({preventScroll:true});
 }
 // 空关键词时的占位：有历史就摆最近搜索，没有才回到那句提示
 function calRecentHTML(){
   const list=getCalRecent();
-  if(!list.length) return '<div class="cal-sr-hint">输入关键词，搜索媒体 / 收集 / 日历里的记录</div>';
+  if(!list.length)return searchDrawerEmpty('搜索日历','输入关键词，查找日历里的记录。');
   return '<div class="cal-recent"><div class="cal-recent-hd">'+
     '<span class="cal-recent-lbl">最近搜索</span>'+
     '<button type="button" class="cal-recent-clear" onclick="clearCalRecent()">清空</button></div>'+
@@ -18567,16 +18512,20 @@ function runCalSearch(){
   const raw=(document.getElementById('calSearchInput').value||'').trim();
   const q=raw.toLowerCase();
   const box=document.getElementById('calSearchResults');
-  const field=document.getElementById('calSearchField');
-  const setState=s=>{setSearchResultFeedback('calSearchInput',raw,s==='no-result'?0:1);if(!field)return;field.classList.remove('no-result','has-result');if(s)field.classList.add(s);};
-  box.innerHTML='';
-  if(!q){box.innerHTML=calRecentHTML();setState(null);return;}
-  const hits=findCalSearchHits(q);
-  if(!hits.length){box.innerHTML=`<div class="cal-sr-hint">没有匹配「${esc(raw)}」的记录</div>`;setState('no-result');return;}
-  setState('has-result');
-  appendCalSearchHits(box,hits,jumpCalSearch);
+  document.getElementById('calSearchTitle').textContent=q?'搜索结果':'搜索日历';
+  if(!q){
+    box.innerHTML=calRecentHTML();
+    setSearchResultFeedback('calSearchInput','',0);
+  }else{
+    const hits=findCalSearchHits(q);
+    setSearchResultFeedback('calSearchInput',raw,hits.length);
+    box.replaceChildren();
+    if(hits.length)appendCalSearchHits(box,hits,jumpCalSearch,raw);
+    else box.innerHTML=searchDrawerEmpty('没有找到匹配的记录','试试其他关键词，或检查当前筛选条件。');
+  }
+  box.scrollTop=0;
 }
-function appendCalSearchHits(box,hits,onPick){
+function appendCalSearchHits(box,hits,onPick,query){
   const head=document.createElement('div');head.className='cal-sr-count';
   head.textContent=`找到 ${hits.length} 条`;
   box.appendChild(head);
@@ -18593,11 +18542,11 @@ function appendCalSearchHits(box,hits,onPick){
     hd.innerHTML=`<span class="cal-sr-ylbl">${esc(g.y)} 年</span><span class="cal-sr-yn">${g.items.length} 条</span>`;
     card.appendChild(hd);
     g.items.forEach(it=>{
-      const row=document.createElement('div');row.className='cal-sr';
+      const row=document.createElement('button');row.type='button';row.className='cal-sr';
       const dayTag=it.dayLabel?`<span class="cal-sr-day">${esc(it.dayLabel)}</span>`:'';
       row.innerHTML=`<span class="cal-sr-mark" style="background:${esc(it.color||'#9B9B9B')}"></span>`+
         `<span class="cal-sr-date">${esc(it.date.slice(5))}</span>`+   /* 年份在卡头，行内只留月-日 */
-        `<div class="cal-sr-t">${esc(it.title)}${dayTag}</div>`+
+        `<span class="cal-sr-t">${hl(it.title,query)}${dayTag}</span>`+
         `<span class="cal-sr-rel">${esc(calRelTime(it.date))}</span>`;
       row.onclick=()=>onPick(it.date);
       card.appendChild(row);
@@ -22685,7 +22634,7 @@ function saveNoteSubs(){
     // 先应用 kb-open（收 tab、去安全区 padding）再量底栏高度
     document.body.classList.toggle('kb-open', kbShown);
     // 按可视区底部定位搜索框，与键盘保留 8px 空隙。
-    const mediaSearchTools=document.querySelector('.media-tools.search-open, .note-floating-actions.note-search-open, body.cal-open.cal-searching:not(.cal-view-food) #calSearchWrap');
+    const mediaSearchTools=document.querySelector('.media-tools.search-open, .note-floating-actions.note-search-open');
     if(mediaSearchTools&&kbShown){
       root.style.setProperty('--media-search-y',Math.max(0,vvBottom-mediaSearchTools.offsetHeight-8)+'px');
     }else{
