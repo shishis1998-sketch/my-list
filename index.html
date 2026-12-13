@@ -1762,6 +1762,8 @@ body.cal-open .content{display:none!important;}
 .cal-food-add:active{background:var(--accent-light);}
 @media(hover:hover){.cal-food-add:hover{background:var(--accent-light);}}
 .cal-food-card{scroll-margin-top:calc(68px + env(safe-area-inset-top));}
+.cal-food-card .cal-card-date{white-space:normal;overflow-wrap:anywhere;}
+.cal-food-card .cal-day-filters{flex-shrink:0;}
 .cal-food-card .cal-tl-nm{display:block;white-space:pre-wrap;overflow-wrap:anywhere;}
 .cal-food-card .cal-tl-row:focus-visible,.cal-food-add:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
 /* 时间线：每条记录一个节点，时间在右；当天节点墨绿实心、往年空心 */
@@ -7174,7 +7176,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       </section>
       <section class="cal-card cal-day-card cal-food-card" id="calFoodCard" aria-labelledby="calFoodTitle" hidden>
         <header class="cal-day-card-header">
-          <div class="cal-card-date" id="calFoodTitle">食记</div>
+          <div class="cal-card-date" id="calFoodTitle">今天吃了什么</div>
           <div class="cal-day-filters" id="calFoodFilters" role="group" aria-label="食记日期筛选">
             <button type="button" data-filter="all" aria-pressed="true">全部</button>
             <button type="button" data-filter="current" aria-pressed="false">今日</button>
@@ -19517,6 +19519,11 @@ function renderCalFoodCard(){
   const card=document.getElementById('calFoodCard');
   card.hidden=!calSelDate;
   if(!calSelDate)return;
+  const yesterday=new Date();
+  const today=calFmtDate(yesterday);
+  yesterday.setDate(yesterday.getDate()-1);
+  const dayLabel=calSelDate===today?'今天':calSelDate===calFmtDate(yesterday)?'昨天':'这天';
+  document.getElementById('calFoodTitle').textContent=dayLabel+'吃了什么';
   const [year,month,day]=calSelDate.split('-');
   const match=month+'/'+day;
   const recs=[];
