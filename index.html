@@ -6463,9 +6463,11 @@ html:has(#mediaSearchDrawer[open]){overflow:hidden;}
 .media-search-empty svg{width:44px;height:44px;color:var(--text-muted);}
 .media-search-empty p{margin:0;color:var(--text-secondary);}
 #mediaSearchResults{list-style:none;padding:0 var(--sp-16);margin:0;}
+#mediaSearchResults li+li{border-top:1px solid var(--border-soft);}
+#mediaSearchResults .mrow::after{display:none;}
 #mediaSearchResults .mrow{
  display:block;width:100%;height:auto;min-height:54px;padding:var(--sp-8);
- border:0;border-bottom:1px solid var(--border-soft);background:transparent;
+ border:0;background:transparent;
  color:inherit;text-align:start;font:inherit;cursor:pointer;
 }
 #mediaSearchResults .mrow:hover,#mediaSearchResults .mrow:focus-visible{background:var(--accent-light);}
@@ -16374,6 +16376,7 @@ function renderMediaSearch(){
   const input=document.getElementById('mediaSearch');
   const query=input.value.trim();
   const matches=query?filtered(query):[];
+  document.getElementById('mediaSearchTitle').textContent=query?'搜索结果':'搜索书影';
   const results=document.getElementById('mediaSearchResults');
   results.replaceChildren();
   for(const item of matches){
