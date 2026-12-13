@@ -1747,6 +1747,11 @@ body.cal-open .content{display:none!important;}
   letter-spacing:.02em;white-space:nowrap;}
 .cal-card-toggle{background:none;border:0;padding:0;text-align:left;font-family:inherit;cursor:pointer;}
 .cal-card-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.cal-day-card .cal-card-toggle{display:flex;align-items:center;gap:var(--sp-6);min-width:0;}
+.cal-card-chevron{width:15px;height:15px;flex-shrink:0;color:var(--accent);
+  transform:rotate(180deg);transition:transform 200ms cubic-bezier(.4,0,.2,1);}
+.cal-card-toggle[aria-expanded="true"] .cal-card-chevron{transform:rotate(0deg);}
+@media(prefers-reduced-motion:reduce){.cal-card-chevron{transition:none;}}
 /* 日期、筛选和时间线共用卡片的左右留白。 */
 .cal-day-card{--cal-day-inset:22px;
   margin:0 var(--sp-14) var(--sp-12);}
@@ -7154,29 +7159,31 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <div class="cal-records-pane">
       <section class="cal-card cal-day-card" id="calDayCard" aria-labelledby="calDetailTitle" hidden>
         <header class="cal-day-card-header">
-          <button type="button" class="cal-card-date cal-card-toggle" id="calDetailTitle" aria-controls="calDetailList" aria-expanded="true"></button>
+          <button type="button" class="cal-card-date cal-card-toggle" id="calDetailTitle" aria-controls="calDetailBody" aria-expanded="true"><svg class="app-chevron cal-card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span></span></button>
           <div class="cal-day-filters" id="calDayFilters" role="group" aria-label="日期记录筛选">
             <button type="button" data-filter="all" aria-pressed="true">全部</button>
             <button type="button" data-filter="current" aria-pressed="false">今日</button>
             <button type="button" data-filter="history" aria-pressed="false">那年今日</button>
           </div>
         </header>
-        <div class="cal-tl" id="calDetailList"></div>
+        <div id="calDetailBody"><div class="cal-tl" id="calDetailList"></div></div>
       </section>
       <section class="cal-card cal-day-card cal-food-card" id="calFoodCard" aria-labelledby="calFoodTitle" hidden>
         <header class="cal-day-card-header">
-          <button type="button" class="cal-card-date cal-card-toggle" id="calFoodTitle" aria-controls="calFoodBody" aria-expanded="true">今天吃了什么</button>
+          <button type="button" class="cal-card-date cal-card-toggle" id="calFoodTitle" aria-controls="calFoodBody" aria-expanded="true"><svg class="app-chevron cal-card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>今天吃了什么</span></button>
           <div class="cal-day-filters" id="calFoodFilters" role="group" aria-label="食记日期筛选">
             <button type="button" data-filter="all" aria-pressed="true">全部</button>
             <button type="button" data-filter="current" aria-pressed="false">今日</button>
             <button type="button" data-filter="history" aria-pressed="false">那年今日</button>
           </div>
         </header>
-        <div class="cal-tl" id="calFoodBody">
-          <div id="calFoodList"></div>
-          <button type="button" class="cal-food-add" id="calFoodAdd" onclick="openFoodEntry()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>添加
-          </button>
+        <div id="calFoodBody">
+          <div class="cal-tl">
+            <div id="calFoodList"></div>
+            <button type="button" class="cal-food-add" id="calFoodAdd" onclick="openFoodEntry()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>添加
+            </button>
+          </div>
         </div>
       </section>
       <!-- 本周卡片：选中日所在那一周的事件概览，点标题栏收起/展开 -->
@@ -19384,9 +19391,17 @@ function toggleWeekCard(){
   if(calWeekOpen)layoutWeekPills();           // 收起时量不到宽度，展开这一下才摆得出来
 }
 
-function setCalCardExpanded(button,expanded){
+function setCalCardExpanded(button,expanded,animate=false){
+  const wasExpanded=button.getAttribute('aria-expanded')==='true';
   button.setAttribute('aria-expanded',String(expanded));
-  document.getElementById(button.getAttribute('aria-controls')).hidden=!expanded;
+  const body=document.getElementById(button.getAttribute('aria-controls'));
+  if(!button.closest('.cal-day-card')){
+    body.hidden=!expanded;
+    return;
+  }
+  if(wasExpanded===expanded)return;
+  body.inert=!expanded;
+  animateDisclosureBody(body,expanded,()=>{body.hidden=false;},()=>{body.hidden=!expanded;},animate);
 }
 
 document.querySelector('.cal-records-pane').addEventListener('click',event=>{
@@ -19395,7 +19410,7 @@ document.querySelector('.cal-records-pane').addEventListener('click',event=>{
 });
 document.querySelectorAll('.cal-day-card-header .cal-card-toggle').forEach(button=>{
   button.addEventListener('click',()=>{
-    setCalCardExpanded(button,button.getAttribute('aria-expanded')!=='true');
+    setCalCardExpanded(button,button.getAttribute('aria-expanded')!=='true',true);
   });
 });
 
@@ -19453,7 +19468,7 @@ function renderCalDetail(animate=false){
     const[,ry,rm,rd]=mm;
     if(rm===cm&&rd===cd&&ry!==cy)(otherByYear[ry]=otherByYear[ry]||[]).push(toCalNoteRec(n));
   });
-  document.getElementById('calDetailTitle').textContent=`${Number(cm)} 月 ${Number(cd)} 日`;
+  document.querySelector('#calDetailTitle span').textContent=`${Number(cm)} 月 ${Number(cd)} 日`;
   renderCalDayFilters('calDayFilters',calDayFilter);
   renderCalTimeline(list,calDayFilter,recs,otherByYear,Number(cy));
   if(play){
@@ -19508,7 +19523,7 @@ function renderCalFoodCard(){
   const today=calFmtDate(yesterday);
   yesterday.setDate(yesterday.getDate()-1);
   const dayLabel=calSelDate===today?'今天':calSelDate===calFmtDate(yesterday)?'昨天':'这天';
-  document.getElementById('calFoodTitle').textContent=dayLabel+'吃了什么';
+  document.querySelector('#calFoodTitle span').textContent=dayLabel+'吃了什么';
   const [year,month,day]=calSelDate.split('-');
   const match=month+'/'+day;
   const recs=[];
@@ -19882,37 +19897,45 @@ function rememberNoteYear(el){
   const expanded=noteYearExpanded.get(sub);
   if(el.open&&!el.hasAttribute('data-closing'))expanded.add(el.dataset.year);else expanded.delete(el.dataset.year);
 }
-// Motion-Primitives Accordion 同款高度 + 透明度过渡，保留原生 summary 键盘操作。
-const noteYearAnimations=new WeakMap();
+// 收集年份和日历卡片共用高度与透明度过渡。
+const disclosureBodyAnimations=new WeakMap();
+function animateDisclosureBody(content,expanded,prepare,finish,animate=true){
+  const height=content.getBoundingClientRect().height;
+  const opacity=height?Number(getComputedStyle(content).opacity):0;
+  const previous=disclosureBodyAnimations.get(content);
+  if(previous){previous.onfinish=null;previous.cancel();disclosureBodyAnimations.delete(content);}
+  prepare();
+  const settle=()=>{
+    content.style.removeProperty('overflow');
+    finish();
+  };
+  if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches||!content.animate){settle();return;}
+  content.style.overflow='hidden';
+  const animation=content.animate([
+    {height:height+'px',opacity},
+    {height:expanded?content.scrollHeight+'px':'0px',opacity:expanded?1:0}
+  ],{duration:250,easing:'cubic-bezier(.25,.1,.25,1)'});
+  disclosureBodyAnimations.set(content,animation);
+  animation.onfinish=()=>{
+    disclosureBodyAnimations.delete(content);
+    settle();
+  };
+}
+
 function toggleNoteYear(event,summary){
   event.preventDefault();
   const group=summary.parentElement;
   const content=group.querySelector('.note-year-months');
-  const previous=noteYearAnimations.get(group);
-  const expanding=!group.open||group.hasAttribute('data-closing');
-  const height=group.open?content.getBoundingClientRect().height:0;
-  const opacity=group.open?Number(getComputedStyle(content).opacity):0;
-  if(previous){previous.onfinish=null;previous.cancel();noteYearAnimations.delete(group);}
-  group.toggleAttribute('data-closing',!expanding);
-  group.open=true; // 收起动画完成前保留内容，避免原生 details 立即隐藏。
-  rememberNoteYear(group);
-  const finish=()=>{
-    group.open=expanding;
-    group.removeAttribute('data-closing');
-    content.style.removeProperty('overflow');
+  const expanded=!group.open||group.hasAttribute('data-closing');
+  animateDisclosureBody(content,expanded,()=>{
+    group.toggleAttribute('data-closing',!expanded);
+    group.open=true;
     rememberNoteYear(group);
-  };
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!content.animate){finish();return;}
-  const animation=content.animate([
-    {height:height+'px',opacity},
-    {height:expanding?content.scrollHeight+'px':'0px',opacity:expanding?1:0}
-  ],{duration:250,easing:'cubic-bezier(.25,.1,.25,1)'});
-  noteYearAnimations.set(group,animation);
-  content.style.overflow='hidden';
-  animation.onfinish=()=>{
-    finish();
-    noteYearAnimations.delete(group);
-  };
+  },()=>{
+    group.open=expanded;
+    group.removeAttribute('data-closing');
+    rememberNoteYear(group);
+  });
 }
 function renderNoteYearGroups(groups,keys,renderMonths){
   const years=new Map();
