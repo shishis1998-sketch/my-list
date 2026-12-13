@@ -6464,6 +6464,7 @@ html:has(#mediaSearchDrawer[open]){overflow:hidden;}
 .media-search-empty p{margin:0;color:var(--text-secondary);}
 #mediaSearchResults{list-style:none;padding:0 var(--sp-16);margin:0;}
 #mediaSearchResults li+li{border-top:1px solid var(--border-soft);}
+#mediaSearchResults mark.shl{color:var(--accent);font-weight:700;background:none;padding:0;}
 #mediaSearchResults .mrow::after{display:none;}
 #mediaSearchResults .mrow{
  display:block;width:100%;height:auto;min-height:54px;padding:var(--sp-8);
@@ -11341,9 +11342,9 @@ function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 
 // 搜索命中高亮：把 curSearch 命中的片段包 <mark class="shl">（不区分大小写）
 // 先在原文上定位命中，再分段转义，保证转义后的实体不会被误匹配
-function hl(s){
+function hl(s,search=curSearch){
   s=(s==null)?'':String(s);
-  const q=(curSearch||'').trim();
+  const q=(search||'').trim();
   if(!q||!s) return esc(s);
   const ls=s.toLowerCase(),lq=q.toLowerCase();
   let out='',i=0,idx;
@@ -16385,9 +16386,9 @@ function renderMediaSearch(){
     button.type='button';
     button.className='mrow';
     title.className='cname';
-    title.textContent=item.name;
+    title.innerHTML=hl(item.name,query);
     subtitle.className='csub';
-    subtitle.textContent=[item.year,item.creator].filter(Boolean).join(' · ');
+    subtitle.innerHTML=[esc(item.year),hl(item.creator,query)].filter(Boolean).join(' · ');
     button.append(title,subtitle);
     button.addEventListener('click',()=>{
       closeMediaSearch(false);
