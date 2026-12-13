@@ -1750,7 +1750,9 @@ body.cal-open .content{display:none!important;}
 .cal-day-card .cal-card-toggle{display:flex;align-items:center;min-width:0;
   gap:calc(var(--sp-20) - var(--cal-timeline-marker-size));}
 :root{--cal-timeline-marker-size:12px;}
-.cal-card-chevron{width:var(--cal-timeline-marker-size);height:var(--cal-timeline-marker-size);flex-shrink:0;color:var(--accent);
+.cal-card-chevron{--cal-card-chevron-size:16px;width:var(--cal-card-chevron-size);height:var(--cal-card-chevron-size);
+  margin-inline:calc((var(--cal-timeline-marker-size) - var(--cal-card-chevron-size)) / 2);
+  flex-shrink:0;color:var(--accent);
   transform:rotate(180deg);transition:transform 200ms cubic-bezier(.4,0,.2,1);}
 .cal-card-toggle[aria-expanded="true"] .cal-card-chevron{transform:rotate(0deg);}
 @media(prefers-reduced-motion:reduce){.cal-card-chevron{transition:none;}}
