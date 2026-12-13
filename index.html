@@ -66,6 +66,7 @@
      压到 16 以下。这里只兜下限——「大」档照样跟着 headline 一起变大。 */
   --fs-input:max(16px,var(--fs-headline));
   --lh-tight:1.3;--lh-normal:1.45;--lh-loose:1.6;
+  --status-tab-min-height:44px;
   /* === 12 级间距阶梯(按值命名,见 design.md)=== */
   --sp-2:2px;--sp-4:4px;--sp-6:6px;--sp-8:8px;--sp-10:10px;--sp-12:12px;
   --sp-14:14px;--sp-16:16px;--sp-20:20px;--sp-24:24px;
@@ -3720,7 +3721,7 @@ body.cal-open.cal-view-heat .main{overflow:visible;}
 :is(.catfrow,.hm-search-tabs)::-webkit-scrollbar{display:none;}
 :is(.catfrow,.hm-search-tabs) button{
   position:relative;display:inline-flex;align-items:center;justify-content:center;
-  min-height:44px;padding:var(--sp-8) var(--sp-4);box-sizing:border-box;
+  min-height:var(--status-tab-min-height);padding:var(--sp-8) var(--sp-4);box-sizing:border-box;
   border-radius:0;font-size:var(--fs-caption);font-weight:400;cursor:pointer;
   border:0;background:transparent;color:var(--text-secondary);
   font-family:var(--zh);white-space:nowrap;flex:1 0 auto;
@@ -6402,7 +6403,7 @@ html:has(.search-drawer[open]){overflow:hidden;}
 }
 @media(max-width:1024px), (pointer:coarse){
  :is(.search-drawer,#mediaSearchAddLayer){
-  inset:calc(var(--media-search-top,0px) + var(--sp-8)) 0 var(--kb,0px);
+  inset:calc(max(env(safe-area-inset-top), var(--media-search-top, calc(var(--status-tab-min-height) + 1px))) + var(--sp-8)) 0 var(--kb,0px);
   width:100%;height:auto;max-height:none;
  }
 }
@@ -6451,9 +6452,6 @@ html:has(.search-drawer[open]){overflow:hidden;}
 #hmSearchResults:has(.media-search-empty){display:flex;flex-direction:column;}
 #hmSearchResults .media-search-empty{flex:1;min-height:0;}
 @media(max-width:1024px), (pointer:coarse){
- #calSearchDrawer,#heatSearchDrawer{
-  inset-block-start:calc(env(safe-area-inset-top) + var(--sp-8));
- }
  #heatSearchDrawer .hm-search-months{
   grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));
  }
@@ -16288,7 +16286,8 @@ function toggleMediaMore(){
 }
 function syncMediaSearchTop(){
   const statusBar=document.getElementById('catfrow');
-  document.documentElement.style.setProperty('--media-search-top',statusBar.offsetHeight+'px');
+  const height=statusBar.offsetHeight;
+  if(height>0)document.documentElement.style.setProperty('--media-search-top',height+'px');
 }
 new ResizeObserver(syncMediaSearchTop).observe(document.getElementById('catfrow'));
 function showSearchDrawer(drawer,close){
