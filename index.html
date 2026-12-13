@@ -6425,7 +6425,7 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
  }
 }
 html:has(#mediaSearchDrawer[open]){overflow:hidden;}
-#mediaSearchDrawer{
+:is(#mediaSearchDrawer,#mediaSearchAddLayer){
  position:fixed;inset:auto 0 var(--kb,0px);box-sizing:border-box;
  width:min(100%,560px);max-width:100%;height:min(88dvh,760px);
  max-height:calc(100dvh - var(--kb,0px) - 12px);margin:0 auto;padding:0;
@@ -6433,15 +6433,21 @@ html:has(#mediaSearchDrawer[open]){overflow:hidden;}
  background:var(--surface);color:var(--text-primary);
 }
 @media(max-width:1024px), (pointer:coarse){
- #mediaSearchDrawer{
+ :is(#mediaSearchDrawer,#mediaSearchAddLayer){
   inset:calc(var(--media-search-top,0px) + var(--sp-8)) 0 var(--kb,0px);
   width:100%;height:auto;max-height:none;
  }
 }
-#mediaSearchDrawer[open]{animation:media-search-enter .24s cubic-bezier(.2,.8,.2,1) both;}
+:is(#mediaSearchDrawer,#mediaSearchAddLayer)[open]{animation:media-search-enter .24s cubic-bezier(.2,.8,.2,1);}
 #mediaSearchDrawer::backdrop{background:rgba(0,0,0,.32);}
 @keyframes media-search-enter{from{translate:0 100%;}to{translate:0 0;}}
-@media(prefers-reduced-motion:reduce){#mediaSearchDrawer[open]{animation:none;}}
+@media(prefers-reduced-motion:reduce){:is(#mediaSearchDrawer,#mediaSearchAddLayer)[open]{animation:none;}}
+#mediaSearchAddLayer::backdrop{background:rgba(0,0,0,.18);}
+#mediaSearchAddLayer #modal{position:absolute;inset:0;padding:0;background:transparent;animation:none;}
+#mediaSearchAddLayer #modal .mbox{
+ width:100%;max-width:none;height:100%;max-height:none;
+ border:0;border-radius:inherit;box-shadow:none;animation:none;
+}
 .media-search-panel{height:100%;display:flex;flex-direction:column;}
 #mediaSearchTitle{margin:0;}
 @media(min-width:1025px) and (not (pointer:coarse)){
@@ -7413,7 +7419,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <div class="tlsheet-headrow">
         <button type="button" class="tlsheet-action" autofocus onclick="closeMediaSearch()">取消</button>
         <h2 class="tlsheet-title" id="mediaSearchTitle">搜索书影</h2>
-        <button type="button" class="tlsheet-action" onclick="closeMediaSearch(false);openAdd()">添加</button>
+        <button type="button" id="mediaSearchAddButton" class="tlsheet-action" onclick="openMediaSearchAdd()">添加</button>
       </div>
     </header>
     <div class="media-search-content">
@@ -7567,6 +7573,8 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     </div>
   </div>
 </div>
+
+<dialog id="mediaSearchAddLayer" aria-labelledby="mtitle" oncancel="event.preventDefault();closeModal()"></dialog>
 
 <!-- ===== ADD/EDIT MODAL ===== -->
 <div class="moverlay" id="modal">
@@ -16317,7 +16325,7 @@ function toggleMediaMore(){
 }
 function syncMediaSearchTop(){
   const statusBar=document.getElementById('catfrow');
-  document.getElementById('mediaSearchDrawer').style.setProperty('--media-search-top',statusBar.offsetHeight+'px');
+  document.documentElement.style.setProperty('--media-search-top',statusBar.offsetHeight+'px');
 }
 new ResizeObserver(syncMediaSearchTop).observe(document.getElementById('catfrow'));
 function openMediaSearch(){
@@ -16333,11 +16341,21 @@ function openMediaSearch(){
   drawer.classList.add('open');
   backLayerOpenedNow(drawer.id);
 }
+function openMediaSearchAdd(){
+  const layer=document.getElementById('mediaSearchAddLayer');
+  if(layer.open)return;
+  layer.append(document.getElementById('modal'));
+  openAdd();
+  layer.showModal();
+  backLayerOpenedNow('modal');
+}
 function closeMediaSearch(restoreFocus=true){
   const drawer=document.getElementById('mediaSearchDrawer');
   if(!drawer.open)return;
   drawer.close();
   drawer.classList.remove('open');
+  const notification=drawer.querySelector('#toast');
+  if(notification)document.body.append(notification);
   if(restoreFocus){
     const trigger=isMobileLayout()?'mediaSearchToggle':null;
     const button=trigger?document.getElementById(trigger):document.querySelector('.desktop-media-search');
@@ -16909,7 +16927,9 @@ function openAdd(){
   document.getElementById('f-creator').value='';
   document.getElementById('f-score').value='';
   document.getElementById('modal').classList.add('open');
-  setTimeout(()=>document.getElementById('f-name').focus(),60);
+  setTimeout(()=>{
+    if(document.getElementById('modal').classList.contains('open'))document.getElementById('f-name').focus();
+  },60);
 }
 function openEdit(id){
   const item=data.find(d=>d.id===id); if(!item)return;
@@ -16926,7 +16946,17 @@ function openEdit(id){
   document.getElementById('f-score').value=item.score?String(item.score):'';
   document.getElementById('modal').classList.add('open');
 }
-function closeModal(){document.getElementById('modal').classList.remove('open');}
+function closeModal(){
+  const modal=document.getElementById('modal');
+  modal.classList.remove('open');
+  const layer=document.getElementById('mediaSearchAddLayer');
+  if(!layer.open)return;
+  const notification=layer.querySelector('#toast');
+  if(notification)document.getElementById('mediaSearchDrawer').append(notification);
+  layer.close();
+  layer.after(modal);
+  document.getElementById('mediaSearchAddButton').focus({preventScroll:true});
+}
 
 function saveRec(){
   const name=document.getElementById('f-name').value.trim();
@@ -16951,6 +16981,7 @@ function saveRec(){
   if(editId){const i=data.findIndex(d=>d.id===editId);if(i!==-1)data[i]={...data[i],...rec};toast('记录已更新','success');}
   else{data.unshift({id:uid(),tags:[],...rec});toast('已添加记录','success');}
   persist(); closeModal(); render();
+  if(document.getElementById('mediaSearchDrawer').open)renderMediaSearch();
   if(detailId) renderDetail();   // 详情页开着：就地刷新，不退回列表
 }
 
@@ -17853,6 +17884,8 @@ function trackToastLift(){
 }
 function toast(msg,hap='tap'){
   const el=document.getElementById('toast');
+  const layer=document.querySelector('#mediaSearchAddLayer[open]')||document.querySelector('#mediaSearchDrawer[open]');
+  if(layer&&el.parentElement!==layer)layer.append(el);
   document.getElementById('tmsg').textContent=msg;
   syncToastLift(el);
   el.classList.add('show'); clearTimeout(tt);
