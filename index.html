@@ -14228,6 +14228,23 @@ function seriesEpisodes(item){
     .sort((a,b)=>b.number-a.number);
 }
 
+function seriesRewatches(item){
+  return Array.isArray(item.series?.rewatches)
+    ?item.series.rewatches.filter(entry=>entry?.date)
+    :[];
+}
+
+function renderSeriesWatchHistory(item){
+  const entries=seriesRewatches(item).map(entry=>({...entry,label:'重看'}));
+  if(item.watchDate)entries.push({date:item.watchDate,startDate:item.startDate,label:'首次看完'});
+  entries.sort((a,b)=>b.date.localeCompare(a.date));
+  return entries.map(entry=>`<div class="series-row">
+    <span class="series-row-body"><strong>${entry.label}</strong>
+    ${entry.note?`<span class="series-row-note">${esc(entry.note)}</span>`:''}</span>
+    <time datetime="${esc(entry.date)}">${entry.startDate&&entry.startDate!==entry.date?`${esc(fmtWatchShort(entry.startDate))} – `:''}${esc(fmtWatchShort(entry.date))}</time>
+  </div>`).join('')||'<div class="dt-tl-empty">还没有观看记录</div>';
+}
+
 function renderSeriesRecords(item){
   const watched=seriesCount(item.series?.watched);
   const total=seriesCount(item.series?.total);
@@ -14245,6 +14262,10 @@ function renderSeriesRecords(item){
         <span class="series-head"><span>已看集数</span><span class="series-count">${total?`${watched} / ${total} 集`:watched?`已看 ${watched} 集 · 总集数待填`:'尚未填写'}</span></span>
         ${percent===null?'':`<span class="series-meter"><progress max="100" value="${percent}" aria-label="观看进度"></progress><span>${percent}%</span></span>`}
       </div>
+    </section>
+    <section class="dt-sec">
+      <h3 class="dt-seclbl series-label">观看记录</h3>
+      <div class="dt-card series-card">${renderSeriesWatchHistory(item)}</div>
     </section>
     <section class="dt-sec">
       <h3 class="dt-seclbl series-label">单集记录</h3>
@@ -14275,7 +14296,7 @@ function closeSeriesEditor(){
   target?.focus({preventScroll:true});
 }
 document.getElementById('seriesDialog').addEventListener('invalid',event=>{
-  event.target.closest('.series-editor-episode')?.setAttribute('open','');
+  event.target.closest('.series-editor-episode, .series-editor-rewatch')?.setAttribute('open','');
 },true);
 document.getElementById('seriesDialog').addEventListener('keydown',event=>{
   if(event.key==='Escape'){
@@ -14298,6 +14319,16 @@ function seriesEpisodeFields(entry,index){
     <summary>第 ${seriesCount(entry.number)} 集</summary>
     ${seriesEpisodeInputs(entry,index)}
     ${entry.draft?'<button type="button" class="dt-lnk" data-remove-series-draft>移除待添加记录</button>':''}
+  </details>`;
+}
+
+function seriesRewatchFields(entry,index,open=false){
+  return `<details class="series-editor-episode series-editor-rewatch" ${open?'open':''}>
+    <summary>${entry.date?`重看 · ${esc(fmtWatchShort(entry.date))}`:'新增重看'}</summary>
+    <div class="fg"><label for="rewatchStart${index}">开始日期（选填）</label><input id="rewatchStart${index}" name="rewatchStart" type="date" value="${esc(entry.startDate)}"></div>
+    <div class="fg"><label for="rewatchDate${index}">完成日期</label><input id="rewatchDate${index}" name="rewatchDate" type="date" value="${esc(entry.date)}" required></div>
+    <div class="fg"><label for="rewatchNote${index}">本次感想（选填）</label><textarea id="rewatchNote${index}" name="rewatchNote" rows="2">${esc(entry.note)}</textarea></div>
+    <button type="button" class="dt-lnk" data-remove-rewatch>移除这次重看</button>
   </details>`;
 }
 
@@ -14358,12 +14389,18 @@ function openSeriesEditor(){
   const editor=dialog.querySelector('form');
   const body=dialog.querySelector('.mbody');
   const originalEpisodes=seriesEpisodes(item);
+  const originalRewatches=seriesRewatches(item);
   let nextIndex=originalEpisodes.length;
+  let nextRewatchIndex=originalRewatches.length;
   body.innerHTML=`
     <section class="series-editor-section">
       <h3>观看进度</h3>
       <div class="fg"><label for="seriesWatched">已看集数</label><input id="seriesWatched" name="watched" type="number" inputmode="numeric" min="0" max="${Number.MAX_SAFE_INTEGER}" step="1" value="${seriesCount(item.series?.watched)}" required></div>
       <div class="fg"><label for="seriesTotal">总集数</label><input id="seriesTotal" name="total" type="number" inputmode="numeric" min="1" max="${Number.MAX_SAFE_INTEGER}" step="1" value="${seriesCount(item.series?.total)||''}" placeholder="可留空"></div>
+    </section>
+    <section class="series-editor-section">
+      <div class="dt-seclbl-row"><h3>观看记录</h3><button type="button" class="dt-lnk series-add-rewatch">＋ 记一次重看</button></div>
+      <div class="series-edit-rewatches">${originalRewatches.map((entry,index)=>seriesRewatchFields(entry,index)).join('')}</div>
     </section>
     <section class="series-editor-section">
       <div class="dt-seclbl-row"><h3>单集记录</h3><button type="button" class="dt-lnk series-add-episode">＋ 记一集</button></div>
@@ -14377,6 +14414,12 @@ function openSeriesEditor(){
   }
   editor.oninput=clearSeriesError;
   const list=editor.querySelector('.series-edit-episodes');
+  const rewatchesList=editor.querySelector('.series-edit-rewatches');
+  const addRewatch=editor.querySelector('.series-add-rewatch');
+  addRewatch.onclick=()=>{
+    rewatchesList.insertAdjacentHTML('beforeend',seriesRewatchFields({date:today()},nextRewatchIndex++,true));
+    rewatchesList.lastElementChild.querySelector('[name="rewatchDate"]').focus();
+  };
   editor.querySelector('.series-add-episode').onclick=()=>{
     openSeriesEpisodeEditor(editor,list,draft=>{
       clearSeriesError();
@@ -14384,6 +14427,13 @@ function openSeriesEditor(){
     });
   };
   editor.onclick=event=>{
+    const removeRewatch=event.target.closest('[data-remove-rewatch]');
+    if(removeRewatch){
+      clearSeriesError();
+      removeRewatch.closest('.series-editor-rewatch').remove();
+      addRewatch.focus({preventScroll:true});
+      return;
+    }
     const remove=event.target.closest('[data-remove-series-draft]');
     if(!remove)return;
     clearSeriesError();
@@ -14416,7 +14466,14 @@ function openSeriesEditor(){
         note:row.querySelector('[name="note"]').value.trim()});
     }
     if(total&&watched>total){fail(editor.elements.total,'总集数不能小于已看集数');return;}
-    current.series={...current.series,watched,total:total||null,episodes};
+    const rewatches=[];
+    for(const row of rewatchesList.children){
+      const startInput=row.querySelector('[name="rewatchStart"]');
+      const date=row.querySelector('[name="rewatchDate"]').value;
+      if(startInput.value&&startInput.value>date){fail(startInput,'开始日期不能晚于完成日期');return;}
+      rewatches.push({startDate:startInput.value,date,note:row.querySelector('[name="rewatchNote"]').value.trim()});
+    }
+    current.series={...current.series,watched,total:total||null,episodes,rewatches};
     touchRec(current);
     persist();
     render();
