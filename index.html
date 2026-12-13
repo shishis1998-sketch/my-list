@@ -7427,7 +7427,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     <div class="media-search-content">
       <div class="media-search-empty"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
         <strong id="mediaSearchMessage">搜索条目</strong>
-        <p id="mediaSearchHint">输入名称、作者或标签，查找已收录的条目。</p>
+        <p id="mediaSearchHint">输入名称或作者，查找已收录的条目。</p>
       </div>
       <ul id="mediaSearchResults" aria-label="搜索结果" hidden></ul>
       <span class="media-search-status" role="status" id="mediaSearchStatus"></span>
@@ -12974,9 +12974,7 @@ function filtered(search=curSearch){
   }
   if(curFilterTags.length) L=L.filter(d=>{const tg=d.tags||[];return curFilterTags.every(t=>tg.includes(t));});
   if(search){const q=search.toLowerCase();L=L.filter(d=>
-    d.name.toLowerCase().includes(q)||(d.creator||'').toLowerCase().includes(q)||
-    (d.note||'').toLowerCase().includes(q)||peopleText(d.people).toLowerCase().includes(q)||
-    (d.tags||[]).some(t=>t.toLowerCase().includes(q)));
+    d.name.toLowerCase().includes(q)||(d.creator||'').toLowerCase().includes(q));
   }
   L.sort((a,b)=>{
     if(sort==='upd-desc')  return updatedAtOf(b)-updatedAtOf(a);
@@ -16401,7 +16399,7 @@ function renderMediaSearch(){
   results.hidden=!matches.length;
   document.querySelector('#mediaSearchDrawer .media-search-empty').hidden=!!matches.length;
   document.getElementById('mediaSearchMessage').textContent=query?'没有找到匹配的条目':'搜索条目';
-  document.getElementById('mediaSearchHint').textContent=query?'试试其他关键词，或检查当前筛选条件。':'输入名称、作者或标签，查找已收录的条目。';
+  document.getElementById('mediaSearchHint').textContent=query?'试试其他关键词，或检查当前筛选条件。':'输入名称或作者，查找已收录的条目。';
   document.getElementById('mediaSearchStatus').textContent=query?'找到 '+matches.length+' 条记录':'';
   setSearchResultFeedback(input,query,matches.length);
   results.parentElement.scrollTop=0;
