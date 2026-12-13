@@ -1742,9 +1742,11 @@ body.cal-open .content{display:none!important;}
 .cal-card{background:var(--surface);border:none;border-radius:var(--rxl);overflow:hidden;margin-bottom:var(--sp-12);
   max-height:100%;display:flex;flex-direction:column;contain:layout paint;}   /* 卡片作固定圆角框，内容多时由内部时间线滚动（下），四角圆角始终保留；contain 隔离回流，收起时更顺 */
 .cal-day-card-header{display:flex;align-items:center;justify-content:space-between;
-  gap:var(--sp-8);padding:var(--sp-12) var(--cal-day-inset);}
+  gap:var(--sp-8);padding:var(--sp-12) var(--cal-day-inset);cursor:pointer;}
 .cal-card-date{font-size:var(--fs-headline);font-weight:700;color:var(--accent);
   letter-spacing:.02em;white-space:nowrap;}
+.cal-card-toggle{background:none;border:0;padding:0;text-align:left;font-family:inherit;cursor:pointer;}
+.cal-card-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 /* 日期、筛选和时间线共用卡片的左右留白。 */
 .cal-day-card{--cal-day-inset:22px;
   margin:0 var(--sp-14) var(--sp-12);}
@@ -1816,17 +1818,12 @@ body.cal-open .content{display:none!important;}
    （一事一行会排成一道楼梯，七天各占一行，反而看不出「一周」）。 */
 .cw-card{flex:0 0 auto;background:var(--surface);border:none;
   border-radius:var(--rxl);margin:0 var(--sp-14) var(--sp-12);overflow:hidden;}
-/* 标题栏：整条不再是一颗大按钮了——右端要放 ‹ › 切周，按钮不能套按钮。
-   现在是一行 flex：标题（占满剩余宽，点它收起/展开）+ ‹ + › + 展开箭头。
-   上下内边距 12、左右 14 一点没动，和「当天」卡的标题栏还是同一条线上 */
+/* 周标题两侧的按钮切周，标题及横条空白处开合卡片。 */
 .cw-hd{width:100%;display:flex;align-items:center;gap:var(--sp-2);
-  padding:var(--sp-12) var(--sp-14);font-family:var(--zh);text-align:left;}
-/* 周标题由上一周/下一周按钮夹在两侧，右端保留收起/展开按钮。 */
+  padding:var(--sp-12) var(--sp-14);font-family:var(--zh);text-align:left;cursor:pointer;}
 .cw-hd-t{flex:0 1 auto;min-width:0;font-size:var(--fs-headline);font-weight:700;color:var(--accent);
-  background:none;border:0;padding:0;text-align:left;font-family:var(--zh);cursor:pointer;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-/* ‹ › 切上一周/下一周。字形和顶上「‹ 2026 年 8 月 ›」那对是同一副，颜色也同为主题色；
-   26 见方是点按面积（字形本身 16），和展开箭头同高，一行三颗中线对齐。 */
+/* ‹ › 切上一周/下一周，沿用月份栏的箭头。 */
 .cw-nav{flex-shrink:0;width:26px;height:26px;padding:0;border:0;background:none;
   border-radius:var(--r);display:inline-flex;align-items:center;justify-content:center;
   font-size:16px;line-height:1;color:var(--accent);cursor:pointer;transition:background .15s;}
@@ -1841,14 +1838,6 @@ body.cal-open .content{display:none!important;}
   :is(.cw-nav,.cal-todaybtn).cal-tap-feedback{animation-name:cal-button-color;}
 }
 @keyframes cal-button-color{0%,55%{background:var(--accent-light);}100%{background:transparent;}}
-/* 展开箭头也裹进一颗 26 见方的按钮里（原先是条上的裸图标），右边负 5 是把它退回原位：
-   图标 16 居中在 26 里会往左缩 5，而「当天」卡的箭头还在老地方，差这 5px 两张卡就错开了 */
-.cw-hd-x{flex-shrink:0;width:26px;height:26px;margin-left:auto;margin-right:-5px;padding:0;border:0;background:none;
-  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
-.cw-hd-x .cw-chev{margin-left:0;}
-.cw-chev{width:16px;height:16px;color:var(--text-muted);flex-shrink:0;margin-left:auto;transition:transform .2s;}
-.cw-card.closed .cw-chev{transform:rotate(-90deg);}
-.cw-card.closed .cw-body{display:none;}
 /* 左右 10 = 月历卡 .cal-scroll 的左右内边距：两张卡外边距同为 14，内边距也取齐，
    这一格七列才和上面月历的七列同起同止（列宽 50、列缝 2 都对得上）。 */
 .cw-body{padding:0 var(--sp-10) var(--sp-14);}
@@ -7159,13 +7148,13 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
           <div class="cal-weekcell">日</div>
         </div>
         <div class="cal-gridclip" id="calGridClip"><div class="cal-grid" id="calGrid"></div><i class="cal-fade top" id="calFadeTop"></i><i class="cal-fade bot" id="calFadeBot"></i></div>
-        <div class="cal-grabrow" id="calGrabRow" role="button" tabindex="0" aria-expanded="true" aria-label="上拖收起日历，下拖展开"><span class="cal-grab-bar"></span></div>
+        <div class="cal-grabrow" id="calGrabRow" role="button" tabindex="0" aria-controls="calGridClip" aria-expanded="false" aria-label="上拖收起日历，下拖展开"><span class="cal-grab-bar"></span></div>
       </div>
       </div><!-- /.cal-month-panel -->
       <div class="cal-records-pane">
       <section class="cal-card cal-day-card" id="calDayCard" aria-labelledby="calDetailTitle" hidden>
         <header class="cal-day-card-header">
-          <div class="cal-card-date" id="calDetailTitle"></div>
+          <button type="button" class="cal-card-date cal-card-toggle" id="calDetailTitle" aria-controls="calDetailList" aria-expanded="true"></button>
           <div class="cal-day-filters" id="calDayFilters" role="group" aria-label="日期记录筛选">
             <button type="button" data-filter="all" aria-pressed="true">全部</button>
             <button type="button" data-filter="current" aria-pressed="false">今日</button>
@@ -7176,14 +7165,14 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       </section>
       <section class="cal-card cal-day-card cal-food-card" id="calFoodCard" aria-labelledby="calFoodTitle" hidden>
         <header class="cal-day-card-header">
-          <div class="cal-card-date" id="calFoodTitle">今天吃了什么</div>
+          <button type="button" class="cal-card-date cal-card-toggle" id="calFoodTitle" aria-controls="calFoodBody" aria-expanded="true">今天吃了什么</button>
           <div class="cal-day-filters" id="calFoodFilters" role="group" aria-label="食记日期筛选">
             <button type="button" data-filter="all" aria-pressed="true">全部</button>
             <button type="button" data-filter="current" aria-pressed="false">今日</button>
             <button type="button" data-filter="history" aria-pressed="false">那年今日</button>
           </div>
         </header>
-        <div class="cal-tl">
+        <div class="cal-tl" id="calFoodBody">
           <div id="calFoodList"></div>
           <button type="button" class="cal-food-add" id="calFoodAdd" onclick="openFoodEntry()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>添加
@@ -18357,6 +18346,7 @@ bindCalendarMonthSwipe(
     for(const el of kids)el.style.setProperty('--p',p);
     grab.classList.toggle('cal-grab-on',p>0.98);
     grab.setAttribute('aria-expanded',String(p<0.5));};
+  writeP(1);
   // 拖动按帧节流：一帧只写一次 --p，避免同一帧多次改高度反复回流（卡顿主因）
   const schedule=p=>{pendingP=p;if(!rafId)rafId=requestAnimationFrame(()=>{rafId=0;if(pendingP!=null){writeP(pendingP);pendingP=null;}});};
   function snap(to){
@@ -18673,6 +18663,7 @@ function jumpCalSearch(dateStr,query=document.getElementById('calSearchInput')?.
   closeCalSearch();
   if(isFood&&calFoodFilter==='history')calFoodFilter='current';
   openCalDay(dateStr);
+  setCalCardExpanded(document.getElementById(isFood?'calFoodTitle':'calDetailTitle'),true);
   if(isFood){
     const panel=document.getElementById('calMonthPanel');
     const card=document.getElementById('calFoodCard');
@@ -19199,10 +19190,8 @@ function calCurTail(r){
 // 起点 = 它那一天的列左边，宽 = max(真实跨度, 名字撑开的宽)。名字比跨度长时块会
 // 伸出真实结束日——一周概览要的是「一眼认出是什么事」，精确到哪天点进那天看。
 const CW_OPEN_KEY='my_list_cal_week_open';
-const CW_CHEV='<svg class="app-chevron cw-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"'+
-  ' stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
 const CW_WK=['一','二','三','四','五','六','日'];
-let calWeekOpen=localStorage.getItem(CW_OPEN_KEY)!=='0';
+let calWeekOpen=localStorage.getItem(CW_OPEN_KEY)==='1';
 let cwShownWeek='';                     // 已经画出来的那一周（周一那天），周没变就不重画
 // 摆块得按像素量宽度，可这张卡有好几种「画得出、量不到」的时候：经期/标签视图把整列
 // 日历隐了（#calViewCalendar 挂 display:none）、搜索态把卡片藏了、卡片自己收起着。
@@ -19274,7 +19263,6 @@ function renderWeekCard(force){
   const cols=days.map(ds=>{const dt=new Date(ds+'T00:00:00');
     return `<div class="cw-gh${ds===today?' today':''}"><span class="w">${CW_WK[(dt.getDay()+6)%7]}</span>`+
            `<span class="d">${dt.getDate()}</span></div>`;}).join('');
-  card.className='cw-card'+(calWeekOpen?'':' closed');
   // 标题：选中日就在本周就写「本周」，翻到别的周写这一年的第几周（第 34 周这样）。
   // 跨年那一周 ISO 会整周算给相邻的年，年份跟眼前看的这个月对不上时就一起写出来：
   // 站在 2027 年 1 月 1 日上，光写「第 53 周」没头没脑，写「2026 年第 53 周」才说得通。
@@ -19285,11 +19273,10 @@ function renderWeekCard(force){
   card.innerHTML=
     `<div class="cw-hd">`+
     `<button type="button" class="cw-nav" onclick="calWeekStep(-1)" aria-label="上一周"><svg class="app-chevron nav-chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>`+
-    `<button type="button" class="cw-hd-t" onclick="toggleWeekCard()">${days.includes(today)?'本周':wkTxt}</button>`+
+    `<button type="button" class="cw-hd-t cal-card-toggle" onclick="toggleWeekCard()" aria-controls="calWeekBody" aria-expanded="${calWeekOpen}">${days.includes(today)?'本周':wkTxt}</button>`+
     `<button type="button" class="cw-nav" onclick="calWeekStep(1)" aria-label="下一周"><svg class="app-chevron nav-chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>`+
-    `<button type="button" class="cw-hd-x" onclick="toggleWeekCard()" aria-label="收起或展开">${CW_CHEV}</button>`+
     `</div>`+
-    `<div class="cw-body"><div class="cw-cols">${cols}</div><div class="cw-pills" id="calWeekPills"></div></div>`;
+    `<div class="cw-body" id="calWeekBody"${calWeekOpen?'':' hidden'}><div class="cw-cols">${cols}</div><div class="cw-pills" id="calWeekPills"></div></div>`;
   layoutWeekPills(days);
 }
 // 摆块：先量名字撑开要多宽，再一行一行地塞（塞得下就同一行，塞不下开新行）
@@ -19393,22 +19380,41 @@ function toggleWeekCard(){
   if(!card)return;
   calWeekOpen=!calWeekOpen;
   try{localStorage.setItem(CW_OPEN_KEY,calWeekOpen?'1':'0');}catch(_){}
-  card.classList.toggle('closed',!calWeekOpen);
+  setCalCardExpanded(card.querySelector('.cal-card-toggle'),calWeekOpen);
   if(calWeekOpen)layoutWeekPills();           // 收起时量不到宽度，展开这一下才摆得出来
 }
+
+function setCalCardExpanded(button,expanded){
+  button.setAttribute('aria-expanded',String(expanded));
+  document.getElementById(button.getAttribute('aria-controls')).hidden=!expanded;
+}
+
+document.querySelector('.cal-records-pane').addEventListener('click',event=>{
+  const header=event.target.closest('.cal-day-card-header,.cw-hd');
+  if(header&&!event.target.closest('button'))header.querySelector('.cal-card-toggle').click();
+});
+document.querySelectorAll('.cal-day-card-header .cal-card-toggle').forEach(button=>{
+  button.addEventListener('click',()=>{
+    setCalCardExpanded(button,button.getAttribute('aria-expanded')!=='true');
+  });
+});
 
 let calDayFilter='all';
 let calFoodFilter='all';
 let calDetailResize=null;
 document.getElementById('calFoodFilters').addEventListener('click',event=>{
   const button=event.target.closest('button[data-filter]');
-  if(!button||button.dataset.filter===calFoodFilter)return;
+  if(!button)return;
+  setCalCardExpanded(document.getElementById('calFoodTitle'),true);
+  if(button.dataset.filter===calFoodFilter)return;
   calFoodFilter=button.dataset.filter;
   renderCalFoodCard();
 });
 document.getElementById('calDayFilters').addEventListener('click',event=>{
   const button=event.target.closest('button[data-filter]');
-  if(!button||button.dataset.filter===calDayFilter)return;
+  if(!button)return;
+  setCalCardExpanded(document.getElementById('calDetailTitle'),true);
+  if(button.dataset.filter===calDayFilter)return;
   calDayFilter=button.dataset.filter;
   renderCalDetail(true);
 });
