@@ -1203,16 +1203,16 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;}
   /* z-index 120：详情页打开时底栏被提到 115（见 body.detail-open 那条），
      不越过它的话，从详情页点出来的这张面板底部「取消 / 保存」会被底栏盖住。
      同 #icsColorModal 的处理。 */
-  :is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal).moverlay{z-index:120;align-items:flex-end;justify-content:center;padding-bottom:0;}
-  :is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal).moverlay.open .mbox{animation:mboxSheetUp var(--nav-dur) var(--nav-ease);}
-  :is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .mbox{
+  :is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal).moverlay{z-index:120;align-items:flex-end;justify-content:center;padding-bottom:0;}
+  :is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal).moverlay.open .mbox{animation:mboxSheetUp var(--nav-dur) var(--nav-ease);}
+  :is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .mbox{
     width:100%;max-width:100%;height:70vh;max-height:70vh;min-height:0;
     border-radius:var(--rxl) var(--rxl) 0 0;
     box-shadow:0 -4px 24px rgba(0,0,0,.18);
     transform:translateZ(0);            /* 同 #noteModal：安卓 Chrome 的圆角裁剪 */
   }
   /* 抽屉顶部小抓手；贴底的面板不需要给刘海让位，把通用规则那份 padding-top 收回来 */
-  :is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-head{position:relative;}
+  :is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-head{position:relative;}
 
   /* 编辑笔记弹窗：改成从底部升起的抽屉，约占 2/3 屏（不满屏） */
   /* padding-bottom:0 覆盖下方为导航条留白的通用规则，让抽屉真正贴到屏幕底边，不悬空 */
@@ -2400,13 +2400,13 @@ body.cal-open .content{display:none!important;}
 .tlsheet-grip{width:34px;height:4px;border-radius:2px;background:var(--on-accent-faint);margin:0 auto 4px;}
 .tlsheet-title{font-size:var(--fs-headline);font-weight:700;color:var(--on-accent);line-height:1.4;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-:is(#tlSheet,.search-drawer) .tlsheet-head,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-head{background:var(--surface);padding:7px 16px 12px;border-bottom:1px solid var(--border-soft);}
-:is(#tlSheet,.search-drawer) .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-grip{width:36px;height:4px;margin:0 auto 8px;background:rgba(86,86,90,.34);
+:is(#tlSheet,.search-drawer) .tlsheet-head,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-head{background:var(--surface);padding:7px 16px 12px;border-bottom:1px solid var(--border-soft);}
+:is(#tlSheet,.search-drawer) .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-grip{width:36px;height:4px;margin:0 auto 8px;background:rgba(86,86,90,.34);
   transition:background .14s ease,transform .14s ease;}
-:is(#tlSheet,.search-drawer) .tlsheet-head:active .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-head:active .tlsheet-grip,
-:is(#tlSheet,.search-drawer).dragging .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .mbox.dragging .tlsheet-grip{background:var(--accent);transform:scaleX(1.08);}
-:is(#tlSheet,.search-drawer) .tlsheet-headrow,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-headrow{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;gap:8px;}
-:is(#tlSheet,.search-drawer) .tlsheet-title,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-title{min-width:0;text-align:center;color:var(--text-primary);}
+:is(#tlSheet,.search-drawer) .tlsheet-head:active .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-head:active .tlsheet-grip,
+:is(#tlSheet,.search-drawer).dragging .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .mbox.dragging .tlsheet-grip{background:var(--accent);transform:scaleX(1.08);}
+:is(#tlSheet,.search-drawer) .tlsheet-headrow,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-headrow{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;gap:8px;}
+:is(#tlSheet,.search-drawer) .tlsheet-title,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-title{min-width:0;text-align:center;color:var(--text-primary);}
 .tlsheet-action{height:36px;padding:0 14px;border:0;border-radius:18px;background:rgba(118,118,128,.08);
   color:var(--text-primary);font:inherit;font-size:var(--fs-body);font-weight:600;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;transition:background .12s,transform .12s;}
@@ -5618,21 +5618,21 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 
 
 /* ADD/EDIT 记录抽屉：与时间线章节编辑统一顶部操作栏和高度 */
-:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .mbox{height:70vh;max-height:70vh;min-height:0;background:var(--bg);}
+:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .mbox{height:70vh;max-height:70vh;min-height:0;background:var(--bg);}
 
 
 /* 概览编辑抽屉：背景与编辑经期一致（--bg 灰底），表单控件继续保持白色 surface。 */
-:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-head{background:var(--bg);}
+:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-head{background:var(--bg);}
 /* 记录表单：每行左侧标签、右侧输入区，日期和长文本也保留可用宽度。 */
 #modal .frow2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-12);}
 #modal .fg{display:grid;gap:var(--sp-4);min-width:0;}
-#timeModal .time-edit-row,:is(#seriesDialog,#seriesEpisodeDialog) .fg,#noteModal .fg{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:var(--sp-12);}
-#modal .fg>label,#timeModal .time-edit-row>label,:is(#seriesDialog,#seriesEpisodeDialog) .fg>label,#noteModal .fg>label{margin:0;}
-#modal .fg>label,#timeModal .time-edit-row>label,:is(#seriesDialog,#seriesEpisodeDialog) .fg>label,#noteModal .fg>label,
+#timeModal .time-edit-row,:is(#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog) .fg,#noteModal .fg{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:var(--sp-12);}
+#modal .fg>label,#timeModal .time-edit-row>label,:is(#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog) .fg>label,#noteModal .fg>label{margin:0;}
+#modal .fg>label,#timeModal .time-edit-row>label,:is(#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog) .fg>label,#noteModal .fg>label,
 #diary-block-editor :is(.diary-block-title,.diary-read-heading){
   letter-spacing:0;line-height:var(--lh-normal);font-size:var(--fs-input);font-weight:600;color:var(--text-secondary);
 }
-#modal .fg>input,#modal .fg>select,#timeModal .time-edit-row>input,:is(#seriesDialog,#seriesEpisodeDialog) .fg>:is(input,textarea),#noteModal .fg>input,#noteModal .fg>select,#noteModal .fg>textarea{min-width:0;width:100%;box-sizing:border-box;}
+#modal .fg>input,#modal .fg>select,#timeModal .time-edit-row>input,:is(#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog) .fg>:is(input,textarea),#noteModal .fg>input,#noteModal .fg>select,#noteModal .fg>textarea{min-width:0;width:100%;box-sizing:border-box;}
 #recordTagsModal .mbox{height:auto;max-height:min(70vh,100%);}
 #recordTagsModal .mbody{flex:0 1 auto;min-height:0;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));}
 #recordTagsModal .record-tags-row{margin:0;}
@@ -5881,11 +5881,11 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
 .people-more-item.menu-action-pending{pointer-events:none;}
 
 /* 独立时间编辑：三行表单，沿用记录编辑的取消 / 完成操作栏。 */
-:is(#timeModal,#seriesDialog,#seriesEpisodeDialog) .mbox{height:auto;max-height:min(70vh,100%);}
-:is(#timeModal,#seriesDialog,#seriesEpisodeDialog) .mbody{flex:0 1 auto;min-height:0;padding-bottom:calc(var(--sp-24) + env(safe-area-inset-bottom,0px));}
+:is(#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog) .mbox{height:auto;max-height:min(70vh,100%);}
+:is(#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog) .mbody{flex:0 1 auto;min-height:0;padding-bottom:calc(var(--sp-24) + env(safe-area-inset-bottom,0px));}
 #timeModal .time-edit-row{min-height:44px;}
 #seriesDialog .mbox{height:min(70vh,100%);}
-#seriesEpisodeDialog.moverlay{z-index:122;}
+:is(#seriesEpisodeDialog,#seriesRewatchDialog).moverlay{z-index:122;}
 #seriesDialog .tlsheet-head{flex:none;}
 #seriesDialog .mbody{flex:1 1 auto;}
 .series-editor-section + .series-editor-section{margin-top:var(--sp-16);}
@@ -6235,12 +6235,12 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
   }
 
   .moverlay,
-  :is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal,#noteModal,#noteTagPicker,#calNotePreviewModal,
+  :is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal,#noteModal,#noteTagPicker,#calNotePreviewModal,
       #icsColorModal,#icsDelModal,#trashModal,#syncModal).moverlay{
     align-items:center;justify-content:center;padding:var(--sp-24);
   }
   .moverlay.open .mbox,
-  :is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal,#noteModal,#noteTagPicker,#calNotePreviewModal,
+  :is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal,#noteModal,#noteTagPicker,#calNotePreviewModal,
       #icsColorModal,#icsDelModal,#trashModal,#syncModal).moverlay.open .mbox{
     animation:desktopModalIn var(--nav-dur) var(--nav-ease);
   }
@@ -6253,7 +6253,7 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
   :is(#catmodal,#nsubModal,#tagMgrModal,#icsColorModal,#icsDelModal,#trashModal) .mbox{
     width:min(100%,620px);max-width:620px;
   }
-  :is(#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal,#tlEditModal) .mbox{width:min(100%,600px);max-width:600px;}
+  :is(#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal,#tlEditModal) .mbox{width:min(100%,600px);max-width:600px;}
   #calNotePreviewModal:not(.food-actions) .mbox{width:min(100%,640px);max-width:640px;}
   #noteTagPicker .mbox{
     width:min(100%,620px);max-width:620px;height:auto;max-height:min(68vh,560px);
@@ -6261,10 +6261,10 @@ body.cal-open.cal-view-food #foodAddBtn{display:grid;}
   }
 
   /* 电脑端没有下拉关闭手势，去掉所有抽屉抓手。 */
-  :is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-grip,
+  :is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-grip,
   :is(#noteModal,#noteTagPicker,#calNotePreviewModal,#icsColorModal,#icsDelModal) .mhdr::before,
   .tlsheet-grip,.mfsheet-grip,.pv-sheet-grab,#syncModal .sync-grip{display:none;}
-  :is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#recordTagsModal) .tlsheet-head,
+  :is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-head,
   :is(#noteModal,#noteTagPicker,#calNotePreviewModal,#icsColorModal,#icsDelModal) .mhdr{
     cursor:default;touch-action:auto;
   }
@@ -8082,6 +8082,19 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <div class="tlsheet-headrow">
         <button type="button" class="tlsheet-action" onclick="closeSeriesEpisodeEditor()">取消</button>
         <div class="tlsheet-title" id="seriesEpisodeDialogTitle">记一集</div>
+        <button type="submit" class="tlsheet-action">保存</button>
+      </div>
+    </div>
+    <div class="mbody"></div>
+  </form>
+</div>
+<div class="moverlay" id="seriesRewatchDialog" onclick="if(event.target===this)closeSeriesRewatchEditor()">
+  <form class="mbox" role="dialog" aria-modal="true" aria-labelledby="seriesRewatchDialogTitle">
+    <div class="tlsheet-head">
+      <div class="tlsheet-grip"></div>
+      <div class="tlsheet-headrow">
+        <button type="button" class="tlsheet-action" onclick="closeSeriesRewatchEditor()">取消</button>
+        <div class="tlsheet-title" id="seriesRewatchDialogTitle">记一次重看</div>
         <button type="submit" class="tlsheet-action">保存</button>
       </div>
     </div>
@@ -13194,6 +13207,7 @@ const BACK_LAYERS=[
   {id:'timeModal',          cls:'open', close:()=>closeTimeEditor()},
   {id:'seriesDialog',       cls:'open', close:()=>closeSeriesEditor()},
   {id:'seriesEpisodeDialog',cls:'open', close:()=>closeSeriesEpisodeEditor()},
+  {id:'seriesRewatchDialog',cls:'open', close:()=>closeSeriesRewatchEditor()},
   {id:'modal',              cls:'open', close:()=>closeModal()},
   {id:'recordTagsModal',    cls:'open', close:()=>closeRecordTagsEditor()},
   {id:'noteSheet',          cls:'show', close:()=>closeNoteSheet()},
@@ -14290,13 +14304,14 @@ function closeSeriesEditor(){
   const dialog=document.getElementById('seriesDialog');
   if(!dialog.classList.contains('open'))return;
   closeSeriesEpisodeEditor();
+  closeSeriesRewatchEditor();
   dialog.classList.remove('open');
   const target=seriesEditorTrigger?.isConnected?seriesEditorTrigger:document.querySelector('#dtBody .series-edit-fab');
   seriesEditorTrigger=null;
   target?.focus({preventScroll:true});
 }
 document.getElementById('seriesDialog').addEventListener('invalid',event=>{
-  event.target.closest('.series-editor-episode, .series-editor-rewatch')?.setAttribute('open','');
+  event.target.closest('.series-editor-episode')?.setAttribute('open','');
 },true);
 document.getElementById('seriesDialog').addEventListener('keydown',event=>{
   if(event.key==='Escape'){
@@ -14322,14 +14337,58 @@ function seriesEpisodeFields(entry,index){
   </details>`;
 }
 
-function seriesRewatchFields(entry,index,open=false){
-  return `<details class="series-editor-episode series-editor-rewatch" ${open?'open':''}>
-    <summary>${entry.date?`重看 · ${esc(fmtWatchShort(entry.date))}`:'新增重看'}</summary>
-    <div class="fg"><label for="rewatchStart${index}">开始日期（选填）</label><input id="rewatchStart${index}" name="rewatchStart" type="date" value="${esc(entry.startDate)}"></div>
-    <div class="fg"><label for="rewatchDate${index}">完成日期</label><input id="rewatchDate${index}" name="rewatchDate" type="date" value="${esc(entry.date)}" required></div>
-    <div class="fg"><label for="rewatchNote${index}">本次感想（选填）</label><textarea id="rewatchNote${index}" name="rewatchNote" rows="2">${esc(entry.note)}</textarea></div>
-    <button type="button" class="dt-lnk" data-remove-rewatch>移除这次重看</button>
-  </details>`;
+let seriesRewatchTrigger=null;
+function closeSeriesRewatchEditor(){
+  const dialog=document.getElementById('seriesRewatchDialog');
+  if(!dialog.classList.contains('open'))return;
+  dialog.classList.remove('open');
+  const parent=document.querySelector('#seriesDialog form');
+  parent.inert=false;
+  const target=seriesRewatchTrigger?.isConnected?seriesRewatchTrigger:parent.querySelector('.series-add-rewatch');
+  seriesRewatchTrigger=null;
+  target?.focus({preventScroll:true});
+}
+
+document.getElementById('seriesRewatchDialog').addEventListener('keydown',event=>{
+  if(event.key==='Escape'){
+    event.preventDefault();
+    event.stopPropagation();
+    closeSeriesRewatchEditor();
+  }
+});
+
+function openSeriesRewatchEditor(parent,trigger,entry,onSave,onRemove){
+  const dialog=document.getElementById('seriesRewatchDialog');
+  const editor=dialog.querySelector('form');
+  dialog.querySelector('.tlsheet-title').textContent=entry?'编辑重看记录':'记一次重看';
+  editor.querySelector('.mbody').innerHTML=`
+    <div class="fg"><label for="rewatchStart">开始日期（选填）</label><input id="rewatchStart" name="startDate" type="date" value="${esc(entry?.startDate)}"></div>
+    <div class="fg"><label for="rewatchDate">完成日期</label><input id="rewatchDate" name="date" type="date" value="${esc(entry?.date||today())}" required></div>
+    <div class="fg"><label for="rewatchNote">本次感想（选填）</label><textarea id="rewatchNote" name="note" rows="2">${esc(entry?.note)}</textarea></div>
+    ${entry?'<button type="button" class="dt-lnk series-remove-rewatch">移除这次重看</button>':''}`;
+  const start=editor.elements.startDate;
+  editor.oninput=()=>start.setCustomValidity('');
+  if(entry)editor.querySelector('.series-remove-rewatch').onclick=()=>{
+    onRemove();
+    closeSeriesRewatchEditor();
+  };
+  editor.onsubmit=event=>{
+    event.preventDefault();
+    const date=editor.elements.date.value;
+    if(start.value&&start.value>date){
+      start.setCustomValidity('开始日期不能晚于完成日期');
+      start.reportValidity();
+      return;
+    }
+    onSave({...entry,startDate:start.value,date,note:editor.elements.note.value.trim()});
+    closeSeriesRewatchEditor();
+  };
+  seriesRewatchTrigger=trigger;
+  parent.inert=true;
+  dialog.classList.add('open');
+  bindSheetDrag(editor,dialog.querySelector('.tlsheet-head'),closeSeriesRewatchEditor);
+  backLayerOpenedNow('seriesRewatchDialog');
+  dialog.querySelector('.tlsheet-action').focus({preventScroll:true});
 }
 
 function closeSeriesEpisodeEditor(){
@@ -14389,9 +14448,8 @@ function openSeriesEditor(){
   const editor=dialog.querySelector('form');
   const body=dialog.querySelector('.mbody');
   const originalEpisodes=seriesEpisodes(item);
-  const originalRewatches=seriesRewatches(item);
+  const rewatches=[...seriesRewatches(item)];
   let nextIndex=originalEpisodes.length;
-  let nextRewatchIndex=originalRewatches.length;
   body.innerHTML=`
     <section class="series-editor-section">
       <h3>观看进度</h3>
@@ -14400,7 +14458,7 @@ function openSeriesEditor(){
     </section>
     <section class="series-editor-section">
       <div class="dt-seclbl-row"><h3>观看记录</h3><button type="button" class="dt-lnk series-add-rewatch">＋ 记一次重看</button></div>
-      <div class="series-edit-rewatches">${originalRewatches.map((entry,index)=>seriesRewatchFields(entry,index)).join('')}</div>
+      <div class="series-edit-rewatches"></div>
     </section>
     <section class="series-editor-section">
       <div class="dt-seclbl-row"><h3>单集记录</h3><button type="button" class="dt-lnk series-add-episode">＋ 记一集</button></div>
@@ -14416,9 +14474,31 @@ function openSeriesEditor(){
   const list=editor.querySelector('.series-edit-episodes');
   const rewatchesList=editor.querySelector('.series-edit-rewatches');
   const addRewatch=editor.querySelector('.series-add-rewatch');
+  function renderRewatchDrafts(){
+    rewatchesList.innerHTML=rewatches.map((entry,index)=>`<div class="series-row">
+      <span>重看 · ${esc(fmtWatchShort(entry.date))}</span>
+      <button type="button" class="dt-lnk" data-edit-rewatch="${index}" aria-label="编辑 ${esc(fmtWatchShort(entry.date))} 的重看记录">编辑</button>
+    </div>`).join('');
+  }
+  renderRewatchDrafts();
   addRewatch.onclick=()=>{
-    rewatchesList.insertAdjacentHTML('beforeend',seriesRewatchFields({date:today()},nextRewatchIndex++,true));
-    rewatchesList.lastElementChild.querySelector('[name="rewatchDate"]').focus();
+    openSeriesRewatchEditor(editor,addRewatch,null,draft=>{
+      rewatches.push(draft);
+      renderRewatchDrafts();
+    });
+  };
+  rewatchesList.onclick=event=>{
+    const trigger=event.target.closest('[data-edit-rewatch]');
+    if(!trigger)return;
+    const index=Number(trigger.dataset.editRewatch);
+    openSeriesRewatchEditor(editor,trigger,rewatches[index],draft=>{
+      rewatches[index]=draft;
+      renderRewatchDrafts();
+      seriesRewatchTrigger=rewatchesList.querySelector(`[data-edit-rewatch="${index}"]`);
+    },()=>{
+      rewatches.splice(index,1);
+      renderRewatchDrafts();
+    });
   };
   editor.querySelector('.series-add-episode').onclick=()=>{
     openSeriesEpisodeEditor(editor,list,draft=>{
@@ -14427,13 +14507,6 @@ function openSeriesEditor(){
     });
   };
   editor.onclick=event=>{
-    const removeRewatch=event.target.closest('[data-remove-rewatch]');
-    if(removeRewatch){
-      clearSeriesError();
-      removeRewatch.closest('.series-editor-rewatch').remove();
-      addRewatch.focus({preventScroll:true});
-      return;
-    }
     const remove=event.target.closest('[data-remove-series-draft]');
     if(!remove)return;
     clearSeriesError();
@@ -14466,13 +14539,6 @@ function openSeriesEditor(){
         note:row.querySelector('[name="note"]').value.trim()});
     }
     if(total&&watched>total){fail(editor.elements.total,'总集数不能小于已看集数');return;}
-    const rewatches=[];
-    for(const row of rewatchesList.children){
-      const startInput=row.querySelector('[name="rewatchStart"]');
-      const date=row.querySelector('[name="rewatchDate"]').value;
-      if(startInput.value&&startInput.value>date){fail(startInput,'开始日期不能晚于完成日期');return;}
-      rewatches.push({startDate:startInput.value,date,note:row.querySelector('[name="rewatchNote"]').value.trim()});
-    }
     current.series={...current.series,watched,total:total||null,episodes,rewatches};
     touchRec(current);
     persist();
