@@ -6415,6 +6415,64 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
 @media(prefers-reduced-motion:reduce){:is(#mediaMore,#heatMore,#calMore){transition:none;}}
 :is(#mediaMore,#heatMore,#calMore) button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--r);background:transparent;color:inherit;cursor:pointer;}
 .media-search-box{display:none;}
+.desktop-media-search{display:none;}
+@media(min-width:1025px) and (not (pointer:coarse)){
+ body:not(.notes-mode):not(.cal-open) .topbar .sbox{display:none;}
+ body:not(.notes-mode):not(.cal-open) .desktop-media-search{
+  display:inline-flex;align-items:center;gap:var(--sp-8);min-height:var(--desktop-toolbar-control-height);
+  padding:0 var(--sp-12);border:1px solid var(--border);border-radius:var(--r);
+  background:var(--surface);color:var(--text-secondary);font:inherit;cursor:pointer;
+ }
+}
+html:has(#mediaSearchDrawer[open]){overflow:hidden;}
+#mediaSearchDrawer{
+ position:fixed;inset:auto 0 var(--kb,0px);box-sizing:border-box;
+ width:min(100%,560px);max-width:100%;height:min(88dvh,760px);
+ max-height:calc(100dvh - var(--kb,0px) - 12px);margin:0 auto;padding:0;
+ overflow:hidden;border:1px solid var(--border);border-bottom:0;border-radius:28px 28px 0 0;
+ background:var(--surface);color:var(--text-primary);
+}
+#mediaSearchDrawer[open]{animation:media-search-enter .24s cubic-bezier(.2,.8,.2,1) both;}
+#mediaSearchDrawer::backdrop{background:rgba(0,0,0,.32);}
+@keyframes media-search-enter{from{transform:translateY(100%);}to{transform:translateY(0);}}
+@media(prefers-reduced-motion:reduce){#mediaSearchDrawer[open]{animation:none;}}
+.media-search-panel{height:100%;display:flex;flex-direction:column;}
+.media-search-header{
+ display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--sp-8);
+ padding:var(--sp-12) var(--sp-16);
+}
+.media-search-header h2{margin:0;font-size:var(--fs-title);}
+.media-search-header button{
+ justify-self:start;min-height:44px;padding:0 var(--sp-12);border:0;border-radius:999px;
+ background:var(--accent-light);color:var(--accent);font:inherit;cursor:pointer;
+}
+.media-search-header button:last-child{justify-self:end;}
+.media-search-content{position:relative;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;}
+.media-search-empty{
+ min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:var(--sp-8);padding:var(--sp-16);text-align:center;
+}
+.media-search-empty[hidden]{display:none;}
+.media-search-empty svg{width:44px;height:44px;color:var(--text-muted);}
+.media-search-empty p{margin:0;color:var(--text-secondary);}
+#mediaSearchResults{list-style:none;padding:0 var(--sp-16);margin:0;}
+#mediaSearchResults .mrow{
+ display:block;width:100%;height:auto;min-height:54px;padding:var(--sp-8);
+ border:0;border-bottom:1px solid var(--border-soft);background:transparent;
+ color:inherit;text-align:start;font:inherit;cursor:pointer;
+}
+#mediaSearchResults .mrow:hover,#mediaSearchResults .mrow:focus-visible{background:var(--accent-light);}
+#mediaSearchResults :is(.cname,.csub){display:block;white-space:normal;overflow-wrap:anywhere;}
+.media-search-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+#mediaSearchDrawer .media-search-box{
+ display:flex;align-items:center;gap:var(--sp-8);flex:none;
+ margin:var(--sp-12) var(--sp-16) max(var(--sp-12),env(safe-area-inset-bottom));
+ padding:0 var(--sp-14);border:1px solid var(--border);border-radius:999px;background:var(--surface-2);
+}
+body.kb-open #mediaSearchDrawer .media-search-box{margin-bottom:var(--sp-8);}
+#mediaSearchDrawer .media-search-box:focus-within{border-color:var(--accent-mid);}
+#mediaSearchDrawer input{padding:0;font-size:max(16px,var(--fs-input));}
+
 .media-tools.search-open{width:calc(100vw - 32px);box-sizing:border-box;}
 .media-tools.search-open>button{display:none;}
 .media-tools.search-open .media-search-box{display:flex;align-items:center;gap:8px;width:100%;height:48px;padding-left:10px;box-sizing:border-box;}
@@ -6425,10 +6483,6 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
 
 @media(max-width:1024px), (pointer:coarse){
  body:not(.notes-mode) #bottombar>.bb-actions{display:none;}
- body.media-search-active.kb-open .bottombar{visibility:hidden;pointer-events:none;}
- body.media-search-active.kb-open:not(.notes-mode):not(.cal-open):not(.sb-open):not(.detail-open) .media-tools{top:0;bottom:auto;transform:translateY(var(--media-search-y,0px));}
- body.media-search-active.tabs-hidden:not(.kb-open):not(.vv-track) .bottombar{transform:translateY(0);}
- body.media-search-active .media-tools{transform:translateY(calc(-1 * var(--kb,0px)));}
 
  body:not(.notes-mode):not(.cal-open):not(.sb-open):not(.detail-open) .media-tools:not(#heatTools,#calTools),
  body.cal-open:not(.cal-view-food):not(.cal-view-period):not(.cal-view-heat):not(.cal-searching):not(.sb-open):not(.detail-open) #calTools,
@@ -6914,6 +6968,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     <button class="menubtn" onclick="toggleSidebar(true)" aria-label="菜单">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
+    <button class="desktop-media-search" type="button" onclick="openMediaSearch()" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><span>搜索书影</span></button>
     <div class="sbox">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
       <input type="text" placeholder="搜索笔记标题、正文、标签..." oninput="onSearch(this.value)" autocomplete="off">
@@ -7342,15 +7397,35 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 
 <div class="media-tools" aria-label="书影操作">
 <div id="mediaMore" aria-label="书影更多操作" inert>
-  <button type="button" onclick="openMediaSearch()" aria-label="搜索" title="搜索"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg></button>
+  <button type="button" onclick="openMediaSearch()" aria-haspopup="dialog" aria-label="搜索" title="搜索"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg></button>
   <button type="button" id="mediaFilterToggle" onclick="openTagSheet()" aria-label="筛选与排序" title="筛选与排序"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/><circle cx="8" cy="5" r="3" fill="var(--surface)"/><circle cx="16" cy="12" r="3" fill="var(--surface)"/><circle cx="8" cy="19" r="3" fill="var(--surface)"/></svg></button>
   <button type="button" id="mediaCategoryToggle" onclick="openSortSheet()" aria-label="分类" title="分类"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg></button>
 </div>
   <button type="button" id="mediaMoreToggle" onclick="toggleMediaMore()" aria-controls="mediaMore" aria-expanded="false" aria-label="更多操作" title="更多操作"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
   <button type="button" class="media-add" onclick="openAdd()" aria-label="添加" title="添加"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-  <div class="media-search-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input id="mediaSearch" type="search" placeholder="搜索书影…" oninput="onSearchBB(this.value)" autocomplete="off" aria-label="搜索书影"><button type="button" onclick="closeMediaSearch()" aria-label="退出搜索" title="退出搜索"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+
 </div>
 
+<dialog id="mediaSearchDrawer" aria-labelledby="mediaSearchTitle" oncancel="event.preventDefault();closeMediaSearch()" onclick="dismissMediaSearchBackdrop(event)">
+  <div class="media-search-panel">
+    <header class="media-search-header">
+      <button type="button" autofocus onclick="closeMediaSearch()">取消</button>
+      <h2 id="mediaSearchTitle">搜索书影</h2>
+      <button type="button" onclick="closeMediaSearch(false);openAdd()">手动添加</button>
+    </header>
+    <div class="media-search-content">
+      <div class="media-search-empty"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+        <strong id="mediaSearchMessage">搜索条目</strong>
+        <p id="mediaSearchHint">输入名称、作者或标签，查找已收录的条目。</p>
+      </div>
+      <ul id="mediaSearchResults" aria-label="搜索结果" hidden></ul>
+      <span class="media-search-status" role="status" id="mediaSearchStatus"></span>
+    </div>
+    <div class="media-search-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+      <input id="mediaSearch" type="search" placeholder="搜索书影…" oninput="renderMediaSearch()" autocomplete="off" enterkeyhint="search" aria-label="搜索书影">
+    </div>
+  </div>
+</dialog>
 
 <div class="media-tools" id="calTools" aria-label="日历操作">
   <div id="calMore" aria-label="日历更多操作" inert>
@@ -12875,7 +12950,7 @@ function cmpDateField(a,b,key,desc){
   return (x>y?1:-1)*(desc?-1:1);
 }
 
-function filtered(){
+function filtered(search=curSearch){
   let L=[...data];
   if(curCat!=='all') L=L.filter(d=>d.type===curCat);
   if(curStatus!=='all') L=L.filter(d=>mediaStatusOf(d)===curStatus);
@@ -12885,7 +12960,7 @@ function filtered(){
     else{const m=parseInt(curScore)-.5; L=L.filter(d=>d.score&&d.score>m);}
   }
   if(curFilterTags.length) L=L.filter(d=>{const tg=d.tags||[];return curFilterTags.every(t=>tg.includes(t));});
-  if(curSearch){const q=curSearch.toLowerCase();L=L.filter(d=>
+  if(search){const q=search.toLowerCase();L=L.filter(d=>
     d.name.toLowerCase().includes(q)||(d.creator||'').toLowerCase().includes(q)||
     (d.note||'').toLowerCase().includes(q)||peopleText(d.people).toLowerCase().includes(q)||
     (d.tags||[]).some(t=>t.toLowerCase().includes(q)));
@@ -13158,6 +13233,7 @@ const BACK_LAYERS=[
   {id:'mfSheet',            cls:'show', close:()=>closeMemoSheet(false)},   // 同点遮罩：按取消
   {id:'calNotePreviewModal',cls:'open', close:()=>closeCalNotePreview()},
   {id:'calFilterPop',       cls:'open', close:()=>closeCalFilter()},
+  {id:'mediaSearchDrawer',  cls:'open', close:()=>closeMediaSearch()},
   {id:'calSearchWrap',      cls:'search-open', close:()=>closeCalSearch()},
   {id:'yearPickerOverlay',  cls:'show', close:()=>PV.closeYearPicker()},
   {id:'pvTagSheet',         cls:'open', close:()=>PV.closeTagSheet()},
@@ -16194,7 +16270,7 @@ function syncSearchNoResult(count){
   const has=term&&count>0;
   const top=document.querySelector('.sbox input');
   const bb=document.getElementById('bbSearch');
-  [top,bb,document.getElementById('mediaSearch')].forEach(el=>{
+  [top,bb].forEach(el=>{
     if(!el) return;
     setSearchResultFeedback(el,curSearch,count);
     el.classList.toggle('has-result',has);
@@ -16212,8 +16288,6 @@ function syncSearchClear(){
 }
 // 让顶部/底部两个搜索框内容保持一致（不互相触发 oninput）
 function syncSearchInputs(v){
-  const media=document.getElementById('mediaSearch');
-  if(media&&media.value!==v)media.value=v;
   const top=document.querySelector('.sbox input');
   const bb=document.getElementById('bbSearch');
   if(top&&top.value!==v) top.value=v;
@@ -16239,17 +16313,67 @@ function toggleMediaMore(){
   document.getElementById('mediaMoreToggle').setAttribute('aria-expanded',String(open));
 }
 function openMediaSearch(){
+  const drawer=document.getElementById('mediaSearchDrawer');
+  if(drawer.open)return;
   closeMediaMore();
-  document.querySelector('.media-tools').classList.add('search-open');
-  document.body.classList.add('media-search-active');
   document.body.classList.remove('tabs-hidden');
-  document.getElementById('mediaSearch').focus({preventScroll:true});
+  document.getElementById('mediaSearch').value=curSearch;
+  renderMediaSearch();
+  drawer.showModal();
+  drawer.classList.add('open');
+  backLayerOpenedNow(drawer.id);
 }
-function closeMediaSearch(){
-  document.getElementById('mediaSearch').blur();
-  document.querySelector('.media-tools').classList.remove('search-open');
-  document.body.classList.remove('media-search-active');
-  onSearchBB('');
+function closeMediaSearch(restoreFocus=true){
+  const drawer=document.getElementById('mediaSearchDrawer');
+  if(!drawer.open)return;
+  drawer.close();
+  drawer.classList.remove('open');
+  if(restoreFocus){
+    const trigger=isMobileLayout()?'mediaMoreToggle':null;
+    const button=trigger?document.getElementById(trigger):document.querySelector('.desktop-media-search');
+    button.focus({preventScroll:true});
+  }
+}
+function dismissMediaSearchBackdrop(event){
+  const drawer=event.currentTarget;
+  if(event.target!==drawer)return;
+  const rect=drawer.getBoundingClientRect();
+  if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom){
+    closeMediaSearch();
+  }
+}
+function renderMediaSearch(){
+  const input=document.getElementById('mediaSearch');
+  const query=input.value.trim();
+  const matches=query?filtered(query):[];
+  const results=document.getElementById('mediaSearchResults');
+  results.replaceChildren();
+  for(const item of matches){
+    const row=document.createElement('li');
+    const button=document.createElement('button');
+    const title=document.createElement('span');
+    const subtitle=document.createElement('span');
+    button.type='button';
+    button.className='mrow';
+    title.className='cname';
+    title.textContent=item.name;
+    subtitle.className='csub';
+    subtitle.textContent=[item.year,item.creator].filter(Boolean).join(' · ');
+    button.append(title,subtitle);
+    button.addEventListener('click',()=>{
+      closeMediaSearch(false);
+      openDetail(item.id);
+    });
+    row.append(button);
+    results.append(row);
+  }
+  results.hidden=!matches.length;
+  document.querySelector('#mediaSearchDrawer .media-search-empty').hidden=!!matches.length;
+  document.getElementById('mediaSearchMessage').textContent=query?'没有找到匹配的条目':'搜索条目';
+  document.getElementById('mediaSearchHint').textContent=query?'试试其他关键词，或检查当前筛选条件。':'输入名称、作者或标签，查找已收录的条目。';
+  document.getElementById('mediaSearchStatus').textContent=query?'找到 '+matches.length+' 条记录':'';
+  setSearchResultFeedback(input,query,matches.length);
+  results.parentElement.scrollTop=0;
 }
 function onSearchBB(v){curSearch=v;syncSearchInputs(v);syncSearchClear();render();scrollResultsTop();}
 // 搜索后让结果可见：滚动到内容区起点（用 scrollIntoView 尊重 sticky 筛选条，
