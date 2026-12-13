@@ -1689,7 +1689,7 @@ body.cal-open .content{display:none!important;}
 .cal-sr-rel{flex-shrink:0;white-space:nowrap;font-size:var(--fs-foot);color:var(--text-muted);font-variant-numeric:tabular-nums;letter-spacing:.02em;}
 /* 行高钉死 36（含 1px 分隔线），星期名靠 align-items 居中——上下留白由浏览器均分，
    字号以后再改也不会一边宽一边窄。column-gap 与日期网格同为 2px，两行的列心才重合。 */
-.cal-weekrow{display:grid;grid-template-columns:repeat(7,1fr);column-gap:var(--sp-2);height:36px;align-items:center;padding:0;position:sticky;top:0;background:var(--surface);z-index:2;border-bottom:1px solid var(--border);}
+.cal-weekrow{display:grid;grid-template-columns:repeat(7,1fr);column-gap:var(--sp-2);height:36px;align-items:center;padding:0;background:var(--surface);border-bottom:1px solid var(--border);}
 .cal-weekcell{text-align:center;font-size:var(--fs-foot);font-weight:600;color:var(--text-secondary);letter-spacing:.18em;}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--sp-2);padding-top:var(--sp-4);grid-auto-rows:minmax(42px,auto);}
 /* —— 拖动把手收起：网格裁剪容器 + 底部把手 —— */
@@ -1761,7 +1761,6 @@ body.cal-open .content{display:none!important;}
 .cal-food-add svg{width:12px;height:12px;flex:none;}
 .cal-food-add:active{background:var(--accent-light);}
 @media(hover:hover){.cal-food-add:hover{background:var(--accent-light);}}
-.cal-food-card{scroll-margin-top:calc(68px + env(safe-area-inset-top));}
 .cal-food-card .cal-card-date{white-space:normal;overflow-wrap:anywhere;}
 .cal-food-card .cal-day-filters{flex-shrink:0;}
 .cal-food-card .cal-tl-nm{display:block;white-space:pre-wrap;overflow-wrap:anywhere;}
@@ -3589,7 +3588,7 @@ mark.shl{
 @media(min-width:1025px) and (pointer:fine){
   body:not(.cal-view-period) .cal-viewbar{display:none;}
   /* 卡片顶部边缘对齐侧栏问候语文字顶部，卡片内部保持原有留白。 */
-  body:not(.cal-view-period) #calViewCalendar>.cal-hdr,
+  body:not(.cal-view-period) #calMonthPanel,
   body:not(.cal-view-period) #calViewCalendar>.cal-records-pane{
     margin-top:calc((var(--sidebar-header-height) - var(--fs-title)) / 2);
   }
@@ -3608,16 +3607,13 @@ mark.shl{
     margin-inline:0;
     border-radius:0;
   }
+  #calMonthPanel{position:sticky;top:0;z-index:10;background:var(--bg);}
   /* 白底覆盖顶部安全区，月份按钮仍在安全区下方。 */
-  #calViewCalendar > .cal-hdr{
-    position:sticky;
-    top:0;
-    z-index:10;
+  #calMonthPanel .cal-hdr{
     margin-top:0;
     padding-top:calc(var(--sp-14) + env(safe-area-inset-top));
     border-top:0;
   }
-  #calViewCalendar .cal-filterpop{top:100%;}
   #calViewCalendar > .cal-filter-scrim{position:fixed;}
 }
 /* 经期视图：整块 modal 一起滚动（月份导航 .home-sticky 仍 sticky 吸顶，
@@ -3656,16 +3652,18 @@ body.cal-view-period .cal-viewbar .cal-period-toggle{display:flex;}
 .dt-tabs.is-switching .cal-vtoggle .cvt.on{color:var(--text-secondary);transition:none;}
 .dt-tabs.is-switching .cal-vtoggle .cvt.was-on{color:var(--on-accent);transition:none;}
 #calViewCalendar{flex:1 1 auto;display:flex;flex-direction:column;overflow:visible;}
+.cal-month-panel{display:flow-root;flex-shrink:0;}
+.cal-month-panel .cal-hdr{position:relative;}
+.cal-month-panel .cal-filterpop{top:100%;}
 .cal-records-pane{display:contents;}
 @media(min-width:1025px) and (pointer:fine){
   body.cal-open #calViewCalendar{
     display:grid;grid-template-columns:minmax(290px,400px) minmax(0,1fr);
-    grid-template-rows:auto minmax(0,1fr);align-items:start;
+    align-items:start;
   }
-  #calViewCalendar>.cal-hdr{grid-area:1 / 1;}
-  #calViewCalendar>.cal-scroll{grid-area:2 / 1;}
+  #calMonthPanel{grid-column:1;}
   body.cal-open .cal-records-pane{
-    display:block;grid-area:1 / 2 / 3 / 3;min-width:0;
+    display:block;grid-column:2;min-width:0;
     margin-top:var(--sp-6);border-inline-start:1px solid var(--border);
     max-height:calc(100dvh - 60px);overflow:auto;
   }
@@ -7126,6 +7124,8 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
         </div>
       </div>
       <div id="calViewCalendar" class="cal-view">
+      <div class="cal-filter-scrim" id="calFilterScrim" onclick="closeCalFilter()"></div>
+      <div class="cal-month-panel" id="calMonthPanel">
       <div class="cal-hdr">
         <div class="cal-titlenav">
           <button class="cal-navbtn" onclick="calPrev()" aria-label="上一月"><svg class="app-chevron nav-chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
@@ -7148,7 +7148,6 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
           <div id="calLegend"></div>
         </div>
       </div>
-      <div class="cal-filter-scrim" id="calFilterScrim" onclick="closeCalFilter()"></div>
       <div class="cal-scroll">
         <div class="cal-weekrow">
           <div class="cal-weekcell">一</div>
@@ -7162,6 +7161,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
         <div class="cal-gridclip" id="calGridClip"><div class="cal-grid" id="calGrid"></div><i class="cal-fade top" id="calFadeTop"></i><i class="cal-fade bot" id="calFadeBot"></i></div>
         <div class="cal-grabrow" id="calGrabRow" role="button" tabindex="0" aria-expanded="true" aria-label="上拖收起日历，下拖展开"><span class="cal-grab-bar"></span></div>
       </div>
+      </div><!-- /.cal-month-panel -->
       <div class="cal-records-pane">
       <section class="cal-card cal-day-card" id="calDayCard" aria-labelledby="calDetailTitle" hidden>
         <header class="cal-day-card-header">
@@ -18282,14 +18282,6 @@ function calJumpToToday(){
 }
 function openCalDay(dateStr){
   calSelDate=dateStr;
-  const clip=document.getElementById('calGridClip');
-  if(clip){
-    clip.style.setProperty('--p','0');
-    clip.querySelectorAll('.cal-grid,.cal-fade').forEach(el=>el.style.setProperty('--p','0'));
-    const grab=document.getElementById('calGrabRow');
-    grab.classList.remove('cal-grab-on');
-    grab.setAttribute('aria-expanded','true');
-  }
   renderCal();                     // 刷新选中高亮
   renderCalDetail();               // 刷新月历下方的日期明细
   renderCalFoodCard();
@@ -18487,13 +18479,13 @@ function placeCalFilter(){
   const pop=document.getElementById('calFilterPop');
   const scrim=document.getElementById('calFilterScrim');
   const tools=document.getElementById('calTools');
-  const view=document.getElementById('calViewCalendar');
+  const panel=document.getElementById('calMonthPanel');
   if(floating){
     tools.appendChild(pop);
     tools.before(scrim);
   }else{
-    view.querySelector('.cal-hdr').appendChild(pop);
-    view.insertBefore(scrim,view.querySelector('.cal-scroll'));
+    panel.querySelector('.cal-hdr').appendChild(pop);
+    panel.before(scrim);
   }
   scrim.classList.toggle('cal-floating-filter',floating);
 }
@@ -18699,7 +18691,12 @@ function jumpCalSearch(dateStr,query=document.getElementById('calSearchInput')?.
   closeCalSearch();
   if(isFood&&calFoodFilter==='history')calFoodFilter='current';
   openCalDay(dateStr);
-  if(isFood)document.getElementById('calFoodCard').scrollIntoView({block:'start'});
+  if(isFood){
+    const panel=document.getElementById('calMonthPanel');
+    const card=document.getElementById('calFoodCard');
+    card.style.scrollMarginTop=calFloatingActions.matches?panel.offsetHeight+'px':'';
+    card.scrollIntoView({block:'start'});
+  }
 }
 
 function deleteFoodEntry(id){
