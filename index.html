@@ -16345,7 +16345,7 @@ function openMediaSearchAdd(){
   const layer=document.getElementById('mediaSearchAddLayer');
   if(layer.open)return;
   layer.append(document.getElementById('modal'));
-  openAdd();
+  openAdd({focusName:!isMobileLayout()});
   layer.showModal();
   backLayerOpenedNow('modal');
 }
@@ -16912,7 +16912,7 @@ function pickTag(v){
 }
 
 // ── Modal ─────────────────────────────────────────────────────────
-function openAdd(){
+function openAdd({focusName=true}={}){
   // 笔记模式分流
   if(isNoteMode()){ openNoteNew(); return; }
   editId=null;
@@ -16927,8 +16927,8 @@ function openAdd(){
   document.getElementById('f-creator').value='';
   document.getElementById('f-score').value='';
   document.getElementById('modal').classList.add('open');
-  setTimeout(()=>{
-    if(document.getElementById('modal').classList.contains('open'))document.getElementById('f-name').focus();
+  if(focusName)setTimeout(()=>{
+    if(document.getElementById('modal').classList.contains('open'))document.getElementById('f-name').focus({preventScroll:true});
   },60);
 }
 function openEdit(id){
@@ -22925,9 +22925,11 @@ document.addEventListener('touchstart', function(){}, {passive:true});
 
   // 用 MutationObserver 监听 class 变化,任何弹窗 open/close 都自动触发
   function watchOverlay(el){
-    let wasOpen = el.classList.contains('open');
+    // 搜索抽屉已锁定页面，原生添加对话框只需阻止与下层交互。
+    const needsBodyLock=()=>el.classList.contains('open')&&!el.closest('#mediaSearchAddLayer');
+    let wasOpen = needsBodyLock();
     new MutationObserver(()=>{
-      const isOpen = el.classList.contains('open');
+      const isOpen = needsBodyLock();
       if(isOpen && !wasOpen) lockBg();
       else if(!isOpen && wasOpen) unlockBg();
       wasOpen = isOpen;
