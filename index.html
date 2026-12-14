@@ -584,20 +584,13 @@ body.detail-open .content{display:none!important;}
   padding:var(--dt-padt) var(--dt-padx) var(--sp-10);}
 .dt-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);
   padding:var(--sp-14) var(--sp-16);cursor:pointer;transition:border-color .12s;}
-.series-card{cursor:default;}
+.series-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .series-label{margin:0;}
 .series-head,.series-row,.series-meter{
   display:flex;align-items:center;justify-content:space-between;gap:var(--sp-12);
 }
 .series-row{color:inherit;}
 .series-progress{color:var(--text-primary);}
-@media(min-width:769px){
-  .series-edit-fab.dt-fab{display:grid;place-items:center;position:sticky;bottom:var(--sp-16);z-index:8;
-    align-self:flex-end;width:48px;height:48px;padding:0;border:0;border-radius:50%;
-    cursor:pointer;color:var(--on-accent);
-    background:linear-gradient(160deg,rgba(255,255,255,.22),transparent 46%,rgba(0,0,0,.2)),var(--accent);}
-  .series-edit-fab svg{width:21px;height:21px;}
-}
 .series-count,.series-meter,.series-row time{color:var(--text-secondary);font-size:var(--fs-caption);font-variant-numeric:tabular-nums;}
 .series-meter{margin-top:var(--sp-8);}
 .series-meter progress{flex:1;min-width:0;height:7px;appearance:none;border:0;border-radius:8px;
@@ -612,8 +605,6 @@ body.detail-open .content{display:none!important;}
 .series-row-note{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-secondary);font-size:var(--fs-caption);}
 .series-row time{flex:none;}
 .series-card .dt-note{overflow-wrap:anywhere;}
-.series-card summary{padding-top:10px;color:var(--accent);cursor:pointer;font-size:var(--fs-caption);}
-.series-card details[open] summary{padding-bottom:10px;}
 /* 头部卡：书名要有喘气的地方，上下比其余卡各多 2 */
 .dt-hd{padding:var(--sp-16);}
 /* 头部两行两列：左边书名 / 作者，右边评分 / 状态。
@@ -8104,7 +8095,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <div class="tlsheet-headrow">
         <button type="button" class="tlsheet-action" onclick="closeSeriesEditor()">取消</button>
         <div class="tlsheet-title" id="seriesDialogTitle">编辑观看记录</div>
-        <button type="submit" class="tlsheet-action">保存</button>
+        <button type="submit" class="tlsheet-action">完成</button>
       </div>
     </div>
     <div class="mbody"></div>
@@ -8117,7 +8108,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <div class="tlsheet-headrow">
         <button type="button" class="tlsheet-action" onclick="closeSeriesEpisodeEditor()">取消</button>
         <div class="tlsheet-title" id="seriesEpisodeDialogTitle">记一集</div>
-        <button type="submit" class="tlsheet-action">保存</button>
+        <button type="submit" class="tlsheet-action">完成</button>
       </div>
     </div>
     <div class="mbody"></div>
@@ -8130,7 +8121,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <div class="tlsheet-headrow">
         <button type="button" class="tlsheet-action" onclick="closeSeriesRewatchEditor()">取消</button>
         <div class="tlsheet-title" id="seriesRewatchDialogTitle">记一次重看</div>
-        <button type="submit" class="tlsheet-action">保存</button>
+        <button type="submit" class="tlsheet-action">完成</button>
       </div>
     </div>
     <div class="mbody"></div>
@@ -14312,14 +14303,39 @@ function seriesRewatches(item){
 }
 
 function renderSeriesWatchHistory(item){
-  const entries=seriesRewatches(item).map(entry=>({...entry,label:'重看'}));
-  if(item.watchDate)entries.push({date:item.watchDate,startDate:item.startDate,label:'首次看完'});
+  const book=item.type==='book';
+  const entries=seriesRewatches(item).map(entry=>({...entry,label:book?'读完':'重看'}));
+  if(item.watchDate)entries.push({date:item.watchDate,startDate:item.startDate,label:book?'首次读完':'首次看完'});
   entries.sort((a,b)=>b.date.localeCompare(a.date));
   return entries.map(entry=>`<div class="series-row">
     <span class="series-row-body"><strong>${entry.label}</strong>
     ${entry.note?`<span class="series-row-note">${esc(entry.note)}</span>`:''}</span>
     <time datetime="${esc(entry.date)}">${entry.startDate&&entry.startDate!==entry.date?`${esc(fmtWatchShort(entry.startDate))} – `:''}${esc(fmtWatchShort(entry.date))}</time>
-  </div>`).join('')||'<div class="dt-tl-empty">还没有观看记录</div>';
+  </div>`).join('')||'<div class="dt-tl-empty">点击添加观看记录</div>';
+}
+
+function tapRecordCard(card){
+  if(window.getSelection()?.toString())return;
+  openSeriesEditor(card);
+}
+
+function renderMediaHistory(item){
+  return `
+    <section class="dt-sec">
+      <h3 class="dt-seclbl series-label">观看记录</h3>
+      <div class="dt-card series-card" role="button" tabindex="0" data-record-section="history" aria-label="编辑观看记录" onclick="tapRecordCard(this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();tapRecordCard(this)}">${renderSeriesWatchHistory(item)}</div>
+    </section>
+`;
+}
+
+function renderMediaThoughts(item){
+  return `
+    <section class="dt-sec">
+      <h3 class="dt-seclbl dt-overview-label series-label">感想</h3>
+      <div class="dt-card" role="button" tabindex="0" aria-label="编辑感想" onclick="tapNoteCard(event,'note')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();tapNoteCard(event,'note')}">
+        ${item.note?`<div class="dt-note dt-paragraphs">${renderDetailParagraphs(item.note)}</div>`:'<div class="dt-tl-empty">点击添加感想</div>'}
+      </div>
+    </section>`;
 }
 
 function renderSeriesRecords(item){
@@ -14335,31 +14351,21 @@ function renderSeriesRecords(item){
   return `
     <section class="dt-sec">
       <h3 class="dt-seclbl series-label">观看进度</h3>
-      <div class="dt-card series-card series-progress">
+      <div class="dt-card series-card series-progress" role="button" tabindex="0" data-record-section="progress" aria-label="编辑观看进度" onclick="tapRecordCard(this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();tapRecordCard(this)}">
         <span class="series-head"><span>已看集数</span><span class="series-count">${total?`${watched} / ${total} 集`:watched?`已看 ${watched} 集 · 总集数待填`:'尚未填写'}</span></span>
         ${percent===null?'':`<span class="series-meter"><progress max="100" value="${percent}" aria-label="观看进度"></progress><span>${percent}%</span></span>`}
       </div>
     </section>
-    <section class="dt-sec">
-      <h3 class="dt-seclbl series-label">观看记录</h3>
-      <div class="dt-card series-card">${renderSeriesWatchHistory(item)}</div>
-    </section>
+    ${renderMediaHistory(item)}
     <section class="dt-sec">
       <h3 class="dt-seclbl series-label">单集记录</h3>
-      <div class="dt-card series-card">
+      <div class="dt-card series-card" role="button" tabindex="0" data-record-section="episodes" aria-label="编辑单集记录" onclick="tapRecordCard(this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();tapRecordCard(this)}">
         ${episodes.length?episodes.slice(0,3).map(row).join(''):'<div class="dt-tl-empty">还没有单集记录</div>'}
-        ${episodes.length>3?`<details><summary>更多记录（${episodes.length-3}）</summary>${episodes.slice(3).map(row).join('')}</details>`:''}
+        ${episodes.length>3?`<div class="dt-tl-empty">另有 ${episodes.length-3} 条记录，点击查看和编辑</div>`:''}
       </div>
     </section>
-    <section class="dt-sec">
-      <h3 class="dt-seclbl dt-overview-label series-label">感想</h3>
-      <div class="dt-card" role="button" tabindex="0" aria-label="编辑感想" onclick="tapNoteCard(event,'note')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();tapNoteCard(event,'note')}">
-        ${item.note?`<div class="dt-note dt-paragraphs">${renderDetailParagraphs(item.note)}</div>`:'<div class="dt-tl-empty">点击添加感想</div>'}
-      </div>
-    </section>
-    <button type="button" class="dt-fab series-edit-fab" aria-label="编辑观看记录" title="编辑观看记录" onclick="openSeriesEditor()">
-      <svg class="app-icon-edit" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-edit"/></svg>
-    </button>`;
+    ${renderMediaThoughts(item)}
+`;
 }
 
 let seriesEditorTrigger=null;
@@ -14369,7 +14375,7 @@ function closeSeriesEditor(){
   closeSeriesEpisodeEditor();
   closeSeriesRewatchEditor();
   dialog.classList.remove('open');
-  const target=seriesEditorTrigger?.isConnected?seriesEditorTrigger:document.querySelector('#dtBody .series-edit-fab');
+  const target=seriesEditorTrigger?.isConnected?seriesEditorTrigger:document.querySelector('#dtBody [data-record-section="'+seriesEditorTrigger?.dataset.recordSection+'"]');
   seriesEditorTrigger=null;
   target?.focus({preventScroll:true});
 }
@@ -14423,12 +14429,13 @@ document.getElementById('seriesRewatchDialog').addEventListener('keydown',event=
 function openSeriesRewatchEditor(parent,trigger,entry,onSave,onRemove){
   const dialog=document.getElementById('seriesRewatchDialog');
   const editor=dialog.querySelector('form');
-  dialog.querySelector('.tlsheet-title').textContent=entry?'编辑重看记录':'记一次重看';
+  const book=parent.dataset.bookRecords==='true';
+  dialog.querySelector('.tlsheet-title').textContent=book?(entry?'编辑观看记录':'添加观看记录'):(entry?'编辑重看记录':'记一次重看');
   editor.querySelector('.mbody').innerHTML=`
     <div class="fg"><label for="rewatchStart">开始日期（选填）</label><input id="rewatchStart" name="startDate" type="date" value="${esc(entry?.startDate)}"></div>
     <div class="fg"><label for="rewatchDate">完成日期</label><input id="rewatchDate" name="date" type="date" value="${esc(entry?.date||today())}" required></div>
     <div class="fg"><label for="rewatchNote">本次感想（选填）</label><textarea id="rewatchNote" name="note" rows="2">${esc(entry?.note)}</textarea></div>
-    ${entry?'<button type="button" class="dt-lnk series-remove-rewatch">移除这次重看</button>':''}`;
+    ${entry?'<button type="button" class="dt-lnk series-remove-rewatch">移除这条记录</button>':''}`;
   const start=editor.elements.startDate;
   editor.oninput=()=>start.setCustomValidity('');
   if(entry)editor.querySelector('.series-remove-rewatch').onclick=()=>{
@@ -14504,29 +14511,32 @@ function openSeriesEpisodeEditor(parent,list,onSave){
   dialog.querySelector('.tlsheet-action').focus({preventScroll:true});
 }
 
-function openSeriesEditor(){
+function openSeriesEditor(trigger){
   const item=data.find(d=>d.id===detailId);
-  if(!item||!isSeriesRecord(item))return;
+  if(!item)return;
+  const book=item.type==='book';
+  if(!book&&!isSeriesRecord(item))return;
   const dialog=document.getElementById('seriesDialog');
   const editor=dialog.querySelector('form');
   const body=dialog.querySelector('.mbody');
-  const originalEpisodes=seriesEpisodes(item);
+  editor.dataset.bookRecords=String(book);
+  const originalEpisodes=book?[]:seriesEpisodes(item);
   const rewatches=[...seriesRewatches(item)];
   let nextIndex=originalEpisodes.length;
   body.innerHTML=`
-    <section class="series-editor-section">
+    ${book?'':`<section class="series-editor-section" data-editor-section="progress">
       <h3>观看进度</h3>
       <div class="fg"><label for="seriesWatched">已看集数</label><input id="seriesWatched" name="watched" type="number" inputmode="numeric" min="0" max="${Number.MAX_SAFE_INTEGER}" step="1" value="${seriesCount(item.series?.watched)}" required></div>
       <div class="fg"><label for="seriesTotal">总集数</label><input id="seriesTotal" name="total" type="number" inputmode="numeric" min="1" max="${Number.MAX_SAFE_INTEGER}" step="1" value="${seriesCount(item.series?.total)||''}" placeholder="可留空"></div>
-    </section>
-    <section class="series-editor-section">
-      <div class="dt-seclbl-row"><h3>观看记录</h3><button type="button" class="dt-lnk series-add-rewatch">＋ 记一次重看</button></div>
+    </section>`}
+    <section class="series-editor-section" data-editor-section="history">
+      <div class="dt-seclbl-row"><h3>观看记录</h3><button type="button" class="dt-lnk series-add-rewatch">${book?'＋ 添加观看记录':'＋ 记一次重看'}</button></div>
       <div class="series-edit-rewatches"></div>
     </section>
-    <section class="series-editor-section">
+    ${book?'':`<section class="series-editor-section" data-editor-section="episodes">
       <div class="dt-seclbl-row"><h3>单集记录</h3><button type="button" class="dt-lnk series-add-episode">＋ 记一集</button></div>
       <div class="series-edit-episodes">${originalEpisodes.map(seriesEpisodeFields).join('')}</div>
-    </section>`;
+    </section>`}`;
   body.scrollTop=0;
   let invalidField=null;
   function clearSeriesError(){
@@ -14539,8 +14549,8 @@ function openSeriesEditor(){
   const addRewatch=editor.querySelector('.series-add-rewatch');
   function renderRewatchDrafts(){
     rewatchesList.innerHTML=rewatches.map((entry,index)=>`<div class="series-row">
-      <span>重看 · ${esc(fmtWatchShort(entry.date))}</span>
-      <button type="button" class="dt-lnk" data-edit-rewatch="${index}" aria-label="编辑 ${esc(fmtWatchShort(entry.date))} 的重看记录">编辑</button>
+      <span>${book?'读完':'重看'} · ${esc(fmtWatchShort(entry.date))}</span>
+      <button type="button" class="dt-lnk" data-edit-rewatch="${index}" aria-label="编辑 ${esc(fmtWatchShort(entry.date))} 的记录">编辑</button>
     </div>`).join('');
   }
   renderRewatchDrafts();
@@ -14563,7 +14573,7 @@ function openSeriesEditor(){
       renderRewatchDrafts();
     });
   };
-  editor.querySelector('.series-add-episode').onclick=()=>{
+  if(list)editor.querySelector('.series-add-episode').onclick=()=>{
     openSeriesEpisodeEditor(editor,list,draft=>{
       clearSeriesError();
       list.insertAdjacentHTML('beforeend',seriesEpisodeFields(draft,nextIndex++));
@@ -14579,30 +14589,33 @@ function openSeriesEditor(){
   editor.onsubmit=event=>{
     event.preventDefault();
     const current=data.find(d=>d.id===item.id);
-    if(!current||!isSeriesRecord(current)){closeSeriesEditor();return;}
-    const fail=(input,message)=>{
-      input.closest('.series-editor-episode')?.setAttribute('open','');
-      invalidField=input;
-      input.setCustomValidity(message);
-      input.reportValidity();
-    };
-    let watched=seriesCount(editor.elements.watched.value);
-    const total=seriesCount(editor.elements.total.value);
-    const episodes=[];
-    const usedNumbers=new Set();
-    for(const row of list.children){
-      const input=row.querySelector('[name="number"]');
-      const number=seriesCount(input.value);
-      if(usedNumbers.has(number)){fail(input,'同一集只能有一条记录');return;}
-      if(total&&number>total){fail(input,'集数不能超过总集数');return;}
-      usedNumbers.add(number);
-      const original=originalEpisodes[Number(row.dataset.episode)];
-      if(number!==Number(original?.number))watched=Math.max(watched,number);
-      episodes.push({...original,number,date:row.querySelector('[name="date"]').value,
-        note:row.querySelector('[name="note"]').value.trim()});
+    if(!current||(book?current.type!=='book':!isSeriesRecord(current))){closeSeriesEditor();return;}
+    if(!book){
+      const fail=(input,message)=>{
+        input.closest('.series-editor-episode')?.setAttribute('open','');
+        invalidField=input;
+        input.setCustomValidity(message);
+        input.reportValidity();
+      };
+      let watched=seriesCount(editor.elements.watched.value);
+      const total=seriesCount(editor.elements.total.value);
+      const episodes=[];
+      const usedNumbers=new Set();
+      for(const row of list.children){
+        const input=row.querySelector('[name="number"]');
+        const number=seriesCount(input.value);
+        if(usedNumbers.has(number)){fail(input,'同一集只能有一条记录');return;}
+        if(total&&number>total){fail(input,'集数不能超过总集数');return;}
+        usedNumbers.add(number);
+        const original=originalEpisodes[Number(row.dataset.episode)];
+        if(number!==Number(original?.number))watched=Math.max(watched,number);
+        episodes.push({...original,number,date:row.querySelector('[name="date"]').value,
+          note:row.querySelector('[name="note"]').value.trim()});
+      }
+      if(total&&watched>total){fail(editor.elements.total,'总集数不能小于已看集数');return;}
+      current.series={...current.series,watched,total:total||null,episodes};
     }
-    if(total&&watched>total){fail(editor.elements.total,'总集数不能小于已看集数');return;}
-    current.series={...current.series,watched,total:total||null,episodes,rewatches};
+    current.series={...current.series,rewatches};
     touchRec(current);
     persist();
     render();
@@ -14610,8 +14623,10 @@ function openSeriesEditor(){
     closeSeriesEditor();
     toast('已保存','success');
   };
-  seriesEditorTrigger=document.activeElement;
+  seriesEditorTrigger=trigger;
   dialog.classList.add('open');
+  const section=body.querySelector('[data-editor-section="'+trigger.dataset.recordSection+'"]');
+  if(section)body.scrollTop=section.getBoundingClientRect().top-body.getBoundingClientRect().top;
   bindSheetDrag(editor,dialog.querySelector('.tlsheet-head'),closeSeriesEditor);
   backLayerOpenedNow('seriesDialog');
   dialog.querySelector('.tlsheet-action').focus({preventScroll:true});
@@ -14636,7 +14651,7 @@ function renderDetail(previewBox=null, viewTab=dtTab){
     .filter(([,value])=>value)
     .map(([label,value])=>`<div class="dt-meta-row"><span class="dt-meta-label">${label}</span><span class="dt-meta-value">${esc(value)}</span></div>`).join('');
   const series=isSeriesRecord(item);
-  const T=DT_TABS.map(t=>`<button class="cvt${viewTab===t.id?' on':''}" data-cv="${t.id}" onclick="setDetailTab('${t.id}')">${series&&t.id==='note'?'记录':t.lbl}</button>`).join('');
+  const T=DT_TABS.map(t=>`<button class="cvt${viewTab===t.id?' on':''}" data-cv="${t.id}" onclick="setDetailTab('${t.id}')">${(series||item.type==='book')&&t.id==='note'?'记录':t.lbl}</button>`).join('');
   const thumbCls=['','m','y','h'][DT_TABS.findIndex(t=>t.id===viewTab)]||'';
   box.innerHTML=`
     <div class="dt-top${item.type==='book'?' dt-top-book':''}">
@@ -14705,7 +14720,7 @@ function renderDetail(previewBox=null, viewTab=dtTab){
       </div>
       <button class="dt-fab dt-edit-fab" onclick="openEdit(detailId)" aria-label="${series?'编辑概览':'编辑记录'}"><svg class="app-icon-edit" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-edit"/></svg></button>`:''}
 
-    ${viewTab==='note'?(series?renderSeriesRecords(item):`
+    ${viewTab==='note'?(series?renderSeriesRecords(item):item.type==='book'?renderMediaHistory(item)+renderMediaThoughts(item):`
       <div class="dt-sec">
         <div class="dt-seclbl">备注</div>
         <div class="dt-card" onclick="tapNoteCard(event,'note')">
@@ -14987,7 +15002,7 @@ function openNoteSheet(id,key,pidx){
   const it=data.find(d=>d.id===(id!=null?id:detailId));
   if(!it) return;
   const k=(key==='people'||key==='booknote'||key==='intro')?key:'note';
-  const thoughts=k==='note'&&isSeriesRecord(it);
+  const thoughts=k==='note'&&(isSeriesRecord(it)||it.type==='book');
   noteSheetId=it.id; noteSheetKey=k;
   const noteSheet=document.getElementById('noteSheet');
   noteSheet.classList.toggle('intro-editor',k==='intro'||thoughts);
