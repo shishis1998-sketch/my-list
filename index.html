@@ -2406,13 +2406,13 @@ body.cal-open .content{display:none!important;}
 .tlsheet-grip{width:34px;height:4px;border-radius:2px;background:var(--on-accent-faint);margin:0 auto 4px;}
 .tlsheet-title{font-size:var(--fs-headline);font-weight:700;color:var(--on-accent);line-height:1.4;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-:is(#tlSheet,.search-drawer) .tlsheet-head,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-head{background:var(--surface);padding:7px 16px 12px;border-bottom:1px solid var(--border-soft);}
-:is(#tlSheet,.search-drawer) .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-grip{width:36px;height:4px;margin:0 auto 8px;background:rgba(86,86,90,.34);
+:is(#tlSheet,#chapterNamesSheet,.search-drawer) .tlsheet-head,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-head{background:var(--surface);padding:7px 16px 12px;border-bottom:1px solid var(--border-soft);}
+:is(#tlSheet,#chapterNamesSheet,.search-drawer) .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-grip{width:36px;height:4px;margin:0 auto 8px;background:rgba(86,86,90,.34);
   transition:background .14s ease,transform .14s ease;}
-:is(#tlSheet,.search-drawer) .tlsheet-head:active .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-head:active .tlsheet-grip,
-:is(#tlSheet,.search-drawer).dragging .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .mbox.dragging .tlsheet-grip{background:var(--accent);transform:scaleX(1.08);}
-:is(#tlSheet,.search-drawer) .tlsheet-headrow,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-headrow{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;gap:8px;}
-:is(#tlSheet,.search-drawer) .tlsheet-title,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-title{min-width:0;text-align:center;color:var(--text-primary);}
+:is(#tlSheet,#chapterNamesSheet,.search-drawer) .tlsheet-head:active .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-head:active .tlsheet-grip,
+:is(#tlSheet,#chapterNamesSheet,.search-drawer).dragging .tlsheet-grip,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .mbox.dragging .tlsheet-grip{background:var(--accent);transform:scaleX(1.08);}
+:is(#tlSheet,#chapterNamesSheet,.search-drawer) .tlsheet-headrow,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-headrow{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;gap:8px;}
+:is(#tlSheet,#chapterNamesSheet,.search-drawer) .tlsheet-title,:is(#modal,#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog,#recordTagsModal) .tlsheet-title{min-width:0;text-align:center;color:var(--text-primary);}
 .tlsheet-action{height:36px;padding:0 14px;border:0;border-radius:18px;background:rgba(118,118,128,.08);
   color:var(--text-primary);font:inherit;font-size:var(--fs-body);font-weight:600;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;transition:background .12s,transform .12s;}
@@ -2652,16 +2652,7 @@ body.cal-open .content{display:none!important;}
 /* 日记长按菜单：只标记当前卡片；菜单沿用应用的描边、无投影风格。 */
 #chapterActionMenu .danger,#chapterActionMenu .danger svg{color:var(--danger);}
 #chapterActionMenu .danger{--menu-press-bg:var(--danger-bg);}
-#chapterNamesDialog{
-  box-sizing:border-box;width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px);
-  padding:0;border:1px solid var(--border);border-radius:var(--rlg);
-  color:var(--text-primary);background:var(--surface);
-}
-#chapterNamesDialog::backdrop{background:rgba(0,0,0,.32);}
-#chapterNamesDialog .tlsheet-headrow{
-  display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;gap:8px;padding:10px 12px;
-}
-#chapterNamesFields{display:grid;gap:12px;padding:8px 16px 16px;}
+#chapterNamesFields{display:grid;align-content:start;gap:12px;padding-bottom:calc(24px + env(safe-area-inset-bottom));}
 #chapterNamesFields label{display:grid;gap:4px;}
 #diaryActionMenu{background:transparent;}
 #diaryActionMenu .chapter-action-panel{
@@ -5550,24 +5541,15 @@ body.cal-view-period #pvEditFab{display:grid;}
 .chapter-format .fmt-btn{background:var(--surface);}
 .chapter-format[popover]{
   position:fixed;inset:auto;margin:0;padding:3px 5px;width:max-content;max-width:none;
-  background:var(--surface);color:var(--text-primary);
-  border:1px solid var(--accent);border-radius:var(--r);overflow:visible;
+  background:var(--ink);color:var(--text-primary);
+  border:0;border-radius:999px;overflow:visible;
 }
 @media (min-width:1025px) and (pointer:fine){
-  .chapter-format[popover]{padding:0;gap:0;}
-  .chapter-format[popover] .chapter-heading-menu{height:calc(var(--chapter-format-btn-h) + 2px);}
-  .chapter-format[popover] .fmt-btn{border-radius:0;}
-  .chapter-format[popover] [data-heading-menu]{
-    border-start-start-radius:calc(var(--r) - 1px);
-    border-end-start-radius:calc(var(--r) - 1px);
-  }
-  .chapter-format[popover] > .fmt-btn:last-child{
-    border-start-end-radius:calc(var(--r) - 1px);
-    border-end-end-radius:calc(var(--r) - 1px);
-  }
+  .chapter-format[popover]{gap:0;}
 }
-.chapter-format[popover] .chapter-heading-menu{border-color:var(--accent);}
-.chapter-format[popover] .fmt-btn{border-color:transparent;}
+.chapter-format[popover] .fmt-btn{
+  background:transparent;border-color:transparent;border-radius:999px;
+}
 .chapter-format[popover] .fmt-btn:active{background:var(--press);}
 .chapter-format[popover]:not(:popover-open){display:none;}
 .chapter-format[popover]:popover-open{display:flex;}
@@ -7942,16 +7924,20 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   </div>
 </div>
 
-<dialog id="chapterNamesDialog" aria-labelledby="chapterNamesTitle">
-  <form onsubmit="event.preventDefault();saveChapterNames(this)">
+<div class="tlsheet-mask" id="chapterNamesMask" onclick="closeChapterNames()"></div>
+<form class="tlsheet" id="chapterNamesSheet" role="dialog" aria-modal="true" aria-labelledby="chapterNamesTitle" inert
+  onsubmit="event.preventDefault();saveChapterNames(this)"
+  onkeydown="if(event.key==='Escape'&&!event.isComposing){event.preventDefault();closeChapterNames();}">
+  <div class="tlsheet-head">
+    <div class="tlsheet-grip"></div>
     <div class="tlsheet-headrow">
-      <button type="button" class="tlsheet-action" onclick="this.closest('dialog').close()">取消</button>
+      <button type="button" class="tlsheet-action" onclick="closeChapterNames()">取消</button>
       <div class="tlsheet-title" id="chapterNamesTitle">编辑名称</div>
       <button type="submit" class="tlsheet-action">完成</button>
     </div>
-    <div id="chapterNamesFields"></div>
-  </form>
-</dialog>
+  </div>
+  <div class="tlsheet-body" id="chapterNamesFields"></div>
+</form>
 
 <!-- ===== 章节底部弹窗：阅读 / 整章编辑 / 新增，完成保存 ===== -->
 <div class="tlsheet-mask" id="tlSheetMask" onclick="onTlSheetMaskTap(event)"></div>
@@ -13232,6 +13218,7 @@ const BACK_LAYERS=[
   {id:'recordTagsModal',    cls:'open', close:()=>closeRecordTagsEditor()},
   {id:'noteSheet',          cls:'show', close:()=>closeNoteSheet()},
   {id:'tlSheet',            cls:'show', close:()=>closeChapterSheet()},
+  {id:'chapterNamesSheet',  cls:'show', close:()=>closeChapterNames()},
   {id:'bbSortSheet',        cls:'open', close:()=>closeSortSheet()},
   {id:'bbTagSheet',         cls:'open', close:()=>closeTagSheet()},
   {id:'heatFilterSheet',    cls:'open', close:()=>PV.closeHeatFilter(true)},
@@ -13679,6 +13666,7 @@ function hideDetail(){
   document.body.classList.remove('fab-hidden');
   if(document.getElementById('relGraph')?.classList.contains('open')) closeRelationGraphCompletely(false);
   dtSortPeople=false;
+  closeChapterNames();
   if(noteSheetId!=null) closeNoteSheet();   // 详情页收起前先落盘备注
   if(tlSheetIdx!=null) closeChapterSheet();  // 章节弹窗还开着就一并收掉（同样先落盘）
   closeTimeEditor();
@@ -15176,7 +15164,21 @@ function editChapterAction(){
       const part=timelineSectionTitle(chapters[i].title);
       return part?field(target.group==null?'小节名称':('小节名称 '+(n+1)),part.section,'section-'+i):'';
     }).join('');
-  document.getElementById('chapterNamesDialog').showModal();
+  const sheet=document.getElementById('chapterNamesSheet');
+  document.getElementById('chapterNamesFields').scrollTop=0;
+  document.getElementById('chapterNamesMask').classList.add('show');
+  sheet.inert=false;
+  sheet.classList.add('show');
+  sheet.querySelector('button').focus({preventScroll:true});
+}
+function closeChapterNames(){
+  if(!chapterNamesDraft)return;
+  const sheet=document.getElementById('chapterNamesSheet');
+  if(sheet.contains(document.activeElement))document.activeElement.blur();
+  sheet.inert=true;
+  sheet.classList.remove('show');
+  document.getElementById('chapterNamesMask').classList.remove('show');
+  chapterNamesDraft=null;
 }
 function saveChapterNames(form){
   const {id,source,indexes}=chapterNamesDraft;
@@ -15213,7 +15215,7 @@ function saveChapterNames(form){
     tlHostRerender();
     toast('已保存');
   }
-  form.closest('dialog').close();
+  closeChapterNames();
 }
 function openChapterActionGraph(){
   const target=chapterActionTarget;closeChapterActionMenu();if(!target)return;
@@ -16081,9 +16083,10 @@ function searchGraphPerson(q){
 // 下拉标题带关闭（同章节抽屉：松手超过阈值即关，含自动保存）
 function initNoteSheetDrag(){
   if(noteSheetDragInit) return; noteSheetDragInit=true;
-  const head=document.getElementById('noteSheetHead'),
-        sheet=document.getElementById('noteSheet'),
-        mask=document.getElementById('noteSheetMask');
+  bindSheetDrag(document.getElementById('noteSheet'),document.getElementById('noteSheetMask'),closeNoteSheet);
+}
+function bindSheetDrag(sheet,mask,close){
+  const head=sheet.querySelector('.tlsheet-head');
   let sy=null,dy=0,drag=false;
   head.addEventListener('pointerdown',e=>{
     if(e.target.closest('button')||(e.button!=null&&e.button!==0))return;
@@ -16093,12 +16096,14 @@ function initNoteSheetDrag(){
     sheet.style.transform='translateY('+dy+'px)';mask.style.opacity=String(Math.max(0,1-dy/300));});
   const end=()=>{if(!drag)return;drag=false;sheet.classList.remove('dragging');
     sheet.style.transform='';mask.style.opacity='';
-    if(dy>100) closeNoteSheet();};
+    if(dy>100) close();};
   head.addEventListener('pointerup',end);
   head.addEventListener('pointercancel',()=>{
     drag=false;sheet.classList.remove('dragging');sheet.style.transform='';mask.style.opacity='';
   });
 }
+
+bindSheetDrag(document.getElementById('chapterNamesSheet'),document.getElementById('chapterNamesMask'),closeChapterNames);
 
 function renderStats(){
   const sb=document.getElementById('sbar');
@@ -21174,9 +21179,9 @@ function bindChapterFormatting(body){
         const x=originX+(line.left+line.right)/2-width/2;
         const above=Math.max(visibleTop,originY+line.top)-height-6;
         const below=Math.min(bottom-height-6,originY+line.bottom+6);
-        // 手机固定在可视区域底部（键盘上方），避开系统文字选择菜单。
+        // 手机端靠近编辑框底部，给下描边留空，也避开系统文字选择菜单。
         const mobile=isMobileLayout();
-        const y=mobile?Math.max(top+6,bottom-height-8):(above>=top+6?above:Math.max(top+6,below));
+        const y=mobile?Math.max(top+6,visibleBottom-height-12):(above>=top+6?above:Math.max(top+6,below));
         toolbar.style.left=Math.max(left+6,Math.min(mobile?left+(right-left-width)/2:x,right-width-6))+'px';
         toolbar.style.top=y+'px';
         toolbar.classList.toggle('heading-menu-below',!mobile&&y-top<height+12);
