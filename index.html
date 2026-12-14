@@ -14314,8 +14314,7 @@ function renderSeriesRecords(item){
   const percent=total?Math.min(100,Math.round(watched/total*100)):null;
   const episodes=seriesEpisodes(item);
   const row=entry=>`<div class="series-row">
-    <span class="series-row-body"><strong>第 ${Number(entry.number)} 集</strong>
-    ${entry.note?`<span class="series-row-note">${esc(entry.note)}</span>`:''}</span>
+    <strong>第 ${Number(entry.number)} 集</strong>
     ${entry.date?`<time datetime="${esc(entry.date)}">${esc(fmtWatchShort(entry.date))}</time>`:''}
   </div>`;
   return `
