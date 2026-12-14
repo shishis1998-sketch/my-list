@@ -743,6 +743,28 @@ body.pe-dragging{user-select:none;-webkit-user-select:none;}
 #mlist .media-month-card>.mrow{content-visibility:auto;contain-intrinsic-size:auto 61px;}
 @media(max-width:1024px), (pointer:coarse){.media-month-title{padding-left:var(--sp-14);padding-right:var(--sp-14);}}
 
+/* Desktop book catalog and its compact detail sidebar. */
+.book-list{
+  --book-columns:minmax(0,2.4fr) minmax(0,1.35fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,.75fr) minmax(0,1.2fr);
+}
+.book-list-head,.book-list .book-list-row{
+  display:grid;grid-template-columns:var(--book-columns);align-items:center;
+  gap:var(--sp-10);padding:var(--sp-10) var(--sp-16);
+}
+.book-list-head{background:var(--surface-2);color:var(--text-secondary);
+  border-bottom:1px solid var(--border);font-size:var(--fs-caption);font-weight:600;}
+.book-list-row>[role="cell"]{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:var(--fs-caption);color:var(--text-secondary);}
+.book-list-row :is(.book-year,.book-date,.book-rating){font-variant-numeric:tabular-nums;}
+.book-list-row .book-title{display:block;width:100%;padding:0;border:0;background:transparent;
+  font-family:inherit;text-align:start;cursor:pointer;}
+.book-list-row .book-title:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:4px;}
+.book-list-row .book-rating-value{color:var(--gold);}
+.book-list-row:last-child::after{display:none;}
+body.detail-open .book-list-head,
+body.detail-open .book-list-row>[role="cell"]:nth-child(n+3){display:none;}
+body.detail-open .book-list .book-list-row{grid-template-columns:minmax(0,1fr);gap:0;}
+
 /* ===== MODAL ===== */
 .moverlay{display:none;position:fixed;inset:0;background:rgba(10,8,6,.55);z-index:100;align-items:center;justify-content:center;padding:var(--sp-20);}
 
@@ -13128,6 +13150,36 @@ function mediaMonthGroups(items,sort){
   }));
 }
 
+const desktopBookLayout=matchMedia('(min-width:1025px) and (pointer:fine)');
+desktopBookLayout.addEventListener('change',()=>{if(curCat==='book')render();});
+
+function renderDesktopBooks(items,sort){
+  const [dateLabel,dateValue]=({
+    'start-desc':['开始日期',item=>item.startDate],
+    'watch-desc':['读完日期',item=>item.watchDate],
+    'watch-asc':['读完日期',item=>item.watchDate],
+    'date-desc':['添加日期',item=>createdAtOf(item)],
+    'date-asc':['添加日期',item=>createdAtOf(item)]
+  })[sort]||['修改日期',item=>new Date(updatedAtOf(item)||NaN)];
+  const headers=['书名','作者','出版年','评分','状态',dateLabel];
+  return `<div class="book-list" role="table" aria-label="书籍">
+    <div class="book-list-head" role="row">${headers.map(label=>`<span role="columnheader">${label}</span>`).join('')}</div>
+    ${items.map(item=>{
+      const date=dateValue(item);
+      const dateText=date instanceof Date?(Number.isFinite(date.getTime())?calFmtDate(date):''):date;
+      const status=MEDIA_STATUSES.find(([value])=>value===mediaStatusOf(item))?.[1];
+      return `<div class="mrow book-list-row" role="row" data-id="${esc(item.id)}" onclick="openDetail(this.dataset.id)">
+        <span role="cell"><button type="button" class="book-title cname" title="${esc(item.name)}">${fmtTitle(item)}</button></span>
+        <span role="cell" title="${esc(item.creator||'')}">${item.creator?hl(item.creator):'—'}</span>
+        <span role="cell" class="book-year">${esc(item.year||'—')}</span>
+        <span role="cell" class="book-rating">${item.score?`<span class="book-rating-value">★</span> ${esc(item.score)}`:'—'}</span>
+        <span role="cell">${status||'—'}</span>
+        <span role="cell" class="book-date">${esc(dateText||'—')}</span>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
 function render(){
   queueMicrotask(syncDesktopSort);
   const noteSub=preferredNoteSub();
@@ -13175,13 +13227,15 @@ function render(){
       <span class="mrow-arr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
     </div>`;
   };
-  const monthGroups=mediaMonthGroups(L,mediaSort());
+  const sort=mediaSort();
+  const bookTable=curCat==='book'&&desktopBookLayout.matches;
+  const monthGroups=bookTable?null:mediaMonthGroups(L,sort);
   document.getElementById('twrap').classList.toggle('media-monthly',!!monthGroups&&L.length>0);
-  list.innerHTML=monthGroups?monthGroups.map(group=>
+  list.innerHTML=bookTable?renderDesktopBooks(L,sort):monthGroups?monthGroups.map(group=>
     '<section class="media-month-group"><h2 class="media-month-title">'+esc(group.label)+'</h2>'+
     '<div class="media-month-card">'+group.items.map(renderRow).join('')+'</div></section>'
   ).join(''):L.map(renderRow).join('');
-  enhanceMediaSwipe(list);
+  if(!bookTable)enhanceMediaSwipe(list);
   syncDetailListSelection();
 
   renderStats(); renderSidebar(); renderTagFilterRow();
@@ -23448,6 +23502,7 @@ document.addEventListener('touchstart', function(){}, {passive:true});
   function enter(event){
     if(!pointer.matches||event.pointerType==='touch'||event.target.closest('input,textarea,select,[contenteditable]')){clear();return;}
     let target=event.target instanceof Element?event.target.closest(selector):null;
+    if(target?.matches('.book-title'))target=target.closest('.book-list-row');
     // Highlight the full section heading, including its trailing action space.
     if(target?.matches('.tl-section-btn')&&target.parentElement.matches('.desktop-chapter-heading'))target=target.parentElement;
     if(target===active)return;
