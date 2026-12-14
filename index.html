@@ -6748,18 +6748,6 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 }
 @media(prefers-reduced-motion:reduce){#syncModal .sync-switch-track,#syncModal .sync-switch-track::after{transition:none;}}
 
-
-/* 电脑书影列表与读书笔记：统一文字层级，保留外观字号倍率。 */
-@media(min-width:1025px) and (pointer:fine){
-  #mlist .cname,
-  #detailBookNoteCard :is(.tl-ch,.tl-chapter-group-title,.tl-section-btn){
-    font-size:calc(15px * var(--fs-scale));font-weight:500;
-  }
-  #mlist .csub{font-size:var(--fs-caption);font-weight:400;}
-  #detailBookNoteCard .desktop-chapter-reader .tl-pbody{
-    font-size:calc(15px * var(--fs-scale));font-weight:400;
-  }
-}
 </style>
 <script>
 // 刷新后浏览器默认会「还原上次滚动位置」(history.scrollRestoration='auto')，
