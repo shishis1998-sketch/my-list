@@ -2650,6 +2650,19 @@ body.cal-open .content{display:none!important;}
 .chapter-action-item:active{background:var(--surface-2);}
 .chapter-action-item.danger{margin-top:4px;border-top:1px solid var(--border-soft);color:var(--danger);}
 /* 日记长按菜单：只标记当前卡片；菜单沿用应用的描边、无投影风格。 */
+#chapterActionMenu .danger,#chapterActionMenu .danger svg{color:var(--danger);}
+#chapterActionMenu .danger{--menu-press-bg:var(--danger-bg);}
+#chapterNamesDialog{
+  box-sizing:border-box;width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px);
+  padding:0;border:1px solid var(--border);border-radius:var(--rlg);
+  color:var(--text-primary);background:var(--surface);
+}
+#chapterNamesDialog::backdrop{background:rgba(0,0,0,.32);}
+#chapterNamesDialog .tlsheet-headrow{
+  display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;gap:8px;padding:10px 12px;
+}
+#chapterNamesFields{display:grid;gap:12px;padding:8px 16px 16px;}
+#chapterNamesFields label{display:grid;gap:4px;}
 #diaryActionMenu{background:transparent;}
 #diaryActionMenu .chapter-action-panel{
   width:160px;padding:6px;border:var(--bd) solid var(--ink);border-radius:var(--rlg);box-shadow:none;
@@ -7060,9 +7073,11 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 
   <div class="chapter-action-menu" id="chapterActionMenu" onclick="if(event.target===this)closeChapterActionMenu()" aria-hidden="true">
     <div class="chapter-action-panel" role="menu" aria-label="章节操作">
-      <button type="button" class="chapter-action-item" role="menuitem" onclick="openChapterActionSection()">新增小节</button>
-      <button type="button" class="chapter-action-item" role="menuitem" onclick="openChapterActionGraph()">关系图</button>
-      <button type="button" class="chapter-action-item danger" role="menuitem" onclick="deleteChapterAction()">删除章节</button>
+      <button type="button" class="people-more-item" role="menuitem" onclick="editChapterAction()"><svg class="app-icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#app-symbol-edit"/></svg><span>编辑</span></button>
+      <button type="button" class="people-more-item" role="menuitem" onclick="openChapterActionSection()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>新增小节</span></button>
+      <button type="button" class="people-more-item" role="menuitem" onclick="openChapterActionGraph()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M10.8 7.1 6.2 15.8M13.2 7.1l4.6 8.7M7.4 18h9.2"/></svg><span>关系图</span></button>
+      <div class="people-more-divider" role="separator"></div>
+      <button type="button" class="people-more-item danger" role="menuitem" onclick="deleteChapterAction()"><svg class="app-icon-delete" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#app-symbol-delete"/></svg><span>删除章节</span></button>
     </div>
   </div>
 
@@ -7926,6 +7941,17 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     </div>
   </div>
 </div>
+
+<dialog id="chapterNamesDialog" aria-labelledby="chapterNamesTitle">
+  <form onsubmit="event.preventDefault();saveChapterNames(this)">
+    <div class="tlsheet-headrow">
+      <button type="button" class="tlsheet-action" onclick="this.closest('dialog').close()">取消</button>
+      <div class="tlsheet-title" id="chapterNamesTitle">编辑名称</div>
+      <button type="submit" class="tlsheet-action">完成</button>
+    </div>
+    <div id="chapterNamesFields"></div>
+  </form>
+</dialog>
 
 <!-- ===== 章节底部弹窗：阅读 / 整章编辑 / 新增，完成保存 ===== -->
 <div class="tlsheet-mask" id="tlSheetMask" onclick="onTlSheetMaskTap(event)"></div>
@@ -15126,6 +15152,69 @@ function closeChapterActionMenu(){
   chapterActionSelectedEl?.classList.remove('chapter-action-selected');chapterActionSelectedEl=null;
   chapterActionTarget=null;chapterClickBlock=null;
 }
+let chapterNamesDraft=null;
+function editChapterAction(){
+  const target=chapterActionTarget, item=target&&data.find(d=>d.id===detailId);
+  const groupIndexes=Array.from(chapterActionSelectedEl?.querySelectorAll('[data-graph-chapter]')||[],
+    el=>Number(el.dataset.graphChapter));
+  closeChapterActionMenu();
+  if(!item)return;
+  const source=item.bookNote||'', chapters=parseChapters(source);
+  const index=Number(target.chapter);
+  const chapter=chapters[index];
+  const section=timelineSectionTitle(chapter?.title);
+  const indexes=target.group!=null
+    ?[...new Set(groupIndexes)].filter(i=>timelineSectionTitle(chapters[i]?.title)?.chapter===target.group).sort((a,b)=>a-b)
+    :chapter?[index]:[];
+  if(!indexes.length)return;
+  chapterNamesDraft={id:item.id,source,indexes};
+  const field=(label,value,name)=>`<label>${label}<input name="${name}" class="chapter-title-input" value="${esc(value)}" required></label>`;
+  const name=target.group??(section?null:chapter.title);
+  document.getElementById('chapterNamesFields').innerHTML=
+    (name==null?'':field('章节名称',name,'chapter'))+
+    indexes.map((i,n)=>{
+      const part=timelineSectionTitle(chapters[i].title);
+      return part?field(target.group==null?'小节名称':('小节名称 '+(n+1)),part.section,'section-'+i):'';
+    }).join('');
+  document.getElementById('chapterNamesDialog').showModal();
+}
+function saveChapterNames(form){
+  const {id,source,indexes}=chapterNamesDraft;
+  const item=data.find(d=>d.id===id);
+  if(!item||detailId!==id||(item.bookNote||'')!==source){toast('章节已更新，请取消后重新打开');return;}
+  const values=new FormData(form);
+  if([...values.values()].some(value=>!value.trim())){toast('请填写名称');return;}
+  const chapters=parseChapters(source);
+  const titles=chapters.map(c=>c.title);
+  let next=source;
+  for(const i of indexes.slice().reverse()){
+    const chapter=chapters[i], part=timelineSectionTitle(chapter.title);
+    const name=values.get('chapter')?.trim()??part?.chapter;
+    const section=values.get('section-'+i)?.trim();
+    if(name===(part?.chapter??chapter.title)&&section===part?.section)continue;
+    const title=section?name+' · '+section:name;
+    const heading=chapter.raw.split('\n',1)[0];
+    const partPrefix=heading.replace(/^#{0,3}[ \t]*/,'').trim().match(TL_PART_PREFIX)?.[0];
+    // 同行部名改为独立分部标题，使自由命名后仍保留原分组。
+    const prefix=partPrefix?partPrefix.replace(/[\s·:：—–-]+$/,'')+'\n':'';
+    const newline=heading.endsWith('\r')?'\r':'';
+    next=next.slice(0,chapter.chStart)+prefix+'#### '+title+newline+next.slice(chapter.chStart+heading.length);
+    titles[i]=title;
+  }
+  const parsed=parseChapters(next);
+  if(parsed.length!==chapters.length||parsed.some((c,i)=>c.title!==titles[i]||c.body!==chapters[i].body)){
+    toast('请检查章节和小节名称的格式');return;
+  }
+  if(next!==source){
+    if(desktopChapterForm?.hasChanges()&&!confirm('放弃本章尚未保存的修改？'))return;
+    tlHostMedia=id;tlCurId=null;
+    if(!tlHostSave(next))return;
+    desktopChapterForm=null;
+    tlHostRerender();
+    toast('已保存');
+  }
+  form.closest('dialog').close();
+}
 function openChapterActionGraph(){
   const target=chapterActionTarget;closeChapterActionMenu();if(!target)return;
   if(target.chapter!=null)openGraphForChapter(Number(target.chapter));
@@ -20995,10 +21084,10 @@ function chapterEditorTitle(editor){
   if(title===chapter.defaultValue&&subtitle===section.defaultValue)return chapter.dataset.originalTitle;
   return subtitle?title+' · '+subtitle:title;
 }
-function chapterEditorFields(title,content){
+function chapterEditorFields(title,content,includeTitles=true){
   const parts=timelineSectionTitle(title);
-  return `<input aria-label="章节标题" class="chapter-title-input" value="${esc(parts?.chapter||title.trim())}" data-original-title="${esc(title.trim())}" placeholder="章节标题，如：劳拉">
-    <input aria-label="小节标题（可选）" class="chapter-title-input chapter-section-input" value="${esc(parts?.section||'')}" placeholder="小节标题（可选），如：1. 打开一扇门">
+  return `${includeTitles?`<input aria-label="章节标题" class="chapter-title-input" value="${esc(parts?.chapter||title.trim())}" data-original-title="${esc(title.trim())}" placeholder="章节标题，如：劳拉">
+    <input aria-label="小节标题（可选）" class="chapter-title-input chapter-section-input" value="${esc(parts?.section||'')}" placeholder="小节标题（可选），如：1. 打开一扇门">`:''}
     <div class="fmt-bar chapter-format" role="toolbar" aria-label="正文格式">
       <div class="chapter-heading-picker">
         <button type="button" class="fmt-btn" data-heading-menu aria-label="标题样式" aria-expanded="false">H</button>
@@ -21229,7 +21318,7 @@ function enterWholeChapterEdit(segIndex=0,visibleOffset=null){
   body.classList.add('chapter-editing');
   body.classList.toggle('chapter-creating',tlChapterNew);
   syncChapterKeyboardLayout();
-  body.innerHTML=chapterEditorFields(title,content);
+  body.innerHTML=chapterEditorFields(title,content,tlChapterNew||!tlHostMedia);
   document.getElementById('tlSheetTitle').textContent=tlChapterNew?'新增章节':'编辑本章';
   document.getElementById('tlSheetCancel').textContent='取消';
   document.getElementById('tlSheetDone').textContent='完成';
@@ -21301,7 +21390,8 @@ function saveChapterDraft(title,content,idx,source,lead,isNew=false){
 function commitChapterSheet(){
   if(!tlWholeEditing)return true;
   const editor=document.getElementById('tlSheetBody');
-  const saved=saveChapterDraft(chapterEditorTitle(editor),
+  const title=editor.querySelector('.chapter-title-input')?chapterEditorTitle(editor):tlSheetHeading;
+  const saved=saveChapterDraft(title,
     editor.querySelector('.chapter-whole-text').value,tlSheetIdx,tlChapterSource,tlSheetLead,tlChapterNew);
   if(!saved)return false;
   tlSheetIdx=saved.index;
