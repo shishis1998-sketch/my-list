@@ -1030,8 +1030,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;}
   .sidebar .nsec-data{margin-top:var(--sp-24);}
   /* 整屏「设置」页不要分组标题：五张卡之间隔着 24，本来就分得开；
      标题那一行只是把页面又拉长 35.6，还多带出一个 22 的左沿。
-     桌面端侧栏照旧——那边的标题是主导航的一部分，不能动。
-     两个变体（nlbl-desktop / nlbl-mobile）一起收在这条里。 */
+     桌面端侧栏的分组标题是主导航的一部分。 */
   .sidebar .nlbl{display:none;}
   /* 分类组:桌面导航隐藏,显示手机端的管理列表 */
   .sidebar .ncard-cats-desktop{display:none;}
@@ -6096,8 +6095,6 @@ body.cal-view-period #pvEditFab{display:grid;}
     font:600 var(--fs-foot)/var(--lh-tight) var(--zh);color:var(--text-secondary);
   }
   #appSidebar .nsec-data>.sidebar-disclosure[aria-controls="sidebarCalendarOptions"]{margin-top:var(--sp-8);}
-  #appSidebar .nsec-cats>.nlbl-desktop{padding-right:0;}
-  #appSidebar .nsec-cats .nlbl-btn{margin-right:0;width:var(--sidebar-toggle-size);height:var(--sidebar-toggle-size);padding:0;align-items:center;justify-content:flex-end;}
   #appSidebar .ncard{
     padding:var(--sp-4);border:1px solid var(--border);
     border-radius:var(--rlg);background:var(--surface);
@@ -6202,7 +6199,7 @@ body.cal-view-period #pvEditFab{display:grid;}
   #appSidebar .sidebar-disclosure{gap:var(--sp-8);padding-inline-start:12px;}
   #appSidebar .ncard-notes .nsub{margin-inline:0;padding-inline-start:0;}
   #appSidebar .ncard .nsub .nitem,
-  #appSidebar :is(#sidebarCalendarOptions,#sidebarDataOptions,#sidebarPeriodOptions,#themeRow) .nitem{
+  #appSidebar :is(#sidebarMediaOptions,#sidebarCalendarOptions,#sidebarDataOptions,#sidebarPeriodOptions,#themeRow) .nitem{
     padding-inline-start:33px;
   }
   #appSidebar .sidebar-setting-icon{display:block;}
@@ -6833,20 +6830,19 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   </div>
   <div class="sidebar-scroll">
   <div class="nsec nsec-cats">
-    <div class="nlbl nlbl-desktop">
-      分类
-      <button type="button" class="nlbl-btn" onclick="openCatMgr()" title="管理分类" aria-label="管理分类">
-        <svg class="app-icon-edit" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-edit"/></svg>
-      </button>
-    </div>
     <!-- 手机端整屏「设置」用的分组标题(桌面端隐藏) -->
     <div class="nlbl nlbl-mobile">分类管理</div>
+    <button class="sidebar-disclosure" type="button" aria-expanded="true" aria-controls="sidebarMediaOptions" onclick="toggleSidebarSection(this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3z M9 5v14m6-14v14M3 10h6m6 0h6M3 14h6m6 0h6"/></svg>书影
+      <svg class="app-chevron sidebar-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
     <!-- 桌面端:分类筛选导航(手机端隐藏,筛选已挪到主页顶部) -->
-    <div class="ncard ncard-cats-desktop">
+    <div class="ncard ncard-cats-desktop" id="sidebarMediaOptions">
       <button class="nitem" onclick="filterCat('all')" id="nav-all">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg>全部
       </button>
       <div id="cat-nav"></div>
+      <button type="button" class="nitem" onclick="openCatMgr()"><svg class="app-icon-edit" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-edit"/></svg>管理分类</button>
     </div>
     <div class="ncard ncard-cats-desktop ncard-notes">
       <div class="sidebar-notes-header">
@@ -13030,7 +13026,8 @@ function renderSidebar(){
     button.classList.remove('on');button.removeAttribute('aria-current');
   });
   document.getElementById('nav-all').classList.toggle('on', listActive&&curCat==='all');
-  document.getElementById('cat-nav').innerHTML=cats.map(c=>`
+  const mediaCategories=[...cats.filter(c=>c.id==='book'),...cats.filter(c=>c.id!=='book')];
+  document.getElementById('cat-nav').innerHTML=mediaCategories.map(c=>`
     <button class="nitem ${listActive&&curCat===c.id?'on':''}" onclick="filterCat('${c.id}')">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${SIDEBAR_CATEGORY_ICONS.get(c.name)||'M4 7h7l2 2h7v10H4z'}"/></svg>${esc(c.name)}
     </button>`).join('');
