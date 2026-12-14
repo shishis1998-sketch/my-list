@@ -5881,7 +5881,8 @@ body.cal-view-period #pvEditFab{display:grid;}
 #timeModal .time-edit-row{min-height:44px;}
 #seriesDialog .mbox{height:min(70vh,100%);}
 :is(#seriesEpisodeDialog,#seriesRewatchDialog).moverlay{z-index:122;}
-#seriesDialog .tlsheet-head{flex:none;}
+#seriesDialog .tlsheet-head{flex:none;padding-block:var(--sp-14);}
+#seriesDialog .fg>select{min-width:0;width:100%;}
 #seriesDialog .mbody{flex:1 1 auto;}
 .series-editor-section + .series-editor-section{margin-top:var(--sp-16);}
 .series-editor-section h3{margin:0 0 var(--sp-8);font-size:var(--fs-body);}
@@ -14514,6 +14515,14 @@ function openSeriesEpisodeEditor(parent,list,onSave){
   dialog.querySelector('.tlsheet-action').focus({preventScroll:true});
 }
 
+function seriesProgressOptions(value, zeroLabel='0'){
+  const selected=seriesCount(value);
+  const options=Array.from({length:51},(_,number)=>
+    `<option value="${number}"${number===selected?' selected':''}>${number===0?zeroLabel:number}</option>`);
+  if(selected>50)options.push(`<option value="${selected}" selected>${selected}（原值）</option>`);
+  return options.join('');
+}
+
 function openSeriesEditor(trigger){
   const item=data.find(d=>d.id===detailId);
   if(!item)return;
@@ -14531,8 +14540,8 @@ function openSeriesEditor(trigger){
   body.innerHTML=`
     ${book?'':`<section class="series-editor-section" data-editor-section="progress">
       <h3>观看进度</h3>
-      <div class="fg"><label for="seriesWatched">已看集数</label><input id="seriesWatched" name="watched" type="number" inputmode="numeric" min="0" max="${Number.MAX_SAFE_INTEGER}" step="1" value="${seriesCount(item.series?.watched)}" required></div>
-      <div class="fg"><label for="seriesTotal">总集数</label><input id="seriesTotal" name="total" type="number" inputmode="numeric" min="1" max="${Number.MAX_SAFE_INTEGER}" step="1" value="${seriesCount(item.series?.total)||''}" placeholder="可留空"></div>
+      <div class="fg"><label for="seriesWatched">已看集数</label><select id="seriesWatched" name="watched">${seriesProgressOptions(item.series?.watched)}</select></div>
+      <div class="fg"><label for="seriesTotal">总集数</label><select id="seriesTotal" name="total">${seriesProgressOptions(item.series?.total,'0（未设置）')}</select></div>
     </section>`}
     <section class="series-editor-section" data-editor-section="history">
       <div class="dt-seclbl-row"><h3>${historyLabel}</h3><button type="button" class="dt-lnk series-add-rewatch">${book?'＋ 添加阅读记录':'＋ 记一次重看'}</button></div>
