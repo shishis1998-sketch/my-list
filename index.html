@@ -5878,12 +5878,10 @@ body.cal-view-period #pvEditFab{display:grid;}
 :is(#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog) .mbox{height:auto;max-height:min(70vh,100%);}
 :is(#timeModal,#seriesDialog,#seriesEpisodeDialog,#seriesRewatchDialog) .mbody{flex:0 1 auto;min-height:0;padding-bottom:calc(var(--sp-24) + env(safe-area-inset-bottom,0px));}
 #timeModal .time-edit-row{min-height:44px;}
-#seriesDialog .mbox{height:min(70vh,100%);}
 :is(#seriesEpisodeDialog,#seriesRewatchDialog).moverlay{z-index:122;}
 #seriesDialog .tlsheet-head{flex:none;padding-block:var(--sp-14);}
 #seriesDialog .mbody{flex:1 1 auto;}
-.series-editor-section + .series-editor-section{margin-top:var(--sp-16);}
-.series-editor-section h3{margin:0 0 var(--sp-8);font-size:var(--fs-body);}
+#seriesDialog .dt-seclbl-row{justify-content:flex-end;}
 .series-editor-episode{margin-bottom:var(--sp-8);padding:var(--sp-8) var(--sp-12);
   background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);}
 .series-editor-episode>summary{cursor:pointer;padding:var(--sp-6) 0;}
@@ -14482,11 +14480,11 @@ document.getElementById('seriesEpisodeDialog').addEventListener('keydown',event=
   }
 });
 
-function openSeriesEpisodeEditor(parent,list,onSave){
+function openSeriesEpisodeEditor(parent,list,series,onSave){
   const dialog=document.getElementById('seriesEpisodeDialog');
   const editor=dialog.querySelector('form');
-  const watched=seriesCount(parent.elements.watched.value);
-  const total=seriesCount(parent.elements.total.value);
+  const watched=seriesCount(series?.watched);
+  const total=seriesCount(series?.total);
   const usedNumbers=new Set(Array.from(list.querySelectorAll('[name="number"]'),input=>seriesCount(input.value)));
   const lastNumber=Array.from(usedNumbers).reduce((latest,number)=>Math.max(latest,number),watched);
   const suggested=lastNumber+1;
@@ -14522,25 +14520,26 @@ function openSeriesEditor(trigger){
   const editor=dialog.querySelector('form');
   const body=dialog.querySelector('.mbody');
   editor.dataset.bookRecords=String(book);
-  const historyLabel=book?'阅读记录':'观看记录';
-  document.getElementById('seriesDialogTitle').textContent='编辑'+historyLabel;
-  const originalEpisodes=book?[]:seriesEpisodes(item);
+  const section=trigger.dataset.recordSection;
+  const title={progress:'编辑观看进度',episodes:'编辑单集记录',history:book?'编辑历史阅读':'编辑历史观看'}[section];
+  if(!title||(book&&section!=='history'))return;
+  document.getElementById('seriesDialogTitle').textContent=title;
+  const originalEpisodes=section==='episodes'?seriesEpisodes(item):[];
   const rewatches=[...seriesRewatches(item)];
   let nextIndex=originalEpisodes.length;
   body.innerHTML=`
-    ${book?'':`<section class="series-editor-section" data-editor-section="progress">
-      <h3>观看进度</h3>
+    ${section==='progress'?`<section>
       <div class="fg"><label for="seriesWatched">已看集数</label><input id="seriesWatched" name="watched" type="number" inputmode="numeric" min="0" max="${Number.MAX_SAFE_INTEGER}" step="1" value="${seriesCount(item.series?.watched)}" required></div>
       <div class="fg"><label for="seriesTotal">总集数</label><input id="seriesTotal" name="total" type="number" inputmode="numeric" min="1" max="${Number.MAX_SAFE_INTEGER}" step="1" value="${seriesCount(item.series?.total)||''}" placeholder="可留空"></div>
-    </section>`}
-    <section class="series-editor-section" data-editor-section="history">
-      <div class="dt-seclbl-row"><h3>${historyLabel}</h3><button type="button" class="dt-lnk series-add-rewatch">${book?'＋ 添加阅读记录':'＋ 记一次重看'}</button></div>
+    </section>`:''}
+    ${section==='history'?`<section>
+      <div class="dt-seclbl-row"><button type="button" class="dt-lnk series-add-rewatch">${book?'＋ 添加阅读记录':'＋ 记一次重看'}</button></div>
       <div class="series-edit-rewatches"></div>
-    </section>
-    ${book?'':`<section class="series-editor-section" data-editor-section="episodes">
-      <div class="dt-seclbl-row"><h3>单集记录</h3><button type="button" class="dt-lnk series-add-episode">＋ 记一集</button></div>
+    </section>`:''}
+    ${section==='episodes'?`<section>
+      <div class="dt-seclbl-row"><button type="button" class="dt-lnk series-add-episode">＋ 记一集</button></div>
       <div class="series-edit-episodes">${originalEpisodes.map(seriesEpisodeFields).join('')}</div>
-    </section>`}`;
+    </section>`:''}`;
   body.scrollTop=0;
   let invalidField=null;
   function clearSeriesError(){
@@ -14557,14 +14556,14 @@ function openSeriesEditor(trigger){
       <button type="button" class="dt-lnk" data-edit-rewatch="${index}" aria-label="编辑 ${esc(fmtWatchShort(entry.date))} 的记录">编辑</button>
     </div>`).join('');
   }
-  renderRewatchDrafts();
-  addRewatch.onclick=()=>{
+  if(rewatchesList)renderRewatchDrafts();
+  if(addRewatch)addRewatch.onclick=()=>{
     openSeriesRewatchEditor(editor,addRewatch,null,draft=>{
       rewatches.push(draft);
       renderRewatchDrafts();
     });
   };
-  rewatchesList.onclick=event=>{
+  if(rewatchesList)rewatchesList.onclick=event=>{
     const trigger=event.target.closest('[data-edit-rewatch]');
     if(!trigger)return;
     const index=Number(trigger.dataset.editRewatch);
@@ -14578,7 +14577,9 @@ function openSeriesEditor(trigger){
     });
   };
   if(list)editor.querySelector('.series-add-episode').onclick=()=>{
-    openSeriesEpisodeEditor(editor,list,draft=>{
+    const current=data.find(d=>d.id===item.id);
+    if(!current)return;
+    openSeriesEpisodeEditor(editor,list,current.series,draft=>{
       clearSeriesError();
       list.insertAdjacentHTML('beforeend',seriesEpisodeFields(draft,nextIndex++));
     });
@@ -14595,23 +14596,33 @@ function openSeriesEditor(trigger){
     const current=data.find(d=>d.id===item.id);
     if(!current||(book?current.type!=='book':!isSeriesRecord(current))){closeSeriesEditor();return;}
     const series={...current.series};
-    const savedHistory=seriesRewatches(current);
-    const historyChanged=rewatches.length!==savedHistory.length||rewatches.some((entry,index)=>{
-      const previous=savedHistory[index];
-      return entry.date!==previous.date||(entry.startDate||'')!==(previous.startDate||'')||
-        String(entry.note||'').trim()!==String(previous.note||'').trim();
-    });
-    if(historyChanged)series.rewatches=rewatches;
-    let progressChanged=false;
-    if(!book){
-      const fail=(input,message)=>{
-        input.closest('.series-editor-episode')?.setAttribute('open','');
-        invalidField=input;
-        input.setCustomValidity(message);
-        input.reportValidity();
-      };
-      let watched=seriesCount(editor.elements.watched.value);
+    const fail=(input,message)=>{
+      input.closest('.series-editor-episode')?.setAttribute('open','');
+      invalidField=input;
+      input.setCustomValidity(message);
+      input.reportValidity();
+    };
+    if(section==='history'){
+      const savedHistory=seriesRewatches(current);
+      const changed=rewatches.length!==savedHistory.length||rewatches.some((entry,index)=>{
+        const previous=savedHistory[index];
+        return entry.date!==previous.date||(entry.startDate||'')!==(previous.startDate||'')||
+          String(entry.note||'').trim()!==String(previous.note||'').trim();
+      });
+      if(!changed){closeSeriesEditor();return;}
+      series.rewatches=rewatches;
+    }else if(section==='progress'){
+      const watched=seriesCount(editor.elements.watched.value);
       const total=seriesCount(editor.elements.total.value);
+      if(watched===seriesCount(series.watched)&&total===seriesCount(series.total)){closeSeriesEditor();return;}
+      if(total&&watched>total){fail(editor.elements.total,'总集数不能小于已看集数');return;}
+      if(total&&seriesEpisodes(current).some(entry=>seriesCount(entry.number)>total)){
+        fail(editor.elements.total,'总集数不能小于已有的单集记录');return;
+      }
+      Object.assign(series,{watched,total:total||null});
+    }else{
+      let watched=seriesCount(series.watched);
+      const total=seriesCount(series.total);
       const episodes=[];
       const usedNumbers=new Set();
       for(const row of list.children){
@@ -14625,18 +14636,15 @@ function openSeriesEditor(trigger){
         episodes.push({...original,number,date:row.querySelector('[name="date"]').value,
           note:row.querySelector('[name="note"]').value.trim()});
       }
-      if(total&&watched>total){fail(editor.elements.total,'总集数不能小于已看集数');return;}
       const currentEpisodes=seriesEpisodes(current);
-      progressChanged=watched!==seriesCount(current.series?.watched)||
-        total!==seriesCount(current.series?.total)||episodes.length!==currentEpisodes.length||
-        episodes.some((entry,index)=>{
-          const previous=currentEpisodes[index];
-          return seriesCount(entry.number)!==seriesCount(previous.number)||
-            (entry.date||'')!==(previous.date||'')||entry.note!==String(previous.note||'').trim();
-        });
-      if(progressChanged)Object.assign(series,{watched,total:total||null,episodes});
+      const changed=episodes.length!==currentEpisodes.length||episodes.some((entry,index)=>{
+        const previous=currentEpisodes[index];
+        return seriesCount(entry.number)!==seriesCount(previous.number)||
+          (entry.date||'')!==(previous.date||'')||entry.note!==String(previous.note||'').trim();
+      });
+      if(!changed){closeSeriesEditor();return;}
+      Object.assign(series,{watched,episodes});
     }
-    if(!progressChanged&&!historyChanged){closeSeriesEditor();return;}
     current.series=series;
     touchRec(current);
     persist();
@@ -14647,8 +14655,6 @@ function openSeriesEditor(trigger){
   };
   seriesEditorTrigger=trigger;
   dialog.classList.add('open');
-  const section=body.querySelector('[data-editor-section="'+trigger.dataset.recordSection+'"]');
-  if(section)body.scrollTop=section.getBoundingClientRect().top-body.getBoundingClientRect().top;
   bindSheetDrag(editor,dialog.querySelector('.tlsheet-head'),closeSeriesEditor);
   backLayerOpenedNow('seriesDialog');
   dialog.querySelector('.tlsheet-action').focus({preventScroll:true});
