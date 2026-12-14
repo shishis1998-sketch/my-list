@@ -6385,15 +6385,6 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
 @media(prefers-reduced-motion:reduce){:is(#mediaMore,#heatMore,#calMore){transition:none;}}
 :is(#mediaMore,#heatMore,#calMore) button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--r);background:transparent;color:inherit;cursor:pointer;}
 .media-search-box{display:none;}
-.desktop-media-search{display:none;}
-@media(min-width:1025px) and (not (pointer:coarse)){
- body:not(.notes-mode):not(.cal-open) .topbar .sbox{display:none;}
- body:not(.notes-mode):not(.cal-open) .desktop-media-search{
-  display:inline-flex;align-items:center;gap:var(--sp-8);min-height:var(--desktop-toolbar-control-height);
-  padding:0 var(--sp-12);border:1px solid var(--border);border-radius:var(--r);
-  background:var(--surface);color:var(--text-secondary);font:inherit;cursor:pointer;
- }
-}
 html:has(.search-drawer[open]){overflow:hidden;}
 :is(.search-drawer,#mediaSearchAddLayer){
  position:fixed;inset:auto 0 var(--kb,0px);box-sizing:border-box;
@@ -6945,7 +6936,6 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     <button class="menubtn" onclick="toggleSidebar(true)" aria-label="菜单">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
-    <button class="desktop-media-search" type="button" onclick="openMediaSearch()" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><span>搜索书影</span></button>
     <div class="sbox">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
       <input type="text" placeholder="搜索笔记标题、正文、标签..." oninput="onSearch(this.value)" autocomplete="off">
@@ -16345,9 +16335,11 @@ function applyModeUI(){
       delete ssort.dataset.noteMode;
     }
   }
-  // 搜索 placeholder：统一为笔记那套，不随模式变化
   const sinp=document.querySelector('.sbox input');
-  if(sinp) sinp.placeholder='搜索笔记标题、正文、标签...';
+  if(sinp){
+    sinp.placeholder=notes?'搜索笔记标题、正文、标签...':'搜索书影…';
+    sinp.setAttribute('aria-label', notes?'搜索笔记':'搜索书影');
+  }
   const bbinp=document.getElementById('bbSearch');
   if(bbinp) bbinp.placeholder='搜索笔记...';
   // 侧边栏只更新笔记选中样式，展开状态由箭头独立控制。
@@ -16475,9 +16467,8 @@ function closeMediaSearch(restoreFocus=true){
   const notification=drawer.querySelector('#toast');
   if(notification)document.body.append(notification);
   if(restoreFocus){
-    const trigger=isMobileLayout()?'mediaSearchToggle':null;
-    const button=trigger?document.getElementById(trigger):document.querySelector('.desktop-media-search');
-    button.focus({preventScroll:true});
+    const trigger=isMobileLayout()?document.getElementById('mediaSearchToggle'):document.querySelector('.sbox input');
+    trigger.focus({preventScroll:true});
   }
 }
 function dismissSearchBackdrop(event,close){
