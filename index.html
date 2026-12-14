@@ -1927,10 +1927,9 @@ body.cal-open .content{display:none!important;}
   body.cal-open .cal-grid{border-bottom:none;}     /* 去掉网格自身底线 → 全屏只剩底栏一条分界 */
   body.cal-open .cal-scroll{scrollbar-width:none;overflow:visible;} /* 记录直接长出去，由页面统一滚 */
   body.cal-open .cal-scroll::-webkit-scrollbar{display:none;}
-  /* 详情页同理：只留 tab 行，搜索/排序/添加都是列表页的东西 */
-  body.detail-open .bottombar{z-index:115;border-radius:0;box-shadow:none;border-top:1px solid var(--border);}
+  /* 书影详情通过系统返回回到列表；设置页覆盖详情时仍使用自己的导航。 */
+  body.detail-open:not(.cal-open,.sb-open) #bottombar{display:none;}
   body.detail-open .bb-actions{display:none;}
-  body.detail-open .bb-tabs{max-height:64px;opacity:1;}
   /* 「设置」页与日历同一套导航：底栏浮于其上、只留 tab 行，靠点其它 tab 切走，无需关闭按钮 */
   body.sb-open .bottombar{z-index:115;border-radius:0;box-shadow:none;border-top:1px solid var(--border);}
   body.sb-open .bb-actions{display:none;}
@@ -13694,7 +13693,7 @@ function openDetail(id){
   document.body.classList.add('detail-fab-entering');
   renderDetail();
   requestAnimationFrame(()=>document.body.classList.remove('detail-fab-entering'));
-  document.body.classList.remove('tabs-hidden');   // 同 openCalendar：这页底栏是唯一导航
+  document.body.classList.remove('tabs-hidden');
   document.body.classList.add('detail-open');
   document.getElementById('detailRoot').classList.add('open');
   backLayerOpenedNow('detailRoot');
@@ -13776,7 +13775,7 @@ function saveTimeEditor(){
   const start=document.getElementById('time-start').value||null;
   const end=document.getElementById('time-end').value||null;
   if(start&&end&&start>end){toast('开始时间晚于结束时间','warn');return;}
-  if(item.startDate!==start||item.watchDate!==end){
+  if((item.startDate||null)!==start||(item.watchDate||null)!==end){
     item.startDate=start;item.watchDate=end;touchRec(item);persist();render();
     if(detailId)renderDetail();
   }
@@ -13825,7 +13824,7 @@ function ensurePeopleIds(item,save){
   const list=normPeople(item.people);let changed=!Array.isArray(item.people);
   const used=new Set();
   list.forEach(p=>{if(!p.id||used.has(p.id)){p.id=newPersonId();changed=true;}used.add(p.id);});
-  if(changed){item.people=list;if(save){touchRec(item);persist();}}
+  if(changed){item.people=list;if(save)persist();}
   return list;
 }
 const REL_TYPES=[
@@ -14595,6 +14594,15 @@ function openSeriesEditor(trigger){
     event.preventDefault();
     const current=data.find(d=>d.id===item.id);
     if(!current||(book?current.type!=='book':!isSeriesRecord(current))){closeSeriesEditor();return;}
+    const series={...current.series};
+    const savedHistory=seriesRewatches(current);
+    const historyChanged=rewatches.length!==savedHistory.length||rewatches.some((entry,index)=>{
+      const previous=savedHistory[index];
+      return entry.date!==previous.date||(entry.startDate||'')!==(previous.startDate||'')||
+        String(entry.note||'').trim()!==String(previous.note||'').trim();
+    });
+    if(historyChanged)series.rewatches=rewatches;
+    let progressChanged=false;
     if(!book){
       const fail=(input,message)=>{
         input.closest('.series-editor-episode')?.setAttribute('open','');
@@ -14618,9 +14626,18 @@ function openSeriesEditor(trigger){
           note:row.querySelector('[name="note"]').value.trim()});
       }
       if(total&&watched>total){fail(editor.elements.total,'总集数不能小于已看集数');return;}
-      current.series={...current.series,watched,total:total||null,episodes};
+      const currentEpisodes=seriesEpisodes(current);
+      progressChanged=watched!==seriesCount(current.series?.watched)||
+        total!==seriesCount(current.series?.total)||episodes.length!==currentEpisodes.length||
+        episodes.some((entry,index)=>{
+          const previous=currentEpisodes[index];
+          return seriesCount(entry.number)!==seriesCount(previous.number)||
+            (entry.date||'')!==(previous.date||'')||entry.note!==String(previous.note||'').trim();
+        });
+      if(progressChanged)Object.assign(series,{watched,total:total||null,episodes});
     }
-    current.series={...current.series,rewatches};
+    if(!progressChanged&&!historyChanged){closeSeriesEditor();return;}
+    current.series=series;
     touchRec(current);
     persist();
     render();
@@ -15126,7 +15143,7 @@ function commitNoteSheet(){
   }else{
     const ta=document.getElementById('noteSheetTa');
     const v=(ta?ta.value:'').trim();
-    if(v===noteSheetOrig) return;
+    if(v===noteSheetOrig.trim()) return;
     if(noteSheetKey==='booknote') it.bookNote=v;
     else if(noteSheetKey==='intro') it.intro=v;
     else it.note=v;
@@ -15399,7 +15416,7 @@ function ensureGraphCollection(item){
   if(!Array.isArray(item.relationGraphs)){
     item.relationGraphs=(normPeople(item.people).length||Array.isArray(item.relationships)||item.peopleGraphPositions)
       ?[{id:'legacy',title:'全书关系图',anchor:'',personIds:[],relationships:[]}]:[];
-    touchRec(item);persist();
+    persist();
   }
   return item.relationGraphs;
 }
@@ -17214,6 +17231,7 @@ function openEdit(id){
   document.getElementById('f-watch-start').value=item.startDate||'';
   document.getElementById('f-creator').value=item.creator||'';
   document.getElementById('f-score').value=item.score?String(item.score):'';
+  mediaEditOriginal=JSON.stringify(mediaRecordFormValues());
   document.getElementById('modal').classList.add('open');
 }
 function closeModal(){
@@ -17228,25 +17246,26 @@ function closeModal(){
   document.getElementById('mediaSearchAddButton').focus({preventScroll:true});
 }
 
-function saveRec(){
+function mediaRecordFormValues(){
   const name=document.getElementById('f-name').value.trim();
-  if(!name){toast('请输入名称','warn');return;}
-  const wStart=document.getElementById('f-watch-start').value, wEnd=document.getElementById('f-watch').value;
-  if(wStart&&wEnd&&wStart>wEnd){toast('开始时间晚于结束时间','warn');return;}
   const scoreRaw=document.getElementById('f-score').value;
-  const rec={
+  return {
     name, type:document.getElementById('f-type').value,
     status:document.getElementById('f-status').value,
     score:scoreRaw?parseFloat(scoreRaw):null,
     year:parseInt(document.getElementById('f-year').value)||null,
     startDate:document.getElementById('f-watch-start').value||null,
     watchDate:document.getElementById('f-watch').value||null,
-    creator:document.getElementById('f-creator').value.trim(),
-    // 备注和正文都不在这张表里：各自有自己的弹窗（详情页点备注卡 / 时间线「编辑全文」，
-    // 见 openNoteSheet）。rec 里没有 note、bookNote 这两项，下面的 {...data[i],...rec}
-    // 就不会覆盖已经写好的内容。
-    date:new Date().toISOString().slice(0,10)
+    creator:document.getElementById('f-creator').value.trim()
   };
+}
+let mediaEditOriginal=null;
+function saveRec(){
+  const rec=mediaRecordFormValues();
+  if(!rec.name){toast('请输入名称','warn');return;}
+  if(rec.startDate&&rec.watchDate&&rec.startDate>rec.watchDate){toast('开始时间晚于结束时间','warn');return;}
+  if(editId&&JSON.stringify(rec)===mediaEditOriginal){closeModal();return;}
+  rec.date=new Date().toISOString().slice(0,10);
   rec.updatedAt=Date.now();   // 「最近修改」排序要用
   if(editId){const i=data.findIndex(d=>d.id===editId);if(i!==-1)data[i]={...data[i],...rec};toast('记录已更新','success');}
   else{data.unshift({id:uid(),tags:[],...rec});toast('已添加记录','success');}
@@ -23129,10 +23148,7 @@ document.addEventListener('touchstart', function(){}, {passive:true});
       document.body.classList.remove('tabs-hidden');
       document.body.classList.remove('fab-hidden'); return;
     }
-    // 日历/详情/设置页的底栏是唯一的导航入口，必须常驻。这三页原本是靠
-    // 「body.xx-open .bb-tabs{max-height:64px}」把 tab 撑回来的，可 tabs-hidden
-    // 这个 class 还挂在 body 上——改成推整条底栏之后，那几条撑不住了，
-    // 底栏会连 tab 一起被推出屏幕，这三页就彻底没了导航。所以在这里清掉。
+    // 日历和设置页需要常驻导航；详情页独立处理右侧编辑按钮的滚动显隐。
     if(document.body.classList.contains('cal-open') ||
        document.body.classList.contains('detail-open') ||
        document.body.classList.contains('sb-open')){
