@@ -5549,22 +5549,19 @@ body.cal-view-period #pvEditFab{display:grid;}
 .chapter-format[popover] .fmt-btn:active{background:var(--press);}
 .chapter-format[popover]:not(:popover-open){display:none;}
 .chapter-format[popover]:popover-open{display:flex;}
-.chapter-format[popover].heading-menu-below .chapter-heading-menu{bottom:auto;top:calc(100% + 6px);}
-/* 章节标题级别：H 打开 H1 / H2 / T 菜单；菜单向上展开，不挤压正文。 */
-.chapter-heading-picker{position:relative;display:inline-flex;}
+/* 标题级别在同一条格式胶囊内展开。 */
+.chapter-heading-picker{display:inline-flex;align-items:center;}
 .chapter-heading-menu{
-  position:absolute;left:0;bottom:calc(100% + 6px);z-index:6;display:none;align-items:center;
-  padding:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
-  box-shadow:none;white-space:nowrap;overflow:hidden;
+  display:flex;align-items:center;width:0;overflow:hidden;visibility:hidden;
+  transition:width var(--nav-dur) var(--nav-ease);
 }
-.chapter-heading-picker.open .chapter-heading-menu{display:flex;}
-.chapter-heading-option{
-  position:relative;border:0;
-  background:transparent;color:var(--text-primary);font-family:var(--zh);
-  font-size:var(--chapter-format-btn-font);cursor:pointer;
+.chapter-heading-picker.open .chapter-heading-menu{
+  width:calc(2 * var(--chapter-format-btn-w));visibility:visible;
 }
-.chapter-heading-option:active{background:var(--press);}
-.chapter-heading-option.chapter-heading-picked{
+@media (prefers-reduced-motion:reduce){
+  .chapter-heading-menu{transition:none;}
+}
+.chapter-format .fmt-btn.chapter-heading-picked{
   background:var(--accent-light);color:var(--accent);font-weight:700;
 }
 .chapter-heading-option sub{font-size:.65em;vertical-align:-.25em;}
@@ -5832,16 +5829,12 @@ body.cal-view-period #pvEditFab{display:grid;}
   font-weight:400;
   line-height:1.5;
 }
-.chapter-heading-menu{
-  width:calc(3 * var(--chapter-format-btn-w));height:var(--chapter-format-btn-h);
-  align-items:stretch;
-}
 .chapter-format .fmt-btn{
   width:var(--chapter-format-btn-w);min-width:var(--chapter-format-btn-w);
   height:var(--chapter-format-btn-h);min-height:var(--chapter-format-btn-h);
   font-size:var(--chapter-format-btn-font);
 }
-.chapter-heading-option{flex:1;min-width:0;padding:0;border-radius:0;}
+.chapter-format .chapter-heading-option{flex-shrink:0;padding:0;}
 @media(max-width:1024px), (pointer:coarse){
   .chapter-format{--chapter-format-btn-h:34px;--chapter-format-btn-w:36px;--chapter-format-btn-font:14px;}
 }
@@ -21082,10 +21075,9 @@ function chapterEditorFields(title,content,includeTitles=true){
     <div class="fmt-bar chapter-format" role="toolbar" aria-label="正文格式">
       <div class="chapter-heading-picker">
         <button type="button" class="fmt-btn" data-heading-menu aria-label="标题样式" aria-expanded="false">H</button>
-        <div class="chapter-heading-menu" role="menu">
-          <button type="button" class="chapter-heading-option" data-fmt="h1" title="大标题" aria-label="大标题">H<sub>1</sub></button>
-          <button type="button" class="chapter-heading-option" data-fmt="h2" title="普通标题" aria-label="普通标题">H<sub>2</sub></button>
-          <button type="button" class="chapter-heading-option" data-fmt="t" title="还原正文" aria-label="还原正文">T</button>
+        <div class="chapter-heading-menu" role="group" aria-label="标题级别">
+          <button type="button" class="fmt-btn chapter-heading-option" data-fmt="h1" title="大标题" aria-label="大标题">H<sub>1</sub></button>
+          <button type="button" class="fmt-btn chapter-heading-option" data-fmt="h2" title="普通标题" aria-label="普通标题">H<sub>2</sub></button>
         </div>
       </div>
       <button type="button" class="fmt-btn" data-fmt="b" aria-label="加粗"><b>B</b></button><button type="button" class="fmt-btn" data-fmt="i" aria-label="斜体"><i>I</i></button><button type="button" class="fmt-btn" data-fmt="u" aria-label="下划线"><u>U</u></button><button type="button" class="fmt-btn" data-fmt="li" aria-label="项目符号">•</button>
@@ -21096,7 +21088,8 @@ function bindChapterFormatting(body){
   const ta=body.querySelector('.chapter-whole-text');
   const headingPicker=body.querySelector('.chapter-heading-picker');
   const headingTrigger=body.querySelector('[data-heading-menu]');
-  const headingOptions=[...body.querySelectorAll('.chapter-heading-option')];
+  const headingMenu=headingPicker.querySelector('.chapter-heading-menu');
+  const headingOptions=[...headingMenu.querySelectorAll('.chapter-heading-option')];
   const closeHeadingPicker=()=>{
     if(!headingPicker)return;
     headingPicker.classList.remove('open');
@@ -21112,7 +21105,7 @@ function bindChapterFormatting(body){
       const start=ta.selectionStart;
       const lineStart=ta.value.slice(0,start).lastIndexOf('\n')+1;
       const prefix=/^(#{1,2})[^\S\n]+/.exec(ta.value.slice(lineStart));
-      const format=prefix?'h'+prefix[1].length:'t';
+      const format=prefix?'h'+prefix[1].length:'';
       headingOptions.forEach(option=>option.classList.toggle('chapter-heading-picked',option.dataset.fmt===format));
     }
   });
@@ -21150,7 +21143,7 @@ function bindChapterFormatting(body){
     const right=left+(viewport?.width||window.innerWidth);
     const bottom=top+(viewport?.height||window.innerHeight);
     const state=[ta.value,start,end,ta.scrollTop,ta.scrollLeft,rect.top,rect.left,ta.clientWidth,
-      rect.bottom,clip.top,clip.bottom,left,top,right,bottom];
+      rect.bottom,clip.top,clip.bottom,left,top,right,bottom,headingMenu.offsetWidth];
     if(state.some((value,i)=>value!==previous[i])){
       previous=state;
       const selection=measureChapterText(ta,start,end);
@@ -21162,7 +21155,7 @@ function bindChapterFormatting(body){
       if(line){
         if(!toolbar.matches(':popover-open'))toolbar.showPopover();
         const width=toolbar.offsetWidth,height=toolbar.offsetHeight;
-        const x=originX+(line.left+line.right)/2-width/2;
+        const x=originX+(line.left+line.right)/2-(width-headingMenu.offsetWidth)/2;
         const above=Math.max(visibleTop,originY+line.top)-height-6;
         const below=Math.min(bottom-height-6,originY+line.bottom+6);
         // 手机端靠近编辑框底部，给下描边留空，也避开系统文字选择菜单。
@@ -21170,7 +21163,6 @@ function bindChapterFormatting(body){
         const y=mobile?Math.max(top+6,visibleBottom-height-12):(above>=top+6?above:Math.max(top+6,below));
         toolbar.style.left=Math.max(left+6,Math.min(mobile?left+(right-left-width)/2:x,right-width-6))+'px';
         toolbar.style.top=y+'px';
-        toolbar.classList.toggle('heading-menu-below',!mobile&&y-top<height+12);
       }else if(toolbar.matches(':popover-open')){
         toolbar.hidePopover();
         closeHeadingPicker();
