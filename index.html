@@ -5541,24 +5541,15 @@ body.cal-view-period #pvEditFab{display:grid;}
 .chapter-format .fmt-btn{background:var(--surface);}
 .chapter-format[popover]{
   position:fixed;inset:auto;margin:0;padding:3px 5px;width:max-content;max-width:none;
-  background:var(--surface);color:var(--text-primary);
-  border:1px solid var(--accent);border-radius:var(--r);overflow:visible;
+  background:var(--ink);color:var(--text-primary);
+  border:0;border-radius:999px;overflow:visible;
 }
 @media (min-width:1025px) and (pointer:fine){
-  .chapter-format[popover]{padding:0;gap:0;}
-  .chapter-format[popover] .chapter-heading-menu{height:calc(var(--chapter-format-btn-h) + 2px);}
-  .chapter-format[popover] .fmt-btn{border-radius:0;}
-  .chapter-format[popover] [data-heading-menu]{
-    border-start-start-radius:calc(var(--r) - 1px);
-    border-end-start-radius:calc(var(--r) - 1px);
-  }
-  .chapter-format[popover] > .fmt-btn:last-child{
-    border-start-end-radius:calc(var(--r) - 1px);
-    border-end-end-radius:calc(var(--r) - 1px);
-  }
+  .chapter-format[popover]{gap:0;}
 }
-.chapter-format[popover] .chapter-heading-menu{border-color:var(--accent);}
-.chapter-format[popover] .fmt-btn{border-color:transparent;}
+.chapter-format[popover] .fmt-btn{
+  background:transparent;border-color:transparent;border-radius:999px;
+}
 .chapter-format[popover] .fmt-btn:active{background:var(--press);}
 .chapter-format[popover]:not(:popover-open){display:none;}
 .chapter-format[popover]:popover-open{display:flex;}
@@ -21188,9 +21179,9 @@ function bindChapterFormatting(body){
         const x=originX+(line.left+line.right)/2-width/2;
         const above=Math.max(visibleTop,originY+line.top)-height-6;
         const below=Math.min(bottom-height-6,originY+line.bottom+6);
-        // 手机固定在可视区域底部（键盘上方），避开系统文字选择菜单。
+        // 手机端靠近编辑框底部，给下描边留空，也避开系统文字选择菜单。
         const mobile=isMobileLayout();
-        const y=mobile?Math.max(top+6,bottom-height-8):(above>=top+6?above:Math.max(top+6,below));
+        const y=mobile?Math.max(top+6,visibleBottom-height-12):(above>=top+6?above:Math.max(top+6,below));
         toolbar.style.left=Math.max(left+6,Math.min(mobile?left+(right-left-width)/2:x,right-width-6))+'px';
         toolbar.style.top=y+'px';
         toolbar.classList.toggle('heading-menu-below',!mobile&&y-top<height+12);
