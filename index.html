@@ -5882,28 +5882,6 @@ body.cal-view-period #pvEditFab{display:grid;}
 #seriesDialog .mbox{height:min(70vh,100%);}
 :is(#seriesEpisodeDialog,#seriesRewatchDialog).moverlay{z-index:122;}
 #seriesDialog .tlsheet-head{flex:none;padding-block:var(--sp-14);}
-#seriesDialog .series-wheel-label{font-size:var(--fs-input);font-weight:600;color:var(--text-secondary);}
-#seriesDialog .series-wheel{
-  --series-wheel-row:32px;
-  position:relative;min-width:0;border:1px solid var(--border);border-radius:var(--rsm);background:var(--surface);
-}
-#seriesDialog .series-wheel::before{
-  content:"";position:absolute;inset:var(--series-wheel-row) 0 auto;height:var(--series-wheel-row);
-  background:var(--accent-light);pointer-events:none;
-}
-#seriesDialog .series-wheel-scroll{
-  position:relative;height:calc(3 * var(--series-wheel-row));padding-block:var(--series-wheel-row);
-  overflow:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;scrollbar-width:none;
-  text-align:center;cursor:ns-resize;
-}
-#seriesDialog .series-wheel-scroll::-webkit-scrollbar{display:none;}
-#seriesDialog .series-wheel-scroll:focus-visible{outline:2px solid var(--accent-mid);outline-offset:2px;border-radius:inherit;}
-#seriesDialog .series-wheel-scroll>span{
-  display:block;height:var(--series-wheel-row);line-height:var(--series-wheel-row);scroll-snap-align:center;
-  font-size:var(--fs-input);color:var(--text-secondary);
-}
-#seriesDialog .series-wheel-scroll>span.on{color:var(--accent);font-weight:600;}
-#seriesDialog .series-wheel-error:not(:empty){margin-top:var(--sp-8);color:var(--danger);font-size:var(--fs-caption);}
 #seriesDialog .mbody{flex:1 1 auto;}
 .series-editor-section + .series-editor-section{margin-top:var(--sp-16);}
 .series-editor-section h3{margin:0 0 var(--sp-8);font-size:var(--fs-body);}
@@ -14536,58 +14514,6 @@ function openSeriesEpisodeEditor(parent,list,onSave){
   dialog.querySelector('.tlsheet-action').focus({preventScroll:true});
 }
 
-function renderSeriesWheel(id,label,value,zeroLabel='0'){
-  const selected=seriesCount(value);
-  const values=Array.from({length:51},(_,number)=>number);
-  if(selected>50)values.push(selected);
-  return `<div class="fg">
-    <span id="${id}Label" class="series-wheel-label">${label}</span>
-    <div class="series-wheel">
-      <div id="${id}" class="series-wheel-scroll" role="spinbutton" tabindex="0"
-        aria-labelledby="${id}Label" aria-valuemin="0" aria-valuemax="${Math.max(50,selected)}" aria-valuenow="${selected}" aria-describedby="seriesWheelError">
-        ${values.map(number=>`<span aria-hidden="true" data-value="${number}"${number===selected?' class="on"':''}>${number===0?zeroLabel:number>50?number+'（原值）':number}</span>`).join('')}
-      </div>
-    </div>
-  </div>`;
-}
-
-function bindSeriesWheel(wheel,clearError){
-  const rows=Array.from(wheel.children);
-  const rowHeight=rows[0].offsetHeight;
-  let index=rows.findIndex(row=>row.classList.contains('on'));
-  function update(){
-    const next=Math.max(0,Math.min(rows.length-1,Math.round(wheel.scrollTop/rowHeight)));
-    if(index!==next){
-      rows[index].classList.remove('on');
-      rows[next].classList.add('on');
-      index=next;
-      clearError();
-    }
-    const row=rows[index];
-    wheel.setAttribute('aria-valuenow',row.dataset.value);
-    wheel.setAttribute('aria-valuetext',row.textContent);
-    return Number(row.dataset.value);
-  }
-  function select(index){
-    wheel.scrollTop=Math.max(0,Math.min(rows.length-1,index))*rowHeight;
-    update();
-  }
-  select(index);
-  wheel.addEventListener('scroll',update,{passive:true});
-  wheel.addEventListener('click',event=>{
-    const row=event.target.closest('[data-value]');
-    if(row)select(rows.indexOf(row));
-  });
-  wheel.addEventListener('keydown',event=>{
-    const next={ArrowUp:index+1,ArrowRight:index+1,ArrowDown:index-1,ArrowLeft:index-1,
-      PageUp:index+5,PageDown:index-5,Home:0,End:rows.length-1}[event.key];
-    if(next===undefined)return;
-    event.preventDefault();
-    select(next);
-  });
-  return update;
-}
-
 function openSeriesEditor(trigger){
   const item=data.find(d=>d.id===detailId);
   if(!item)return;
@@ -14605,9 +14531,8 @@ function openSeriesEditor(trigger){
   body.innerHTML=`
     ${book?'':`<section class="series-editor-section" data-editor-section="progress">
       <h3>观看进度</h3>
-      ${renderSeriesWheel('seriesWatched','已看集数',item.series?.watched)}
-      ${renderSeriesWheel('seriesTotal','总集数',item.series?.total,'0（未设置）')}
-      <p class="series-wheel-error" id="seriesWheelError" aria-live="polite"></p>
+      <div class="fg"><label for="seriesWatched">已看集数</label><input id="seriesWatched" name="watched" type="number" inputmode="numeric" min="0" max="${Number.MAX_SAFE_INTEGER}" step="1" value="${seriesCount(item.series?.watched)}" required></div>
+      <div class="fg"><label for="seriesTotal">总集数</label><input id="seriesTotal" name="total" type="number" inputmode="numeric" min="1" max="${Number.MAX_SAFE_INTEGER}" step="1" value="${seriesCount(item.series?.total)||''}" placeholder="可留空"></div>
     </section>`}
     <section class="series-editor-section" data-editor-section="history">
       <div class="dt-seclbl-row"><h3>${historyLabel}</h3><button type="button" class="dt-lnk series-add-rewatch">${book?'＋ 添加阅读记录':'＋ 记一次重看'}</button></div>
@@ -14623,13 +14548,6 @@ function openSeriesEditor(trigger){
     invalidField?.setCustomValidity('');
     invalidField=null;
   }
-  const wheelError=body.querySelector('.series-wheel-error');
-  const totalWheel=body.querySelector('#seriesTotal');
-  const clearWheelError=()=>{
-    if(!wheelError)return;
-    wheelError.textContent='';
-    totalWheel.removeAttribute('aria-invalid');
-  };
   editor.oninput=clearSeriesError;
   const list=editor.querySelector('.series-edit-episodes');
   const rewatchesList=editor.querySelector('.series-edit-rewatches');
@@ -14684,8 +14602,8 @@ function openSeriesEditor(trigger){
         input.setCustomValidity(message);
         input.reportValidity();
       };
-      let watched=readWatched();
-      const total=readTotal();
+      let watched=seriesCount(editor.elements.watched.value);
+      const total=seriesCount(editor.elements.total.value);
       const episodes=[];
       const usedNumbers=new Set();
       for(const row of list.children){
@@ -14699,12 +14617,7 @@ function openSeriesEditor(trigger){
         episodes.push({...original,number,date:row.querySelector('[name="date"]').value,
           note:row.querySelector('[name="note"]').value.trim()});
       }
-      if(total&&watched>total){
-        wheelError.textContent='总集数不能小于已看集数';
-        totalWheel.setAttribute('aria-invalid','true');
-        totalWheel.focus();
-        return;
-      }
+      if(total&&watched>total){fail(editor.elements.total,'总集数不能小于已看集数');return;}
       current.series={...current.series,watched,total:total||null,episodes};
     }
     current.series={...current.series,rewatches};
@@ -14717,8 +14630,6 @@ function openSeriesEditor(trigger){
   };
   seriesEditorTrigger=trigger;
   dialog.classList.add('open');
-  const readWatched=book?null:bindSeriesWheel(body.querySelector('#seriesWatched'),clearWheelError);
-  const readTotal=book?null:bindSeriesWheel(totalWheel,clearWheelError);
   const section=body.querySelector('[data-editor-section="'+trigger.dataset.recordSection+'"]');
   if(section)body.scrollTop=section.getBoundingClientRect().top-body.getBoundingClientRect().top;
   bindSheetDrag(editor,dialog.querySelector('.tlsheet-head'),closeSeriesEditor);
