@@ -14275,7 +14275,7 @@ function renderSeriesWatchHistory(item){
     <span class="series-row-body"><strong>${entry.label}</strong>
     ${entry.note?`<span class="series-row-note">${esc(entry.note)}</span>`:''}</span>
     <time datetime="${esc(entry.date)}">${entry.startDate&&entry.startDate!==entry.date?`${esc(fmtWatchShort(entry.startDate))} – `:''}${esc(fmtWatchShort(entry.date))}</time>
-  </div>`).join('')||'<div class="dt-tl-empty">点击添加观看记录</div>';
+  </div>`).join('')||`<div class="dt-tl-empty">点击添加${book?'阅读记录':'观看记录'}</div>`;
 }
 
 function tapRecordCard(card){
@@ -14284,10 +14284,11 @@ function tapRecordCard(card){
 }
 
 function renderMediaHistory(item){
+  const label=item.type==='book'?'阅读记录':'观看记录';
   return `
     <section class="dt-sec">
-      <h3 class="dt-seclbl series-label">观看记录</h3>
-      <div class="dt-card series-card" role="button" tabindex="0" data-record-section="history" aria-label="编辑观看记录" onclick="tapRecordCard(this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();tapRecordCard(this)}">${renderSeriesWatchHistory(item)}</div>
+      <h3 class="dt-seclbl series-label">${label}</h3>
+      <div class="dt-card series-card" role="button" tabindex="0" data-record-section="history" aria-label="编辑${label}" onclick="tapRecordCard(this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();tapRecordCard(this)}">${renderSeriesWatchHistory(item)}</div>
     </section>
 `;
 }
@@ -14394,7 +14395,7 @@ function openSeriesRewatchEditor(parent,trigger,entry,onSave,onRemove){
   const dialog=document.getElementById('seriesRewatchDialog');
   const editor=dialog.querySelector('form');
   const book=parent.dataset.bookRecords==='true';
-  dialog.querySelector('.tlsheet-title').textContent=book?(entry?'编辑观看记录':'添加观看记录'):(entry?'编辑重看记录':'记一次重看');
+  dialog.querySelector('.tlsheet-title').textContent=book?(entry?'编辑阅读记录':'添加阅读记录'):(entry?'编辑重看记录':'记一次重看');
   editor.querySelector('.mbody').innerHTML=`
     <div class="fg"><label for="rewatchStart">开始日期（选填）</label><input id="rewatchStart" name="startDate" type="date" value="${esc(entry?.startDate)}"></div>
     <div class="fg"><label for="rewatchDate">完成日期</label><input id="rewatchDate" name="date" type="date" value="${esc(entry?.date||today())}" required></div>
@@ -14484,6 +14485,8 @@ function openSeriesEditor(trigger){
   const editor=dialog.querySelector('form');
   const body=dialog.querySelector('.mbody');
   editor.dataset.bookRecords=String(book);
+  const historyLabel=book?'阅读记录':'观看记录';
+  document.getElementById('seriesDialogTitle').textContent='编辑'+historyLabel;
   const originalEpisodes=book?[]:seriesEpisodes(item);
   const rewatches=[...seriesRewatches(item)];
   let nextIndex=originalEpisodes.length;
@@ -14494,7 +14497,7 @@ function openSeriesEditor(trigger){
       <div class="fg"><label for="seriesTotal">总集数</label><input id="seriesTotal" name="total" type="number" inputmode="numeric" min="1" max="${Number.MAX_SAFE_INTEGER}" step="1" value="${seriesCount(item.series?.total)||''}" placeholder="可留空"></div>
     </section>`}
     <section class="series-editor-section" data-editor-section="history">
-      <div class="dt-seclbl-row"><h3>观看记录</h3><button type="button" class="dt-lnk series-add-rewatch">${book?'＋ 添加观看记录':'＋ 记一次重看'}</button></div>
+      <div class="dt-seclbl-row"><h3>${historyLabel}</h3><button type="button" class="dt-lnk series-add-rewatch">${book?'＋ 添加阅读记录':'＋ 记一次重看'}</button></div>
       <div class="series-edit-rewatches"></div>
     </section>
     ${book?'':`<section class="series-editor-section" data-editor-section="episodes">
