@@ -6318,7 +6318,7 @@ body.cal-view-period #pvEditFab{display:grid;}
   .tlsheet-head,.mfsheet-head,.pv-sheet>.pv-sheet-head,.pv-sheet>.pv-tag-head{
     cursor:default;touch-action:auto;
   }
-  #tlSheet:has(#tlSheetBody.chapter-creating) .tlsheet-head{padding-top:var(--sp-16);}
+  :is(#tlSheet,#chapterNamesSheet,#noteSheet) .tlsheet-head{padding-block:var(--sp-16);}
   .mfsheet{padding-bottom:var(--sp-16);}
   #pvSheet{
     width:min(680px,calc(100vw - 48px));max-width:680px;
