@@ -21029,7 +21029,7 @@ function openChapterSheet(idx){
     button.addEventListener('pointercancel',()=>{press=null;});
     button.addEventListener('click',e=>{
       e.preventDefault();e.stopPropagation();
-      if(Date.now()<ignoreClickUntil)return;
+      if(e.detail!==0&&Date.now()<ignoreClickUntil)return;
       action(); // 键盘、辅助技术及无 PointerEvent 的浏览器继续走 click。
     });
   }
