@@ -23263,9 +23263,10 @@ document.addEventListener('touchstart', function(){}, {passive:true});
  wrap.insertAdjacentHTML('beforeend',selectionFormatToolbar());
  const selectionToolbar=wrap.querySelector('.chapter-format');
  selectionToolbar.classList.add('note-selection-format');
+ // 打开标签选择时，底层编辑窗保留操作栏布局，但不可交互。
  const showNewDateActions=()=>modal.classList.contains('new-dated-note-editor')&&
-  modal.classList.contains('open')&&!modal.inert&&home.style.display!=='none';
- bindSelectionFormatting(ta,selectionToolbar,wrap,showNewDateActions);
+  modal.classList.contains('open')&&home.style.display!=='none';
+ bindSelectionFormatting(ta,selectionToolbar,wrap,()=>showNewDateActions()&&!modal.inert);
  const vv=window.visualViewport,box=modal.querySelector('.mbox'),header=box.querySelector('.mhdr');
  let frame=0,sheet=null;
  function updateSheet(mobile){
@@ -23301,7 +23302,7 @@ document.addEventListener('touchstart', function(){}, {passive:true});
   const show=newDateActions||(editing&&(!mobile||keyboardOpen));
   const dated=modal.classList.contains('dated-note-editor');
   const tagsOnly=dated&&modal.classList.contains('open')&&!show;
-  const docked=show&&mobile&&keyboardOpen;
+  const docked=show&&mobile&&keyboardOpen&&!modal.inert;
   const gap=dated?8:0;
   toolbar.classList.toggle('is-visible',show||tagsOnly);
   toolbar.classList.toggle('tags-only',tagsOnly);
