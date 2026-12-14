@@ -1952,12 +1952,6 @@ body.cal-open .content{display:none!important;}
 }
 
 /* ===== NOTES (笔记功能) ===== */
-/* 侧边栏「笔记」入口的展开/收起 chevron */
-/* 笔记子分类容器（侧边栏） */
-.nsub{display:flex;flex-direction:column;gap:var(--sp-2);padding-left:var(--sp-16);margin-top:var(--sp-2);overflow:hidden;max-height:0;transition:max-height .25s ease-out;}
-.nsub.open{max-height:400px;}
-.nsub .nitem{padding:var(--sp-6) var(--sp-10);font-size:var(--fs-caption);}
-.nsub .nitem .ncnt{font-size:var(--fs-foot);}
 
 /* 笔记顶部子分类胶囊条（替代 .frow，仅笔记模式显示） */
 .nfrow{
@@ -6072,7 +6066,6 @@ body.cal-view-period #pvEditFab{display:grid;}
   }
   #appSidebar .sidebar-fold.is-expanded .sidebar-fold-clip{visibility:visible;}
   #appSidebar .sidebar-scroll-reserve{display:block;height:0;pointer-events:none;}
-  #appSidebar .ncard-notes .nsub{max-height:none;transition:none;visibility:visible;}
   @media(prefers-reduced-motion:reduce){
     #appSidebar .sidebar-fold,#appSidebar .sidebar-fold-clip{transition:none!important;}
   }
@@ -6116,29 +6109,10 @@ body.cal-view-period #pvEditFab{display:grid;}
   #appSidebar .ncard-cats-desktop .nitem.on{
     border-color:var(--accent);background:var(--accent-light);
   }
-  #appSidebar .ncard-notes{padding:0;}
-  #appSidebar .sidebar-notes-header{position:relative;}
-  #appSidebar .sidebar-notes-header>#nav-notes{
-    min-height:var(--sidebar-row-height);
-    padding:var(--sp-4) var(--sp-10) var(--sp-4) 33px;
-    border-radius:var(--r);
-    font-weight:600;
-  }
-  #appSidebar .sidebar-notes-header>#nav-notes.on,
-  #appSidebar .sidebar-notes-header>#nav-notes.parent-on{font-weight:700;}
-  #appSidebar #nav-notes-toggle{
-    position:absolute;inset-block:0;inset-inline-start:2px;
-    display:grid;place-items:center;width:34px;padding:0;
-    border:0;border-radius:var(--r);background:transparent;
-    color:var(--text-primary);cursor:pointer;
-  }
-  #appSidebar #nav-notes-toggle .sidebar-chevron{margin:0;}
-  #appSidebar .ncard-notes .nsub{margin:0 var(--sp-4);}
-  #appSidebar .ncard-notes .nsub.open{margin-bottom:var(--sp-4);}
   #appSidebar button:focus-visible{
     outline:2px solid var(--accent);outline-offset:1px;
   }
-  #appSidebar .nsub button:focus-visible{outline-offset:-3px;}
+  #appSidebar .sidebar-fold .nitem:focus-visible{outline-offset:-3px;}
   #appSidebar .nitem-mode+.nitem-fs{
     border-top:1px solid var(--border-soft);border-radius:0;
   }
@@ -6194,13 +6168,12 @@ body.cal-view-period #pvEditFab{display:grid;}
     width:16px;height:16px;flex:none;
   }
   #appSidebar .ncard{padding-inline:0;}
-  #appSidebar .ncard .nitem:not(.nitem-fs,:where(#nav-notes)),
+  #appSidebar .ncard .nitem:not(.nitem-fs),
   #appSidebar #sync-btn{padding-inline-start:var(--sp-10);}
   #appSidebar .sidebar-disclosure{gap:var(--sp-8);padding-inline-start:12px;}
-  #appSidebar .ncard-notes .nsub{margin-inline:0;padding-inline-start:0;}
-  #appSidebar .ncard .nsub .nitem,
-  #appSidebar :is(#sidebarMediaOptions,#sidebarCalendarOptions,#sidebarDataOptions,#sidebarPeriodOptions,#themeRow) .nitem{
-    padding-inline-start:33px;
+  #appSidebar .sidebar-disclosure+.sidebar-fold .ncard{padding-block:0;border:0;}
+  #appSidebar .sidebar-disclosure+.sidebar-fold .nitem:not(.nitem-fs){
+    padding-inline-start:calc(12px + 16px + var(--sp-8));
   }
   #appSidebar .sidebar-setting-icon{display:block;}
   #appSidebar .ncard{
@@ -6213,10 +6186,7 @@ body.cal-view-period #pvEditFab{display:grid;}
   #appSidebar .sidebar-disclosure[aria-expanded="true"]{
     border-radius:8px;
   }
-  #appSidebar .ncard-notes{padding-block:0;}
-  #appSidebar .sidebar-notes-header>#nav-notes{font-weight:600;color:var(--text-primary);}
   #appSidebar .ncard .nitem.on:not(.nitem-fs),
-  #appSidebar .sidebar-notes-header>#nav-notes.parent-on,
   body.cal-open.cal-view-period #appSidebar #sidebarPeriodOptions>.nitem-cal,
   body.cal-open:not(.cal-view-period) #appSidebar #sidebarCalendarOptions>[data-calendar-view].on{
     background:var(--accent-light);color:var(--accent);
@@ -6844,18 +6814,15 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <div id="cat-nav"></div>
       <button type="button" class="nitem" onclick="openCatMgr()"><svg class="app-icon-edit" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-edit"/></svg>管理分类</button>
     </div>
-    <div class="ncard ncard-cats-desktop ncard-notes">
-      <div class="sidebar-notes-header">
-        <button class="nitem" id="nav-notes" type="button" aria-expanded="false" aria-controls="nsub" onclick="setSidebarNotesExpanded(this.getAttribute('aria-expanded')!=='true')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z M8 8h8m-8 4h8m-8 4h5"/></svg>笔记</button>
-        <button id="nav-notes-toggle" type="button" aria-label="展开笔记子分类" aria-expanded="false"
-          aria-controls="nsub" onclick="setSidebarNotesExpanded(this.getAttribute('aria-expanded')!=='true')">
-          <svg class="app-chevron sidebar-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-      </div>
-      <div class="nsub" id="nsub"></div>
-    </div>
     <!-- 手机端:分类管理列表(点=编辑,由 JS 渲染) -->
     <div class="ncard ncard-cats-mobile" id="mcatmgr"></div>
+  </div>
+  <div class="nsec ncard-cats-desktop sidebar-disclosure-section">
+    <button class="sidebar-disclosure" id="nav-notes" type="button" aria-expanded="false" aria-controls="nsub" onclick="toggleSidebarSection(this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z M8 8h8m-8 4h8m-8 4h5"/></svg>笔记
+      <svg class="app-chevron sidebar-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="ncard" id="nsub"></div>
   </div>
   <div class="nsec nsec-look sidebar-disclosure-section">
     <div class="nlbl">外观</div>
@@ -16226,7 +16193,6 @@ function prepareSidebarFold(panel,button){
 document.querySelectorAll('#appSidebar .sidebar-disclosure').forEach(button=>{
   prepareSidebarFold(document.getElementById(button.getAttribute('aria-controls')),button);
 });
-prepareSidebarFold(document.getElementById('nsub'),document.getElementById('nav-notes'));
 function syncSidebarFoldAccess(){
   document.querySelectorAll('#appSidebar .sidebar-fold').forEach(fold=>{
     fold.firstElementChild.inert=sidebarDisclosureMedia.matches&&!fold.classList.contains('is-expanded');
@@ -16498,12 +16464,8 @@ function applyModeUI(){
   navN.classList.remove('parent-on');
 }
 function setSidebarNotesExpanded(expanded){
-  const toggle=document.getElementById('nav-notes-toggle');
-  document.getElementById('nav-notes').setAttribute('aria-expanded',String(expanded));
-  toggle.setAttribute('aria-expanded',String(expanded));
-  toggle.setAttribute('aria-label',expanded?'收起笔记子分类':'展开笔记子分类');
-  setSidebarFoldExpanded(document.getElementById('nsub'),expanded);
-  document.getElementById('nsub').classList.toggle('open',expanded);
+  const button=document.getElementById('nav-notes');
+  if((button.getAttribute('aria-expanded')==='true')!==expanded)toggleSidebarSection(button);
 }
 // 搜索无结果时给两个搜索框加红色边框（有搜索词且结果为 0）
 let _wasNoResult=false;
