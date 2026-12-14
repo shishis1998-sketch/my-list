@@ -6767,6 +6767,8 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   #bottombar .bb-tab.on{background:var(--accent-light);color:var(--accent);}
   #bottombar .bb-tab .bb-icon-filled{display:none;}
   #bottombar .bb-tab .bb-icon-outline{display:block;stroke-width:1.8;}
+  #bottombar .bb-tab.on .bb-icon-outline{display:none;}
+  #bottombar .bb-tab.on .bb-icon-filled{display:block;fill:var(--accent);stroke:none;}
   body:not(.notes-mode):not(.cal-open):not(.sb-open):not(.detail-open) .media-tools:not(#heatTools,#calTools),
   body.cal-open:not(.cal-view-period):not(.cal-view-heat):not(.sb-open):not(.detail-open) #calTools,
   body.cal-open.cal-view-heat:not(.sb-open):not(.detail-open) #heatTools,
