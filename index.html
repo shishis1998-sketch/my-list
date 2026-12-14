@@ -14321,7 +14321,7 @@ function tapRecordCard(card){
 }
 
 function renderMediaHistory(item){
-  const label=item.type==='book'?'阅读记录':'观看记录';
+  const label=item.type==='book'?'历史阅读':'观看记录';
   return `
     <section class="dt-sec">
       <h3 class="dt-seclbl series-label">${label}</h3>
@@ -14636,12 +14636,27 @@ function openSeriesEditor(trigger){
   dialog.querySelector('.tlsheet-action').focus({preventScroll:true});
 }
 
+function renderDetailTimeCard(item,label){
+  const days=daysBetween(item.startDate,item.watchDate);
+  return `
+    <div class="dt-sec">
+      <div class="dt-seclbl dt-overview-label">${label}</div>
+      <div class="dt-card" role="button" tabindex="0" aria-label="修改时间" onclick="openTimeEditor(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTimeEditor(event)}">
+        <div class="dt-kv">
+          <div><div class="dt-k">开始</div><div class="dt-v${item.startDate?'':' none'}">${item.startDate?fmtWatchShort(item.startDate):'—'}</div></div>
+          <div><div class="dt-k">结束</div><div class="dt-v${item.watchDate?'':' none'}">${item.watchDate?fmtWatchShort(item.watchDate):'—'}</div></div>
+          <div><div class="dt-k">用时</div><div class="dt-v${days===null?' none':''}">${days===null?'—':days+' 天'}</div></div>
+        </div>
+      </div>
+    </div>`;
+}
+
 function renderDetail(previewBox=null, viewTab=dtTab){
   const item=data.find(d=>d.id===detailId);
   const box=previewBox||document.getElementById('dtBody');
   if(!item||!box){ closeDetail(); return; }
   const st=SMAP[item.status]||SMAP.completed;
-  const days=daysBetween(item.startDate,item.watchDate);
+  const book=item.type==='book';
   const au=[item.creator,item.year].filter(Boolean).map(esc).join(' · ');
   const tagsH=(item.tags||[]).map(t=>`<span class="ctag">${esc(t)}</span>`).join('');
   const created=fmtCreated(createdAtOf(item));
@@ -14695,16 +14710,7 @@ function renderDetail(previewBox=null, viewTab=dtTab){
     </div>
 
     ${viewTab==='info'?`
-      <div class="dt-sec">
-        <div class="dt-seclbl dt-overview-label">时间</div>
-        <div class="dt-card" role="button" tabindex="0" aria-label="修改时间" onclick="openTimeEditor(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTimeEditor(event)}">
-        <div class="dt-kv">
-          <div><div class="dt-k">开始</div><div class="dt-v${item.startDate?'':' none'}">${item.startDate?fmtWatchShort(item.startDate):'—'}</div></div>
-          <div><div class="dt-k">结束</div><div class="dt-v${item.watchDate?'':' none'}">${item.watchDate?fmtWatchShort(item.watchDate):'—'}</div></div>
-          <div><div class="dt-k">用时</div><div class="dt-v${days===null?' none':''}">${days===null?'—':days+' 天'}</div></div>
-        </div>
-      </div>
-      </div>
+      ${book?'':renderDetailTimeCard(item,'时间')}
       <div class="dt-sec">
         <div class="dt-seclbl dt-overview-label">简介</div>
       <div class="dt-card">
@@ -14724,7 +14730,7 @@ function renderDetail(previewBox=null, viewTab=dtTab){
       </div>
       <button class="dt-fab dt-edit-fab" onclick="openEdit(detailId)" aria-label="${series?'编辑概览':'编辑记录'}"><svg class="app-icon-edit" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-edit"/></svg></button>`:''}
 
-    ${viewTab==='note'?(series?renderSeriesRecords(item):item.type==='book'?renderMediaHistory(item)+renderMediaThoughts(item):`
+    ${viewTab==='note'?(series?renderSeriesRecords(item):book?renderDetailTimeCard(item,'本次阅读')+renderMediaHistory(item)+renderMediaThoughts(item):`
       <div class="dt-sec">
         <div class="dt-seclbl">备注</div>
         <div class="dt-card" onclick="tapNoteCard(event,'note')">
