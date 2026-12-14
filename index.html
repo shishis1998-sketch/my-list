@@ -6172,6 +6172,14 @@ body.cal-view-period #pvEditFab{display:grid;}
     border-radius:var(--r);background:var(--menu-press-bg,var(--accent-light));
     transform-origin:top left;
   }
+  /* Preserve the foreground contrast of filled actions and selected controls. */
+  :is(.dt-fab,.bb-addbtn,.media-tools .media-add,.vault-lock-btn,.trash-restore,
+      .nfs-seg.on,.novu-seg.on,.tsugg.on,.swipe-edit,.swipe-del,.tl-swipe-edit,
+      .rg-form-actions button.primary,.rg-node.center,.rg-pc-center,.rg-pc-add-btn,.rg-pc-category-btn,
+      .tle-save,.desktop-chapter-save,.tl-item.open>.tl-head,
+      .pv-inp-btn:not(.pv-inp-del),.pv-btn-done,
+      #calViewPeriod :is(.home-filter-btn.act,.btn-save,.btn-stats,.btn-cloud,.act-push,
+        .sync-save-cfg,.me-btn.primary,.ce-save,.pv-arrange-done))>.desktop-hover-layer{display:none;}
   /* The list card clips the full-width hover background at its outer corners. */
   #mlist .mrow>.desktop-hover-layer{border-radius:0;}
   /* The absolute hover layer stops at the padding box; fill the reserved separator border too. */
@@ -23356,7 +23364,7 @@ document.addEventListener('touchstart', function(){}, {passive:true});
     if(!target||target.matches(excluded)||target.closest('[inert],[data-hover="off"]')||target.matches('body,html,.moverlay,.overlay,.modal,[role="dialog"],[class*="-overlay"],[class*="-mask"]')||!(target instanceof HTMLElement)){clear();return;}
     // Nested controls use their own highlight, never the enclosing card's.
     const nextGroup=target.closest(groupSelector)||target.parentElement;
-    const previous=active&&group===nextGroup&&layer?layer.getBoundingClientRect():null;
+    const previous=active&&group===nextGroup&&layer?.getClientRects().length?layer.getBoundingClientRect():null;
     clear();
     active=target;group=nextGroup;
     positioned=getComputedStyle(target).position==='static';
