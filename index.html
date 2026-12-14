@@ -5658,6 +5658,9 @@ body.cal-view-period #pvEditFab{display:grid;}
 .note-tags-add{border:1px solid var(--border);border-radius:999px;
   background:var(--surface);color:var(--accent);font:inherit;cursor:pointer;}
 #noteTagPicker.moverlay{z-index:125;align-items:flex-end;justify-content:center;padding:0;background:rgba(10,8,6,.34);}
+/* 淡入终点使用标签遮罩自己的底色，避免通用遮罩动画结束时跳亮。 */
+#noteTagPicker.moverlay.open{animation-name:noteTagBackdropIn;}
+@keyframes noteTagBackdropIn{from{background-color:transparent;}}
 #noteTagPicker.moverlay.open .mbox{animation:noteTagSheetUp var(--nav-dur) var(--nav-ease);}
 @keyframes noteTagSheetUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
 #noteTagPicker .mbox{height:calc(70vh - 76px);max-height:100%;border:1px solid var(--border);border-bottom:0;
