@@ -6309,13 +6309,13 @@ body.cal-view-period #pvEditFab{display:grid;}
   .tlsheet-head,.mfsheet-head,.pv-sheet>.pv-sheet-head,.pv-sheet>.pv-tag-head{
     cursor:default;touch-action:auto;
   }
-  :is(#tlSheet,#chapterNamesSheet,#noteSheet) .tlsheet-head{padding-block:var(--sp-16);}
+  :is(#tlSheet,#chapterNamesSheet,#noteSheet) .tlsheet-head,
+  #noteModal .mhdr{padding-block:var(--sp-14);}
   .mfsheet{padding-bottom:var(--sp-16);}
   #pvSheet{
     width:min(680px,calc(100vw - 48px));max-width:680px;
     height:min(70vh,620px);max-height:min(70vh,620px);padding-block:var(--sp-4) var(--sp-16);
   }
-  #noteModal .mhdr{padding-block:var(--sp-16);}
   #pvCardsSheet,#pvTagSheet{height:auto;max-height:min(70vh,580px);}
 
   #calViewPeriod .year-picker-overlay{align-items:center;justify-content:center;padding:var(--sp-24);}
