@@ -14321,7 +14321,7 @@ function tapRecordCard(card){
 }
 
 function renderMediaHistory(item){
-  const label=item.type==='book'?'历史阅读':'观看记录';
+  const label=item.type==='book'?'历史阅读':'历史观看';
   return `
     <section class="dt-sec">
       <h3 class="dt-seclbl series-label">${label}</h3>
@@ -14351,6 +14351,8 @@ function renderSeriesRecords(item){
     ${entry.date?`<time datetime="${esc(entry.date)}">${esc(fmtWatchShort(entry.date))}</time>`:''}
   </div>`;
   return `
+    ${renderDetailTimeCard(item,'本次观看')}
+    ${renderMediaHistory(item)}
     <section class="dt-sec">
       <h3 class="dt-seclbl series-label">观看进度</h3>
       <div class="dt-card series-card series-progress" role="button" tabindex="0" data-record-section="progress" aria-label="编辑观看进度" onclick="tapRecordCard(this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();tapRecordCard(this)}">
@@ -14358,7 +14360,6 @@ function renderSeriesRecords(item){
         ${percent===null?'':`<span class="series-meter"><progress max="100" value="${percent}" aria-label="观看进度"></progress><span>${percent}%</span></span>`}
       </div>
     </section>
-    ${renderMediaHistory(item)}
     <section class="dt-sec">
       <h3 class="dt-seclbl series-label">单集记录</h3>
       <div class="dt-card series-card" role="button" tabindex="0" data-record-section="episodes" aria-label="编辑单集记录" onclick="tapRecordCard(this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();tapRecordCard(this)}">
@@ -14710,7 +14711,7 @@ function renderDetail(previewBox=null, viewTab=dtTab){
     </div>
 
     ${viewTab==='info'?`
-      ${book?'':renderDetailTimeCard(item,'时间')}
+      ${book||series?'':renderDetailTimeCard(item,'时间')}
       <div class="dt-sec">
         <div class="dt-seclbl dt-overview-label">简介</div>
       <div class="dt-card">
