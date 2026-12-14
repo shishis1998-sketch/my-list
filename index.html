@@ -5985,8 +5985,9 @@ body.cal-view-period #pvEditFab{display:grid;}
 .sidebar-fold,.sidebar-fold-clip{display:contents;}
 .sidebar-scroll-reserve{display:none;}
 @media (min-width:1025px) and (pointer:fine){
-  /* 笔记页在各自内容区滚动，左右顶栏保持同高固定。 */
-  body.notes-mode:not(.cal-open) .app{height:100vh;height:100dvh;min-height:0;}
+  /* 主列表在内容区内滚动，左右顶栏保持同高。 */
+  body.notes-mode:not(.cal-open) .app,
+  body:not(.notes-mode,.cal-open,.detail-open,.sync-page-open) .app{height:100vh;height:100dvh;min-height:0;}
   body.cal-open.cal-view-period .app>.main{overflow:visible;}
   body.notes-mode .app>.main,body.notes-mode .app>.main>.content{min-height:0;}
   body.notes-mode .app>.main>.content{
