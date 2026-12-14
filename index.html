@@ -21008,11 +21008,29 @@ function openChapterSheet(idx){
   const done=document.getElementById('tlSheetDone');
   for(const [button,action] of [[cancel,cancelChapterSheet],[done,finishChapterSheet]]){
     if(!button)continue;
+    let press=null,ignoreClickUntil=0;
     button.addEventListener('pointerdown',e=>{
+      if(e.button!=null&&e.button!==0)return;
       e.preventDefault();e.stopPropagation();
+      press={id:e.pointerId,x:e.clientX,y:e.clientY};
+      try{button.setPointerCapture(e.pointerId);}catch(_){}
     });
+    button.addEventListener('pointerup',e=>{
+      if(!press||press.id!==e.pointerId)return;
+      const start=press;press=null;
+      e.preventDefault();e.stopPropagation();
+      ignoreClickUntil=Date.now()+700;
+      // 在输入法收起/视口重排前执行；滑出按钮或拖动不算点击。
+      const rect=button.getBoundingClientRect();
+      if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>12||
+         e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)return;
+      action();
+    });
+    button.addEventListener('pointercancel',()=>{press=null;});
     button.addEventListener('click',e=>{
-      e.preventDefault();e.stopPropagation();action();
+      e.preventDefault();e.stopPropagation();
+      if(e.detail!==0&&Date.now()<ignoreClickUntil)return;
+      action(); // 键盘、辅助技术及无 PointerEvent 的浏览器继续走 click。
     });
   }
 })();
@@ -21533,7 +21551,9 @@ function initTlSheetDrag(){
         sheet=document.getElementById('tlSheet'),
         mask=document.getElementById('tlSheetMask');
   let sy=null,dy=0,drag=false;
-  head.addEventListener('pointerdown',e=>{sy=e.clientY;dy=0;drag=true;
+  head.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button')||(e.button!=null&&e.button!==0))return;
+    sy=e.clientY;dy=0;drag=true;
     sheet.classList.add('dragging');try{head.setPointerCapture(e.pointerId);}catch(_){}});
   head.addEventListener('pointermove',e=>{if(!drag)return;dy=Math.max(0,e.clientY-sy);
     sheet.style.transform='translateY('+dy+'px)';mask.style.opacity=String(Math.max(0,1-dy/300));});
