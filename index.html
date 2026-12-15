@@ -3636,23 +3636,23 @@ mark.shl{
     padding-top:calc(var(--sp-14) + env(safe-area-inset-top));
     border-top:0;
   }
-  /* 月份、网格和日期条目共用卡片外框，月份与网格仍一起吸顶。 */
+  /* 月份、网格和日期条目组成同一张卡片，月份与网格仍一起吸顶。 */
   #calViewCalendar[data-record-pane] .cal-hdr{
     background:var(--surface);margin:calc(var(--sp-14) + env(safe-area-inset-top)) var(--sp-14) 0;
-    padding-top:var(--sp-8);border:1px solid var(--border);border-bottom:0;
+    padding-top:var(--sp-8);
     border-radius:var(--rxl) var(--rxl) 0 0;
   }
   #calViewCalendar[data-record-pane] .cal-scroll{
-    margin-inline:var(--sp-14);border:1px solid var(--border);border-top:0;
+    margin-inline:var(--sp-14);
     border-radius:0 0 var(--rxl) var(--rxl);
   }
   #calViewCalendar[data-record-pane="calendar"]:has(#calDayCard:not([hidden])) .cal-scroll,
   #calViewCalendar[data-record-pane="food"]:has(#calFoodCard:not([hidden])) .cal-scroll{
-    margin-bottom:0;border-bottom:0;border-radius:0;
+    margin-bottom:0;border-radius:0;
   }
   body #calViewCalendar .cw-card{margin-inline:var(--sp-14);border-radius:var(--rxl);}
   #calViewCalendar :is(#calDayCard,#calFoodCard){
-    margin-inline:var(--sp-14);border:1px solid var(--border);border-top:0;
+    margin-inline:var(--sp-14);
     border-radius:0 0 var(--rxl) var(--rxl);
   }
   #calViewCalendar > .cal-filter-scrim{position:fixed;}
