@@ -7221,8 +7221,8 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
           </button>
           <div class="cal-vtoggle" id="calRecordSwitch" data-hover="off" role="group" aria-label="记录视图">
             <span class="cvt-thumb" aria-hidden="true"></span>
-            <button type="button" class="cvt on" data-pane="calendar" aria-pressed="true" aria-controls="calDayCard" onclick="setCalRecordPane('calendar')">日历</button>
-            <button type="button" class="cvt" data-pane="food" aria-pressed="false" aria-controls="calFoodCard" onclick="setCalRecordPane('food')">食记</button>
+            <button type="button" class="cvt on" data-pane="calendar" aria-pressed="true" aria-controls="calDayCard" onclick="setCalRecordPane('calendar');renderCal()">日历</button>
+            <button type="button" class="cvt" data-pane="food" aria-pressed="false" aria-controls="calFoodCard" onclick="setCalRecordPane('food');renderCal()">食记</button>
           </div>
           <button type="button" class="cal-navbtn cal-todaybtn" onclick="calJumpToToday(this)" aria-label="回到今天" title="回到今天">今</button>
           <button class="cal-navbtn cal-searchbtn" id="calSearchBtn" aria-haspopup="dialog" aria-controls="calSearchDrawer" onclick="toggleCalSearch()" aria-label="搜索">
@@ -19062,15 +19062,16 @@ function renderCal(){
   // 周一开始: 把 getDay() (0=周日..6=周六) 转成 (0=周一..6=周日)
   const startWeekday=(firstDay.getDay()+6)%7;
 
-  // 收集当月网格里的所有日历项（媒体 + 日期笔记）
+  // 食记分段只显示有食记的日期；日历分段继续显示分类标记。
+  const foodPane=document.getElementById('calViewCalendar').dataset.recordPane==='food';
   const items=[];
-  const mediaOn=calCatVisible('media');
+  const mediaOn=!foodPane&&calCatVisible('media');
   if(mediaOn)data.forEach(item=>{
     if(!/^\d{4}-\d{2}-\d{2}$/.test(item.watchDate||''))return;
     items.push({date:item.watchDate,uid:'',title:item.name||'(未命名)',color:getCat(item.type).color,isCal:false});
   });
   const _noteCalRe=/^(\d{4})\/(\d{2})\/(\d{2})$/;
-  calendarNotes().forEach(note=>{
+  if(!foodPane)calendarNotes().forEach(note=>{
     const m=note.title&&note.title.match(_noteCalRe);
     if(!m)return;
     if(!calRecVisible({_isNote:true,subCat:note.subCat}))return;   // 按图例筛选
