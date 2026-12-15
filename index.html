@@ -5801,6 +5801,7 @@ body.cal-view-period #pvEditFab{display:grid;}
 #syncModal .mbox,#syncModal .mhdr,#syncModal .mbody{background:var(--bg);}
 #syncModal .mhdr{border:0;}
 #syncModal .mbody{display:flex;flex-direction:column;gap:var(--sp-12);}
+#syncModal .sync-settings-card{display:contents;}
 #syncModal .sync-card{box-sizing:border-box;flex-shrink:0;width:100%;padding:var(--sp-12) var(--sp-14);margin:0;background:var(--surface);border:0;border-radius:var(--rxl);box-shadow:none;}
 #syncModal .sync-option-card{min-height:80px;align-content:center;}
 #syncModal .sync-readonly-card{height:48px;min-height:48px;padding:0 var(--sp-14);}
@@ -6792,7 +6793,23 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   body.sync-page-open .app>.main>:not(#syncModal){display:none!important;}
   body.sync-page-open #syncModal.moverlay.open{position:static;inset:auto;display:flex;flex:1;min-height:0;width:100%;padding:0;background:var(--bg);z-index:auto;align-items:stretch;justify-content:flex-start;backdrop-filter:none;}
   body.sync-page-open #syncModal.moverlay.open .mbox{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0;animation:none;transform:none;}
-  body.sync-page-open #syncModal .mbody{flex:1;align-content:start;}
+  body.sync-page-open #syncModal .mbody{display:block;flex:1;}
+  body.sync-page-open #syncModal .sync-settings-card{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--rlg);
+  }
+  body.sync-page-open #syncModal .sync-settings-card>:is(.sync-card,.sync-field){
+    background:transparent;border-radius:0;padding-inline:var(--sp-14);
+  }
+  body.sync-page-open #syncModal .sync-settings-card>:not(.sync-cloud-card,.sync-readonly-card){
+    border-block-start:1px solid var(--border-soft);
+  }
+  body.sync-page-open #syncModal .sync-settings-card>.sync-field{padding-block:var(--sp-10);}
+  body.sync-page-open #syncModal .sync-field>input{
+    padding-inline:0;border-radius:0;background:transparent;
+    border-block-end:1px solid var(--border-soft);
+  }
+  body.sync-page-open #syncModal :is(.sync-clear-card,.sync-pull-card):active{background:var(--press);}
   /* 同步页没有分类归属，暂时隐藏先前页面的选中提示。 */
   body.sync-page-open #appSidebar :is(.nitem.on,.nitem.parent-on,.nitem-cal){
     background:transparent!important;color:var(--text-primary)!important;
@@ -7826,6 +7843,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <button type="button" aria-label="关闭云同步设置" onclick="closeSyncCfg()">×</button>
     </div>
     <div class="mbody">
+    <div class="sync-settings-card">
     <div class="sync-card sync-cloud-card">
       <button type="button" class="sync-readonly" id="syncToggle" role="switch" aria-checked="false" aria-describedby="sync-status-box" onclick="toggleCloudSync()">
         <span class="sync-cloud-label"><span>云同步</span><span id="sync-status-box" class="sync-hint"></span></span>
@@ -7864,6 +7882,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 
     <button type="button" class="sync-card sync-clear-card" onclick="wipeLocalDevice()">清除数据</button>
     <button type="button" class="sync-card sync-pull-card" onclick="syncPullNow()">从云端拉取</button>
+    </div><!-- /sync-settings-card -->
     </div><!-- /mbody -->
   </div>
 </div>
