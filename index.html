@@ -200,7 +200,7 @@ body{font-family:var(--zh);color:var(--text-primary);min-height:100vh;font-size:
 .app{display:flex;min-height:100vh;}
 
 .desktop-sidebar-toggle{display:none;}
-@media(min-width:1025px) and (pointer:fine){
+@media(width > 900px) and (pointer:fine){
   .app{--desktop-sidebar-width:210px;--sidebar-header-height:60px;--desktop-header-content-top:calc((var(--sidebar-header-height) - var(--desktop-toolbar-control-height)) / 2);--desktop-toolbar-control-height:36px;--desktop-toolbar-center:calc(var(--sidebar-header-height) / 2);--sidebar-toggle-size:32px;--sidebar-content-inset:var(--sp-12);--desktop-detail-top-inset:var(--desktop-header-content-top);--desktop-sidebar-duration:220ms;}
   .app>.sidebar{
     width:var(--desktop-sidebar-width);min-width:var(--desktop-sidebar-width);
@@ -433,7 +433,7 @@ body{font-family:var(--zh);color:var(--text-primary);min-height:100vh;font-size:
 
 /* --- FILTER ROW --- */
 .desktop-filter-toggle{display:none;}
-@media(min-width:1025px) and (pointer:fine){
+@media(width > 900px) and (pointer:fine){
   body:not(.notes-mode) .desktop-filter-toggle{
     display:inline-flex;align-items:center;gap:var(--sp-6);flex-shrink:0;
     padding:var(--sp-8) var(--sp-10);border:1px solid var(--border);border-radius:var(--r);
@@ -732,7 +732,7 @@ body.pe-dragging{user-select:none;-webkit-user-select:none;}
 .media-month-card>.mrow:last-child::after{display:none;}
 #mlist .media-month-card>.swipe-wrap-row,
 #mlist .media-month-card>.mrow{content-visibility:auto;contain-intrinsic-size:auto 61px;}
-@media(max-width:1024px), (pointer:coarse){.media-month-title{padding-left:var(--sp-14);padding-right:var(--sp-14);}}
+@media(max-width:900px), (pointer:coarse){.media-month-title{padding-left:var(--sp-14);padding-right:var(--sp-14);}}
 
 /* Desktop book catalog and its compact detail sidebar. */
 .book-list{
@@ -914,7 +914,7 @@ body.detail-open .book-list .book-list-row{grid-template-columns:minmax(0,1fr);g
 .vault-lock{position:fixed;inset:0;z-index:200000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;}
 .vault-lock[hidden]{display:none;}
 .vault-lock-card{width:min(100%,380px);background:var(--surface);border:1px solid var(--border);border-radius:var(--rxl);padding:24px;}
-@media (max-width:1024px), (pointer:coarse){
+@media (max-width:900px), (pointer:coarse){
   .vault-lock-card{background:transparent;border:0;border-radius:0;padding:0;}
 }
 .vault-lock-icon{width:44px;height:44px;border-radius:50%;margin:0 auto 14px;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;}
@@ -960,14 +960,14 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;}
 .sb-overlay.open{display:block;}
 
 /* ===== 手机版式（底栏 + 抽屉侧栏）：窄屏，或任何触摸设备 =====
-   判定条件是「≤1024px 或 粗指针」，两支是或的关系：
-   - ≤1024px  —— 手机、平板竖屏
+   判定条件是「≤900px 或 粗指针」，两支是或的关系：
+   - ≤900px  —— 手机、平板竖屏
    - pointer:coarse —— 平板横屏。它宽度超过 1024，但手指点不了常驻侧栏那种密度，
      所以照样走底栏。常驻侧栏只留给电脑（pointer:fine）。
    触摸屏笔记本不会误伤：pointer 指的是「主输入设备」，有触控板/鼠标就报 fine。
    下面另外五处 (max-width…), (pointer: coarse) 与这里是同一条判定，
    JS 侧的 isMobileLayout() 也必须跟着一字不差，改一处就得改全部。 */
-@media (max-width: 1024px), (pointer: coarse){
+@media (max-width: 900px), (pointer: coarse){
   /* 手机端正文与电脑端统一为 15px；其余各级沿用电脑端基线。
      同样乘 --fs-scale，字号档位在手机上照样生效 */
   :root{--fs-body:calc(15px * var(--fs-scale));}
@@ -1925,7 +1925,7 @@ body.cal-open .content{display:none!important;}
 
 
 /* 独立页：底部导航浮在整页之上，隐藏搜索/添加行，只留 4 个 tab 便于切换页面 */
-@media (max-width:1024px), (pointer: coarse){
+@media (max-width:900px), (pointer: coarse){
   /* 日历页：底栏去圆角去阴影、只留 1px 细线（高于日历页 110，始终可点）*/
   body.cal-open .bottombar{z-index:115;border-radius:0;box-shadow:none;border-top:1px solid var(--border);}
   body.cal-open .bb-actions{display:none;}         /* 日历页不需要搜索/排序/添加行 */
@@ -1990,7 +1990,7 @@ body.cal-open .content{display:none!important;}
 .note-month-card{display:flex;flex-direction:column;gap:var(--sp-10);}
 .note-year-section{position:sticky;top:0;z-index:2;margin:var(--sp-12) 0 calc(0px - var(--sp-4));padding:var(--sp-4) 0 0;background:var(--bg);font-size:var(--fs-title);}
 .note-year-section:first-child{margin-top:0;}
-@media (max-width:1024px), (pointer:coarse){
+@media (max-width:900px), (pointer:coarse){
   .note-year-section{padding-inline-start:calc(var(--note-card-inset,var(--sp-14)) + var(--bd));}
 }
 .note-year-section span{font-size:var(--fs-caption);font-weight:400;color:var(--text-muted);margin-left:var(--sp-8);}
@@ -2800,7 +2800,7 @@ body.rel-graph-open{overflow:hidden;}body.rel-graph-open .bottombar{display:none
 .tle-btn:active{transform:scale(.96);}
 .tle-save{background:var(--accent);color:var(--on-accent);}
 .tle-cancel{background:var(--accent-light);color:var(--accent);}
-@media(max-width:1024px), (pointer: coarse){
+@media(max-width:900px), (pointer: coarse){
   #tlEditModal .mhdr{padding:var(--sp-14) var(--sp-16) var(--sp-12);}
   #tlEditModal .tle-body{padding:var(--sp-6) var(--sp-16) 0;}
   .tle-ftr{padding:var(--sp-14) var(--sp-16);padding-bottom:calc(14px + env(safe-area-inset-bottom));}
@@ -2839,7 +2839,7 @@ body.rel-graph-open{overflow:hidden;}body.rel-graph-open .bottombar{display:none
   padding:var(--sp-8) var(--sp-24) var(--sp-24) var(--sp-24);
   -webkit-overflow-scrolling:touch;
 }
-@media(max-width:1024px), (pointer: coarse){
+@media(max-width:900px), (pointer: coarse){
   #tlModal .mhdr{padding:var(--sp-14) var(--sp-16) var(--sp-12);}
   #tlModal #tl-body{padding:var(--sp-8) var(--sp-16) var(--sp-20) var(--sp-16);}
 }
@@ -3013,7 +3013,7 @@ body.rel-graph-open{overflow:hidden;}body.rel-graph-open .bottombar{display:none
 .cmi-note .cmdel{background:none;border:none;cursor:pointer;color:var(--text-muted);padding:var(--sp-4) var(--sp-10);border-radius:var(--r);display:flex;transition:all .1s;font-size:var(--fs-caption);font-family:var(--zh);}
 
 /* 手机端笔记适配 */
-@media (max-width: 1024px), (pointer: coarse){
+@media (max-width: 900px), (pointer: coarse){
   .nfrow{
     padding:var(--sp-8) var(--sp-14);flex-wrap:nowrap;overflow-x:auto;
     -webkit-overflow-scrolling:touch;scrollbar-width:none;
@@ -3094,7 +3094,7 @@ body.rel-graph-open{overflow:hidden;}body.rel-graph-open .bottombar{display:none
 .memo-card .memo-head{gap:var(--memo-disclosure-gap);margin-bottom:var(--sp-2);}
 /* 展开与收起使用相同顶部间距，标题位置不随详情状态改变。 */
 .memo-card{padding-top:var(--sp-8);}
-@media (max-width:1024px), (pointer:coarse){
+@media (max-width:900px), (pointer:coarse){
   .memo-card{--note-card-inset:var(--sp-14);padding-top:var(--sp-6);}
 }
 .memo-card .memo-title{flex-basis:0;}
@@ -3294,7 +3294,7 @@ mark.shl{
 .ncnt{font-family:var(--zh);}
 .sidebar{background:var(--surface);border-right:var(--bd) solid var(--ink);}
 /* 手机/平板的「设置」是整页视图：页面底色统一使用浅灰，卡片仍保持白色 */
-@media(max-width:1024px){
+@media(max-width:900px){
   .sidebar{background:var(--bg);}
   body.sb-open{background:var(--bg);}
 }
@@ -3307,7 +3307,7 @@ mark.shl{
 .snum{color:var(--text-primary);}
 
 /* —— 列表容器：圆角 + 描边（电脑端双栏）—— */
-@media(min-width:1025px) and (pointer:fine){
+@media(width > 900px) and (pointer:fine){
   .twrap{border:none;border-radius:var(--rlg);box-shadow:var(--pop-sm);background:var(--surface);}
   body.detail-open .main{
     /* 书影列表列宽跟随五个状态胶囊的文字大小。 */
@@ -3450,7 +3450,7 @@ mark.shl{
 @property --desktop-media-chip-inset{
   syntax:"<length>";inherits:true;initial-value:8px;
 }
-@media(min-width:1025px) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+@media(width > 900px) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   body.detail-open .main{
     --desktop-media-open-duration:200ms;
     animation:desktopMediaColumnTighten var(--desktop-media-open-duration) var(--nav-ease);
@@ -3480,7 +3480,7 @@ mark.shl{
 
 
 /* —— 弹窗：圆角 + 描边（无投影；桌面端；手机端全屏不加）—— */
-@media(min-width:1025px) and (pointer:fine){
+@media(width > 900px) and (pointer:fine){
   .mbox{
     border:var(--bd) solid var(--ink);border-radius:var(--rxl);
     background:var(--surface);box-shadow:none;
@@ -3606,7 +3606,7 @@ mark.shl{
 .cal-viewbar{display:flex;align-items:center;justify-content:flex-end;gap:12px;
   padding:calc(10px + env(safe-area-inset-top)) var(--sp-14) 6px;flex-shrink:0;background:var(--bg);}
 .calendar-label-desktop{display:none;}
-@media(min-width:1025px) and (pointer:fine){
+@media(width > 900px) and (pointer:fine){
   body:not(.cal-view-period) .cal-viewbar{display:none;}
   /* 卡片顶部边缘对齐侧栏问候语文字顶部，卡片内部保持原有留白。 */
   body:not(.cal-view-period) #calMonthPanel,
@@ -3622,7 +3622,7 @@ mark.shl{
 /* 有底栏的那一档（＝ .bottombar 显示的同一个条件）整条收起：视图切换改走底栏
    「日历」tab 上方弹出的小卡片。这条必须写在上面那条基础规则之后——同优先级，
    排在前面的 @media 会被后面的基础规则盖掉。 */
-@media (max-width:1024px), (pointer: coarse){
+@media (max-width:900px), (pointer: coarse){
   .cal-viewbar{display:none;}
   body #calViewCalendar :is(.cal-hdr,.cal-scroll,.cal-day-card,.cw-card){
     margin-inline:0;
@@ -3713,7 +3713,7 @@ body.cal-view-period .cal-viewbar .cal-period-toggle{display:flex;}
 .cal-month-panel .cal-hdr{position:relative;}
 .cal-month-panel .cal-filterpop{top:100%;}
 .cal-records-pane{display:contents;}
-@media(min-width:1025px) and (pointer:fine){
+@media(width > 900px) and (pointer:fine){
   body.cal-open #calViewCalendar{
     display:grid;grid-template-columns:minmax(290px,400px) minmax(0,1fr);
     align-items:start;
@@ -4458,7 +4458,7 @@ body.cal-view-period #pvEditFab{display:grid;}
 #pvEditFab:active{transform:scale(.92);}
 #pvEditFab svg{width:20px;height:20px;}
 .note-search-toggle{display:none;}
-@media(max-width:1024px), (pointer:coarse){
+@media(max-width:900px), (pointer:coarse){
   /* 手机收集、日历记录的月份菜单只显示年月文字。 */
   #noteMonthPanel .bb-sortopt svg{display:none;}
   body.notes-mode:not(.cal-open):not(.sb-open){padding-bottom:calc(80px + env(safe-area-inset-bottom) + var(--kb,0px));}
@@ -4513,7 +4513,7 @@ body.cal-view-period #pvEditFab{display:grid;}
 /* 编辑经期不再接近全屏；超出的症状留在抽屉内部滚动。 */
 #pvSheet{height:auto;max-height:calc(100dvh - 184px);min-height:0;
   padding-top:0;padding-left:24px;padding-right:24px;}
-@media(max-width:1024px), (pointer:coarse){
+@media(max-width:900px), (pointer:coarse){
   #pvSheet{height:var(--pv-editor-height,auto);max-height:92dvh;}
 }
 .pv-sheet-grab{position:relative;width:72px;height:20px;margin:0 auto;
@@ -4654,7 +4654,7 @@ body.cal-view-period #pvEditFab{display:grid;}
   .pv-sheet-scrim{transition:opacity .2s ease;}
 }
 /* 手机端底部 tab 栏(.bottombar z-index:115)会盖住弹窗底部按钮，弹窗打开时先隐藏它 */
-@media (max-width:1024px), (pointer: coarse){ body.pv-sheet-open .bottombar{display:none;} }
+@media (max-width:900px), (pointer: coarse){ body.pv-sheet-open .bottombar{display:none;} }
 #calViewPeriod .bottom-nav {position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
       display: flex; align-items: center; gap: 6px;
       
@@ -4981,7 +4981,7 @@ body.cal-view-period #pvEditFab{display:grid;}
    14 + 安全区走 margin（写进 padding 只会把卡撑高，卡片上沿仍贴在 6px，状态栏会压
    在白卡上）。月视图和年视图各写一条：上面那条 .pv-year 的 margin 简写更具体、
    位置也更靠后，只写月视图那条压不住它。 */
-@media (max-width:1024px), (pointer: coarse){
+@media (max-width:900px), (pointer: coarse){
   #calViewPeriod .home-header{margin-top:calc(var(--sp-14) + env(safe-area-inset-top));}
   /* 年度标题上下各留 12px；系统状态栏的空间由外层布局提供。 */
   #calViewPeriod.pv-year .home-header{margin-top:12px;margin-bottom:12px;}
@@ -5496,10 +5496,10 @@ body.cal-view-period #pvEditFab{display:grid;}
    540px（就是手机的宽度），屏幕再大也一样。这一段只管弹窗，页面骨架（底栏、
    抽屉侧栏、卡片列表）仍旧沿用手机版式。
    写在样式表最末尾：靠书写顺序压过前面同优先级的手机规则，不用 !important。
-   两支条件分别对应平板的竖屏（≤1024px）和横屏（宽度超了，靠粗指针认出来）。
+   两支条件分别对应平板的竖屏（≤900px）和横屏（宽度超了，靠粗指针认出来）。
    min-height:600px 是为了把「大屏手机横过来」挡在外面——那种屏幕高度不够，
    居中对话框反而更挤。 */
-@media (min-width:700px) and (min-height:600px) and (max-width:1024px),
+@media (min-width:700px) and (min-height:600px) and (max-width:900px),
        (min-width:700px) and (min-height:600px) and (pointer:coarse){
   /* 一条宽度贯穿所有弹窗：对话框、底部抽屉、章节抽屉都用它，看起来是一套 */
   :root{--pop-w:min(86vw,660px);}
@@ -5602,7 +5602,7 @@ body.cal-view-period #pvEditFab{display:grid;}
   background:var(--ink);color:var(--text-primary);
   border:0;border-radius:999px;overflow:visible;
 }
-@media (min-width:1025px) and (pointer:fine){
+@media (width > 900px) and (pointer:fine){
   .chapter-format[popover]{gap:0;}
 }
 .chapter-format:is([popover],.note-selection-format) .fmt-btn{
@@ -5655,7 +5655,7 @@ body.cal-view-period #pvEditFab{display:grid;}
 #detailBookNoteCard > .tl{margin-left:calc(-1 * var(--sp-16));margin-right:calc(-1 * var(--sp-16));}
 #detailBookNoteCard > :is(.tl,.tl-part):first-child,
 #detailBookNoteCard > .desktop-timeline-top-edge + :is(.tl,.tl-part){margin-top:0;}
-@media(max-width:1024px){
+@media(max-width:900px){
   #detailBookNoteCard > .tl{margin-left:calc(-1 * var(--sp-14));margin-right:calc(-1 * var(--sp-14));}
 }
 /* 手机默认字号下：20.3px 行高 + 22px 上下留白 + 2px 边框 ≈ 44px。 */
@@ -5765,7 +5765,7 @@ body.cal-view-period #pvEditFab{display:grid;}
 #mfSheet .mfsheet-input{grid-column:2;min-width:0;width:100%;height:44px;min-height:44px;padding:0 var(--sp-12);font-size:var(--fs-input);line-height:var(--lh-normal);}
 #mfSheet textarea.mfsheet-input{height:auto;min-height:110px;padding:var(--sp-10) var(--sp-12);}
 #mfSheet .mfsheet-body:has(textarea) .mfsheet-label{align-self:start;padding-top:var(--sp-12);}
-@media(max-width:1024px){#mfSheet .mfsheet-body{padding-top:var(--sp-14);padding-left:var(--sp-20);padding-right:var(--sp-20);}}
+@media(max-width:900px){#mfSheet .mfsheet-body{padding-top:var(--sp-14);padding-left:var(--sp-20);padding-right:var(--sp-20);}}
 
 /* 食记内容点击菜单：沿用书籍 / 日记的竖向操作菜单，不再使用左右并排按钮。 */
 #calNotePreviewModal.food-actions{z-index:120 !important;padding:0;background:transparent;}
@@ -5900,7 +5900,7 @@ body.cal-view-period #pvEditFab{display:grid;}
   font-size:var(--chapter-format-btn-font);
 }
 .chapter-format .chapter-heading-option{flex-shrink:0;padding:0;}
-@media(max-width:1024px), (pointer:coarse){
+@media(max-width:900px), (pointer:coarse){
   .chapter-format{--chapter-format-btn-h:34px;--chapter-format-btn-w:36px;--chapter-format-btn-font:14px;}
 }
 :is(.bb-sortgrp,.bb-filter-glbl,.cal-filterpop-hd){
@@ -5946,7 +5946,7 @@ body.cal-view-period #pvEditFab{display:grid;}
 
 
 /* 电脑端月份目录沿用书籍目录的描边、圆角与主题色交互。 */
-@media(min-width:1025px) and (pointer:fine){
+@media(width > 900px) and (pointer:fine){
   .desktop-note-index{min-width:0;}
   .desktop-note-tool{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:var(--r);background:transparent;color:var(--text-secondary);cursor:pointer;}
   .desktop-note-tool:focus-visible{color:var(--accent);background:var(--accent-light);}
@@ -5980,7 +5980,7 @@ body.cal-view-period #pvEditFab{display:grid;}
 }
 
 .desktop-note-months,.note-month-pane{display:none;}
-@media(min-width:1025px) and (pointer:fine){
+@media(width > 900px) and (pointer:fine){
   body.notes-mode.note-month-split:not(.cal-open) .app>.main{
     display:grid;grid-template-columns:300px minmax(0,1fr);
     grid-template-rows:var(--sidebar-header-height) minmax(0,1fr);
@@ -6020,7 +6020,7 @@ body.cal-view-period #pvEditFab{display:grid;}
 .sidebar-scroll{display:contents;}
 .sidebar-fold,.sidebar-fold-clip{display:contents;}
 .sidebar-scroll-reserve{display:none;}
-@media (min-width:1025px) and (pointer:fine){
+@media (width > 900px) and (pointer:fine){
   /* 主列表在内容区内滚动，左右顶栏保持同高。 */
   body.notes-mode:not(.cal-open) .app,
   body:not(.notes-mode,.cal-open,.detail-open,.sync-page-open) .app{height:100vh;height:100dvh;min-height:0;}
@@ -6208,14 +6208,14 @@ body.cal-view-period #pvEditFab{display:grid;}
   .desktop-hover-host:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 }
 
-@media(min-width:1025px) and (pointer:fine){
+@media(width > 900px) and (pointer:fine){
   body.notes-mode #nfrow{display:none !important;}
 }
 
 .sidebar-setting-icon{display:none;}
 
 /* 电脑侧栏以列表分组，当前项目显示圆角底色。 */
-@media(min-width:1025px) and (pointer:fine){
+@media(width > 900px) and (pointer:fine){
   #appSidebar :is(.nitem,.sidebar-disclosure)>svg:not(.sidebar-chevron){
     width:16px;height:16px;flex:none;
   }
@@ -6250,7 +6250,7 @@ body.cal-view-period #pvEditFab{display:grid;}
 
 /* 电脑端弹窗统一为屏幕中央的横向对话框；手机和平板继续使用原有底部抽屉。 */
 .sync-desktop-head{display:none;}
-@media(min-width:1025px) and (pointer:fine){
+@media(width > 900px) and (pointer:fine){
   @keyframes desktopModalIn{
     from{opacity:0;transform:translateY(12px) scale(.985);}
     to{opacity:1;transform:translateY(0) scale(1);}
@@ -6381,7 +6381,7 @@ body.cal-view-period #pvEditFab{display:grid;}
 #diary-food-preview{margin-bottom:var(--sp-16);}
 #diary-food-preview .diary-food-entry :is(.rt-p,.rt-ul,.rt-h1,.rt-h2,.rt-h3){margin:0;}
 .diary-read-heading{margin:0 0 var(--sp-4);}
-@media(max-width:1024px), (pointer:coarse){
+@media(max-width:900px), (pointer:coarse){
   .note-preview .diary-read-heading{color:var(--text-secondary);font-weight:700;}
 }
 @media(max-width:768px){
@@ -6416,7 +6416,7 @@ html:has(.search-drawer[open]){overflow:hidden;}
  overflow:hidden;border:1px solid var(--border);border-bottom:0;border-radius:28px 28px 0 0;
  background:var(--surface);color:var(--text-primary);
 }
-@media(max-width:1024px), (pointer:coarse){
+@media(max-width:900px), (pointer:coarse){
  :is(.search-drawer,#mediaSearchAddLayer){
   inset:calc(max(env(safe-area-inset-top), var(--media-search-top, calc(var(--status-tab-min-height) + 1px))) + var(--sp-8)) 0 var(--kb,0px);
   width:100%;height:auto;max-height:none;
@@ -6434,7 +6434,7 @@ html:has(.search-drawer[open]){overflow:hidden;}
 }
 .media-search-panel{height:100%;display:flex;flex-direction:column;}
 .search-drawer .tlsheet-title{margin:0;}
-@media(min-width:1025px) and (not (pointer:coarse)){
+@media(width > 900px) and (not (pointer:coarse)){
  .search-drawer .tlsheet-head{cursor:default;touch-action:auto;}
  .search-drawer .tlsheet-grip{display:none;}
 }
@@ -6466,7 +6466,7 @@ html:has(.search-drawer[open]){overflow:hidden;}
 #hmSearchResults .hm-search-options{gap:0;}
 #hmSearchResults:has(.media-search-empty){display:flex;flex-direction:column;}
 #hmSearchResults .media-search-empty{flex:1;min-height:0;}
-@media(max-width:1024px), (pointer:coarse){
+@media(max-width:900px), (pointer:coarse){
  #heatSearchDrawer .hm-search-months{
   grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));
  }
@@ -6499,7 +6499,7 @@ body.kb-open .search-drawer .media-search-box{margin-bottom:var(--sp-8);}
 .media-tools .media-search-box button{width:44px;height:44px;flex:none;}
 :is(#mediaMore,#heatMore,#calMore) button:active{background:var(--accent-light);}
 
-@media(max-width:1024px), (pointer:coarse){
+@media(max-width:900px), (pointer:coarse){
  body:not(.notes-mode) #bottombar>.bb-actions{display:none;}
 
  body:not(.notes-mode):not(.cal-open):not(.sb-open):not(.detail-open) .media-tools:not(#heatTools,#calTools),
@@ -6529,7 +6529,7 @@ body.kb-open .search-drawer .media-search-box{margin-bottom:var(--sp-8);}
 }
 
 /* 电脑端书籍详情：移除标题卡，保留右侧更多操作，使用文字下划线导航。 */
-@media(min-width:1025px) and (pointer:fine){
+@media(width > 900px) and (pointer:fine){
   .dt-top-book{position:relative;}
   .dt-top-book > .dt-hd,
   .dt-top-book > .dt-hd > .dt-hdrow:first-child{display:contents;}
@@ -6552,14 +6552,14 @@ body.kb-open .search-drawer .media-search-box{margin-bottom:var(--sp-8);}
 .desktop-sort-option{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;border:0;border-radius:8px;background:transparent;color:var(--text-primary);padding:8px 10px;font:400 var(--fs-caption)/1.4 var(--zh);text-align:left;cursor:pointer;}
 .desktop-sort-option[aria-selected="true"]{background:var(--accent-light);color:var(--accent);font-weight:700;}
 .desktop-sort-option:focus-visible{background:var(--accent-light);outline:none;color:var(--accent);}
-@media(min-width:1025px) and (pointer:fine){
+@media(width > 900px) and (pointer:fine){
   .app>.main>.topbar select.ssort{display:none;}
   .desktop-sort-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:var(--desktop-toolbar-control-height);padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-secondary);font:600 var(--fs-caption)/1 var(--zh);cursor:pointer;flex-shrink:0;}
   .app>.main>.topbar :is(.desktop-filter-toggle,.addbtn){padding-block:0;line-height:1;justify-content:center;}
   .desktop-sort-button svg,.desktop-filter-toggle svg{display:block;flex-shrink:0;}
 }
 /* 电脑筛选面板：选中项使用主题浅色。 */
-@media(min-width:1025px) and (pointer:fine){
+@media(width > 900px) and (pointer:fine){
   #frow .fchip.on{background:var(--accent-light);color:var(--accent);border-color:var(--accent-light);}
 }
 
@@ -6614,7 +6614,7 @@ svg.novu-chevron.open{transform:rotate(0deg);}
 /* 公共 SVG 的线条统一，尺寸继续由各入口的布局规则控制。 */
 svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;stroke-width:1.8!important;stroke-linecap:round;stroke-linejoin:round;}
 /* 日记、收集、备忘：复用底部操作胶囊。 */
-@media(max-width:1024px), (pointer:coarse){
+@media(max-width:900px), (pointer:coarse){
  body.notes-mode .content>.vhdr>.bb-actions.note-floating-actions{
   position:fixed;top:auto;right:var(--mobile-list-gutter);bottom:calc(73px + env(safe-area-inset-bottom));z-index:80;
   display:flex;align-items:center;gap:8px;width:auto;height:58px;min-height:58px;max-height:58px;
@@ -6644,7 +6644,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 }
 
 .note-tools-toggle{display:none;}
-@media(max-width:1024px), (pointer:coarse){
+@media(max-width:900px), (pointer:coarse){
  body.notes-mode .content>.vhdr>.bb-actions.note-floating-actions{gap:0;}
  .vhdr>.bb-actions.note-floating-actions .note-tools-toggle{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text-secondary);cursor:pointer;}
  .note-tools-toggle svg{width:20px;height:20px;}
@@ -6662,7 +6662,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 @media(prefers-reduced-motion:reduce){.vhdr>.bb-actions.note-floating-actions>.bb-sbox,.vhdr>.bb-actions.note-floating-actions>.bb-sortbtn{transition:none!important;}}
 
 /* 备忘悬浮操作组件与底部导航共用手势显隐状态。 */
-@media(max-width:1024px), (pointer:coarse){
+@media(max-width:900px), (pointer:coarse){
  body.notes-mode:has(#nlist[data-memo-view]) .content>.vhdr>.bb-actions.note-floating-actions{
   transition:transform .25s ease,opacity .25s ease;
  }
@@ -6675,7 +6675,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 }
 
 /* 搜索共用外层胶囊描边，输入框自身不再画第二圈。 */
-@media(max-width:1024px), (pointer:coarse){
+@media(max-width:900px), (pointer:coarse){
  body.notes-mode .content>.vhdr>.bb-actions.note-floating-actions.note-search-open{
   width:calc(100vw - 32px);right:16px;border-color:var(--accent-mid);
  }
@@ -6691,7 +6691,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 
 
 /* 手机收集、日记：末张卡片可完整滑过悬浮工具条。 */
-@media(max-width:1024px), (pointer:coarse){
+@media(max-width:900px), (pointer:coarse){
  /* 导航预留包含在首屏高度内，短内容不因 100vh 与底部 padding 叠加而滚动。 */
  body.notes-mode:not(.cal-open):not(.sb-open):not(.detail-open){min-height:100dvh;}
  body.notes-mode:not(.cal-open):not(.sb-open):not(.detail-open) .app{
@@ -6729,7 +6729,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;
   font-size:var(--fs-input);font-weight:400;
 }
-@media (max-width:1024px), (pointer:coarse){
+@media (max-width:900px), (pointer:coarse){
   #noteModal.new-dated-note-editor.note-sheet-anchored .mbox{
     align-self:flex-start;margin-top:var(--note-sheet-top);
     height:var(--note-sheet-height);min-height:0;max-height:none;
@@ -6787,7 +6787,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 
 
 /* 电脑端云同步作为右侧内容页，保留左侧导航。 */
-@media(min-width:1025px) and (pointer:fine){
+@media(width > 900px) and (pointer:fine){
   body.sync-page-open .app>.main{display:flex!important;flex-direction:column;min-height:0;height:100dvh;overflow:hidden;}
   body.sync-page-open .app>.main>:not(#syncModal){display:none!important;}
   body.sync-page-open #syncModal.moverlay.open{position:static;inset:auto;display:flex;flex:1;min-height:0;width:100%;padding:0;background:var(--bg);z-index:auto;align-items:stretch;justify-content:flex-start;backdrop-filter:none;}
@@ -6808,7 +6808,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 
 
 /* 手机主导航复用现有操作胶囊的 58px 外框 / 48px 按钮。 */
-@media(max-width:1024px), (pointer:coarse){
+@media(max-width:900px), (pointer:coarse){
   body{--mobile-dock-bottom:calc(9px + env(safe-area-inset-bottom));padding-bottom:calc(80px + env(safe-area-inset-bottom) + var(--kb,0px));}
   /* 列表内容滚到悬浮导航下沿为止，手势区始终显示页面底色。 */
   body:not(.cal-open,.detail-open,.sb-open,.kb-open)::after{
@@ -7526,7 +7526,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 
 <div class="bb-sortsheet" id="heatFilterSheet" onclick="if(event.target===this)PV.closeHeatFilter(true)"></div>
 
-<!-- ===== 手机端底部栏（仅 ≤1024px 显示）===== -->
+<!-- ===== 手机端底部栏（仅 ≤900px 显示）===== -->
 <div class="bottombar" id="bottombar">
   <!-- 操作行：搜索 + 排序 + 添加 -->
   <div class="bb-actions">
@@ -9515,7 +9515,7 @@ window.PV = (function(){
       document.body.classList.add('pv-sheet-open');
       scrim.classList.add('open');
       requestAnimationFrame(() => {
-        if (window.matchMedia('(max-width:1024px), (pointer:coarse)').matches) {
+        if (window.matchMedia('(max-width:900px), (pointer:coarse)').matches) {
           const title = document.getElementById('pvDayRecordTitle');
           if (title) {
             const viewportHeight = window.innerHeight;
@@ -10472,7 +10472,7 @@ window.PV = (function(){
     if (document.getElementById('heatTools').classList.contains('more-open')) closeHeatMore();
     else setHeatMore(true);
   }
-  const heatMobileActions = matchMedia('(max-width: 1024px), (pointer: coarse)');
+  const heatMobileActions = matchMedia('(max-width: 900px), (pointer: coarse)');
   function placeHeatActions(){
     const tools = document.getElementById('heatTools');
     const more = document.getElementById('heatMore');
@@ -11503,9 +11503,9 @@ let curMode='light';
 function prefersDark(){return !!(window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches);}
 
 // 当前是不是手机版式（底栏 + 抽屉侧栏）。这串条件必须和样式表里那六处
-// 「(max-width: 1024px), (pointer: coarse)」一字不差，否则 CSS 已经切到底栏、
+// 「(max-width: 900px), (pointer: coarse)」一字不差，否则 CSS 已经切到底栏、
 // JS 还以为是电脑（点完分类不关抽屉、滚动不归零、键盘避让不生效）。
-const MOBILE_LAYOUT_MQ='(max-width: 1024px), (pointer: coarse)';
+const MOBILE_LAYOUT_MQ='(max-width: 900px), (pointer: coarse)';
 function isMobileLayout(){return !!(window.matchMedia&&window.matchMedia(MOBILE_LAYOUT_MQ).matches);}
 function getMode(){
   let m=null;try{m=localStorage.getItem(MODE_KEY);}catch(e){}
@@ -12776,7 +12776,7 @@ async function toggleCloudSync(){
   }
 }
 
-const syncDesktopMedia=window.matchMedia('(min-width:1025px) and (pointer:fine)');
+const syncDesktopMedia=window.matchMedia('(width > 900px) and (pointer:fine)');
 const syncHomeMarker=document.createComment('sync panel home');
 document.getElementById('syncModal').before(syncHomeMarker);
 function syncCfgPresentation(){
@@ -13187,7 +13187,7 @@ function mediaMonthGroups(items,sort){
   }));
 }
 
-const desktopBookLayout=matchMedia('(min-width:1025px) and (pointer:fine)');
+const desktopBookLayout=matchMedia('(width > 900px) and (pointer:fine)');
 desktopBookLayout.addEventListener('change',()=>{if(curCat==='book')render();});
 
 function renderDesktopBooks(items,sort){
@@ -14789,7 +14789,7 @@ const ICON_ADD_PERSON=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 // 画法跟全站其它图标同一套（24 视框、描边 2、圆头收尾）
 const ICON_EDIT_DOC=`<svg class="app-icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-edit"/></svg>`;
 
-const desktopChapterLayout=window.matchMedia('(min-width: 1025px) and (pointer: fine)');
+const desktopChapterLayout=window.matchMedia('(width > 900px) and (pointer: fine)');
 let desktopChapterIndex=null, desktopChapterForm=null;
 const desktopOpenSections=new Set();
 desktopChapterLayout.addEventListener('change',()=>{
@@ -16188,7 +16188,7 @@ function renderStats(){
   },{passive:true});
 }
 // All desktop sidebar groups share a top-anchored, interruptible disclosure.
-const sidebarDisclosureMedia=matchMedia('(min-width:1025px) and (pointer:fine)');
+const sidebarDisclosureMedia=matchMedia('(width > 900px) and (pointer:fine)');
 const sidebarScrollArea=document.querySelector('#appSidebar .sidebar-scroll');
 const sidebarScrollReserve=document.createElement('div');
 sidebarScrollReserve.className='sidebar-scroll-reserve';
@@ -18581,7 +18581,7 @@ function renderCalLegend(){
   const ind=document.getElementById('calFilterInd');
   if(ind)ind.style.display=calHiddenCats.size?'block':'none';
 }
-const calFloatingActions=matchMedia('(max-width:1024px), (pointer:coarse)');
+const calFloatingActions=matchMedia('(max-width:900px), (pointer:coarse)');
 function setCalMore(open){
   document.getElementById('calTools').classList.toggle('more-open',open);
   document.getElementById('calMore').inert=!open;
@@ -20122,7 +20122,7 @@ function filterDesktopMonthNotes(list){
   const tags=desktopNoteIndexStateForSub().tags;
   return list.filter(note=>[...tags].every(tag=>(note.tags||[]).includes(tag)));
 }
-function isDesktopNoteIndex(){return window.matchMedia('(min-width:1025px) and (pointer:fine)').matches&&noteUsesRecordDates(curNoteSub);}
+function isDesktopNoteIndex(){return window.matchMedia('(width > 900px) and (pointer:fine)').matches&&noteUsesRecordDates(curNoteSub);}
 function desktopNoteMonthGroups(groups,months){
   return renderNoteYearGroups(groups,months,yearMonths=>desktopNoteMonthRows(groups,yearMonths))||'<p class="empty-hint">没有匹配的记录</p>';
 }
@@ -20157,7 +20157,7 @@ function renderNotes(){
   resetDesktopNoteMonthPane();
   renderNotesContent();
   syncDesktopNoteTagFilter();
-  const split=window.matchMedia('(min-width:1025px) and (pointer:fine)').matches&&
+  const split=window.matchMedia('(width > 900px) and (pointer:fine)').matches&&
     noteUsesRecordDates(curNoteSub)&&!!curNoteMonth;
   if(!split)return;
   const groups=groupNotesByMonth(filteredNotes());
@@ -20171,7 +20171,7 @@ function renderNotes(){
   document.body.classList.add('note-month-split');
   if(wasSplit)content.scrollTop=oldScroll;
 }
-window.matchMedia('(min-width:1025px) and (pointer:fine)').addEventListener('change',()=>{if(isNoteMode())renderNotes();});
+window.matchMedia('(width > 900px) and (pointer:fine)').addEventListener('change',()=>{if(isNoteMode())renderNotes();});
 function renderNotesContent(){
   if(curNoteSub==='收集'||curNoteSub==='日记')document.body.dataset.noteFont='zh';
   else delete document.body.dataset.noteFont;
@@ -23280,7 +23280,7 @@ document.addEventListener('touchstart', function(){}, {passive:true});
 (function(){
   const viewport=document.querySelector('.main>.content');
   const list=document.getElementById('nlist');
-  const desktop=window.matchMedia('(min-width:1025px) and (pointer:fine)');
+  const desktop=window.matchMedia('(width > 900px) and (pointer:fine)');
   let frame=0;
   function update(){
     frame=0;
