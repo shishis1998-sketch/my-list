@@ -3424,7 +3424,7 @@ mark.shl{
   .desktop-chapter-reader:has(>.tl-pts>:first-child){border-block-start:1px solid var(--border-soft);}
   .desktop-chapter-single>.desktop-chapter-reader{margin-inline:var(--sp-12);padding-inline:0;}
   .desktop-chapter-form{
-    display:block;padding-inline-start:calc(16px + var(--sp-8));
+    padding-inline:calc(16px + var(--sp-8)) 13px;
   }
   .desktop-chapter-controls{display:flex;align-items:center;gap:var(--sp-8);flex-shrink:0;}
   .desktop-chapter-controls .desktop-chapter-commit{display:none;}
@@ -3436,7 +3436,6 @@ mark.shl{
     font-size:calc(15px * var(--fs-scale));font-weight:400;
   }
   .desktop-chapter-form .chapter-whole-text:focus{outline:none;}
-  .desktop-chapter-form:focus-within::before{background:var(--accent);}
   .dt-body{width:100%;--dt-padt:var(--desktop-detail-top-inset);--dt-padx:var(--sp-14);}
   /* 顶部留白放在滚动视口之外，书名卡和正文一起滚动。 */
   .detail-view.open:has(.dt-top-book){border-block-start:var(--desktop-detail-top-inset) solid transparent;}
@@ -14889,7 +14888,7 @@ function editDesktopChapter(idx){
   const title=nl<0?raw:raw.slice(0,nl);
   const content=nl<0?'':raw.slice(nl+1);
   const form=document.createElement('form');
-  form.className='tl-pts desktop-chapter-form';
+  form.className='desktop-chapter-form';
   form.innerHTML=chapterEditorFields(title,content,false);
   desktopChapterForm=form;
   reader.replaceChildren(form);
