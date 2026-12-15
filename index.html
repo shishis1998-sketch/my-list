@@ -6601,19 +6601,6 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 }
 @media(prefers-reduced-motion:reduce){.vhdr>.bb-actions.note-floating-actions>.bb-sbox,.vhdr>.bb-actions.note-floating-actions>.bb-sortbtn{transition:none!important;}}
 
-/* 备忘悬浮操作组件与底部导航共用手势显隐状态。 */
-@media(max-width:1024px), (pointer:coarse){
- body.notes-mode:has(#nlist[data-memo-view]) .content>.vhdr>.bb-actions.note-floating-actions{
-  transition:transform .25s ease,opacity .25s ease;
- }
- body.notes-mode.tabs-hidden:not(.kb-open):not(.vv-track):has(#nlist[data-memo-view]) .content>.vhdr>.bb-actions.note-floating-actions:not(.note-search-open){
-  transform:translateY(calc(150px + env(safe-area-inset-bottom)));opacity:0;
- }
-}
-@media(prefers-reduced-motion:reduce){
- body.notes-mode:has(#nlist[data-memo-view]) .content>.vhdr>.bb-actions.note-floating-actions{transition:none;}
-}
-
 /* 搜索共用外层胶囊描边，输入框自身不再画第二圈。 */
 @media(max-width:1024px), (pointer:coarse){
  body.notes-mode .content>.vhdr>.bb-actions.note-floating-actions.note-search-open{
@@ -6783,12 +6770,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   }
   .dt-fab,#pvEditFab,.vhdr>.bb-actions:not(.note-floating-actions) .bb-addbtn{bottom:calc(14px + env(safe-area-inset-bottom));}
   /* 扩展工具需要横向空间；收起导航后原按钮及弹层继续沿用原交互。 */
-  /* 滚动收起时把导航及其阴影一并移到手势区下方。 */
-  body.tabs-hidden:not(.kb-open):not(.vv-track) #bottombar{
-    transform:translateY(calc(100% + var(--mobile-dock-bottom) + 6px));
-    pointer-events:none;
-  }
-  #bottombar{transition:transform .12s ease,opacity .24s ease,visibility .24s;}
+  #bottombar{transition:opacity .24s ease,visibility .24s;}
   body:has(.media-tools.more-open,.note-floating-actions.note-more-open) #bottombar{opacity:0;visibility:hidden;pointer-events:none;}
   body:has(.media-tools.search-open,.note-floating-actions.note-search-open) #bottombar{visibility:hidden;pointer-events:none;transition:none;}
   @media(prefers-reduced-motion:reduce){#bottombar{transition:none;}}
@@ -20095,7 +20077,7 @@ function renderNotesContent(){
   document.getElementById('vtitle').textContent=curNoteSub;
   let L=filteredNotes();
   const monthMode=noteUsesRecordDates(curNoteSub);
-  if(monthMode)document.body.classList.remove('tabs-hidden');
+  if(monthMode||curNoteSub==='备忘')document.body.classList.remove('tabs-hidden');
   const groups=monthMode?groupNotesByMonth(L):{};
   const months=Object.keys(groups).sort((a,b)=>curSort==='n-date-asc'?a.localeCompare(b):b.localeCompare(a));
   // 数据变化后若当前月份已经没有记录，自动退回月份总览。
@@ -23007,7 +22989,7 @@ document.addEventListener('touchstart', function(){}, {passive:true});
   // 只监听正文区域，分类栏横滑、底部操作、弹窗和其他页面不参与。
   let noteTouch=null;
   function noteGestureEnabled(){
-    return isMobileLayout()&&isNoteMode()&&!noteUsesRecordDates(curNoteSub)&&
+    return isMobileLayout()&&isNoteMode()&&curNoteSub!=='备忘'&&!noteUsesRecordDates(curNoteSub)&&
       !['cal-open','detail-open','sb-open','modal-open','kb-open'].some(c=>document.body.classList.contains(c));
   }
   document.addEventListener('touchstart',e=>{
