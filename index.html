@@ -3424,18 +3424,19 @@ mark.shl{
   .desktop-chapter-reader:has(>.tl-pts>:first-child){border-block-start:1px solid var(--border-soft);}
   .desktop-chapter-single>.desktop-chapter-reader{margin-inline:var(--sp-12);padding-inline:0;}
   .desktop-chapter-form{
-    display:flex;flex-direction:column;gap:var(--sp-12);
-    padding:var(--sp-14);background:var(--bg);border:1px solid var(--border);border-radius:var(--rlg);
+    display:block;padding-inline-start:calc(16px + var(--sp-8));
   }
   .desktop-chapter-controls{display:flex;align-items:center;gap:var(--sp-8);flex-shrink:0;}
   .desktop-chapter-controls .desktop-chapter-commit{display:none;}
   :is(.desktop-chapter-section,.tl-chapter-single):has(>.desktop-chapter-reader>.desktop-chapter-form) > :is(.desktop-chapter-heading,.tl-head) .desktop-chapter-commit{display:flex;}
   .desktop-chapter-controls .desktop-chapter-save{background:var(--accent);color:var(--on-accent);border-radius:8px;}
   .desktop-chapter-form .chapter-whole-text{
-    flex:0 0 auto;
-    height:clamp(150px,42dvh,600px);min-height:0;overflow:auto;
-    font-size:var(--fs-body);
+    display:block;field-sizing:content;min-height:0;
+    padding:var(--sp-2);border:0;border-radius:0;background:transparent;
+    font-size:calc(15px * var(--fs-scale));font-weight:400;
   }
+  .desktop-chapter-form .chapter-whole-text:focus{outline:none;}
+  .desktop-chapter-form:focus-within::before{background:var(--accent);}
   .dt-body{width:100%;--dt-padt:var(--desktop-detail-top-inset);--dt-padx:var(--sp-14);}
   /* 顶部留白放在滚动视口之外，书名卡和正文一起滚动。 */
   .detail-view.open:has(.dt-top-book){border-block-start:var(--desktop-detail-top-inset) solid transparent;}
@@ -14888,7 +14889,7 @@ function editDesktopChapter(idx){
   const title=nl<0?raw:raw.slice(0,nl);
   const content=nl<0?'':raw.slice(nl+1);
   const form=document.createElement('form');
-  form.className='desktop-chapter-form';
+  form.className='tl-pts desktop-chapter-form';
   form.innerHTML=chapterEditorFields(title,content,false);
   desktopChapterForm=form;
   reader.replaceChildren(form);
@@ -14926,12 +14927,17 @@ function editDesktopChapter(idx){
   if(anchor){
     const offset=chapterEditOffset(ta.value,anchor.index,anchor.visibleOffset);
     ta.setSelectionRange(offset,offset);
-    const formTop=form.getBoundingClientRect().top;
-    const editorViewTop=viewTop+heading.getBoundingClientRect().height;
-    if(formTop<editorViewTop){
-      pane.scrollTop+=formTop-editorViewTop;
+    const {rects,paddingTop}=measureChapterText(ta,offset,offset+1);
+    const line=rects[0];
+    if(line){
+      const textTop=ta.getBoundingClientRect().top+paddingTop;
+      const lineTop=textTop+line.top;
+      const visibleTop=Math.max(viewTop,heading.getBoundingClientRect().bottom);
+      const visibleBottom=viewTop+pane.clientHeight;
+      if(lineTop<visibleTop||textTop+line.bottom>visibleBottom){
+        pane.scrollTop+=lineTop-visibleTop;
+      }
     }
-    scrollChapterEditorToCaret(ta,offset);
   }
 }
 function openDetailChapter(idx){
