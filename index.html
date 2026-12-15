@@ -1736,6 +1736,7 @@ body.cal-open .content{display:none!important;}
 .cal-grabrow:active{cursor:grabbing;}
 .cal-grabrow:focus-visible{outline:2px solid var(--accent-mid);outline-offset:-2px;border-radius:var(--r);}
 .cal-grab-bar{width:36px;height:5px;border-radius:3px;background:var(--border);transition:background .15s,width .15s;}
+#calViewCalendar[data-record-pane="calendar"] #calGrabRow .cal-grab-bar{width:100%;height:2px;border-radius:1px;}
 .cal-grabrow.cal-grab-on .cal-grab-bar{background:var(--accent-mid);}   /* 收起状态：把手变墨绿，作状态提示 */
 @media (prefers-reduced-motion:reduce){.cal-gridclip.cal-animating{transition:none;}}
 .cal-day{background:transparent;min-height:42px;padding:3px var(--sp-2) 1px;cursor:pointer;display:flex;flex-direction:column;align-items:center;position:relative;overflow:hidden;border-radius:var(--r);transition:background .15s,box-shadow .15s;}
@@ -1758,6 +1759,8 @@ body.cal-open .content{display:none!important;}
 .cal-card-date{font-size:var(--fs-headline);font-weight:700;color:var(--accent);
   letter-spacing:.02em;white-space:nowrap;}
 .cal-card-toggle{background:none;border:0;padding:0;text-align:left;font-family:inherit;cursor:pointer;}
+#calDetailTitle{font-size:var(--fs-caption);color:var(--text-muted);}
+#calDetailTitle .cal-card-chevron{color:inherit;}
 .cal-card-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .cal-day-card .cal-card-toggle{display:flex;align-items:center;min-width:0;
   gap:calc(var(--sp-20) - var(--cal-timeline-marker-size));}
@@ -3615,13 +3618,20 @@ mark.shl{
     padding-top:calc(var(--sp-14) + env(safe-area-inset-top));
     border-top:0;
   }
-  /* 网格留在吸顶面板内，和下方日期条目共用一圈卡片边框。 */
+  /* 月份、网格和日期条目共用卡片外框，月份与网格仍一起吸顶。 */
+  #calViewCalendar[data-record-pane="calendar"] .cal-hdr{
+    background:var(--surface);margin:calc(var(--sp-6) + env(safe-area-inset-top)) var(--sp-14) 0;
+    padding-top:var(--sp-8);border:1px solid var(--border);border-bottom:0;
+    border-radius:var(--rxl) var(--rxl) 0 0;
+  }
   #calViewCalendar[data-record-pane="calendar"] .cal-scroll{
-    margin-inline:var(--sp-14);border:1px solid var(--border);border-radius:var(--rxl);
+    margin-inline:var(--sp-14);border:1px solid var(--border);border-top:0;
+    border-radius:0 0 var(--rxl) var(--rxl);
   }
   #calViewCalendar[data-record-pane="calendar"]:has(#calDayCard:not([hidden])) .cal-scroll{
-    margin-bottom:0;border-bottom:0;border-radius:var(--rxl) var(--rxl) 0 0;
+    margin-bottom:0;border-bottom:0;border-radius:0;
   }
+  body #calViewCalendar .cw-card{margin-inline:var(--sp-14);border-radius:var(--rxl);}
   #calViewCalendar[data-record-pane="calendar"] #calDayCard{
     margin-inline:var(--sp-14);border:1px solid var(--border);border-top:0;
     border-radius:0 0 var(--rxl) var(--rxl);
