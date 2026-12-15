@@ -1803,13 +1803,15 @@ body.cal-open .content{display:none!important;}
 /* 整行右移半列减一个行缩进：记录名的左缘正好压在第一列（周一）日期的中心线上，
    节点仍在那一列里（圆心偏左 14）。右边留同样大的 margin，右侧时间文字到描边的
    距离与左边的节点到描边相等——代价是文字末端不再与末列右缘齐平（差半列减 20）。 */
-.cal-tl-row{position:relative;display:flex;align-items:flex-start;gap:var(--sp-10);margin-left:calc((100% - 12px) / 14 - 20px);margin-right:calc((100% - 12px) / 14 - 20px);padding:var(--sp-8) 0 var(--sp-8) var(--sp-20);cursor:pointer;border-radius:var(--rsm);transition:background .15s;}
+.cal-tl-row{
+  --cal-tl-marker-center:calc(var(--sp-8) + var(--fs-body) * var(--lh-normal) / 2);
+  position:relative;display:flex;align-items:flex-start;gap:var(--sp-10);margin-left:calc((100% - 12px) / 14 - 20px);margin-right:calc((100% - 12px) / 14 - 20px);padding:var(--sp-8) 0 var(--sp-8) var(--sp-20);cursor:pointer;border-radius:var(--rsm);transition:background .15s;}
 /* 圆点/竖线锚定在「第一行文字」的中心（上内边距 + 半行高），而非整行中点，长事件名换行时圆点仍停在第一行 */
 .cal-tl-row::before{content:"";position:absolute;left:calc(var(--cal-timeline-marker-size) / 2 - 1px);top:0;bottom:0;width:2px;background:var(--border);}   /* 竖线 */
-.cal-tl-row:first-child::before{top:calc(var(--sp-8) + 10px);}                     /* 首行：从第一行圆点处向下 */
-.cal-tl-row:last-child::before{bottom:auto;height:calc(var(--sp-8) + 10px);}       /* 末行：从顶到第一行圆点处 */
+.cal-tl-row:first-child::before{top:var(--cal-tl-marker-center);}                     /* 首行：从第一行圆点处向下 */
+.cal-tl-row:last-child::before{bottom:auto;height:var(--cal-tl-marker-center);}       /* 末行：从顶到第一行圆点处 */
 .cal-tl-row:only-child::before{display:none;}
-.cal-tl-dot{position:absolute;left:0;top:calc(var(--sp-8) + 10px);transform:translateY(-50%);width:var(--cal-timeline-marker-size);height:var(--cal-timeline-marker-size);border-radius:50%;box-sizing:border-box;
+.cal-tl-dot{position:absolute;left:0;top:var(--cal-tl-marker-center);transform:translateY(-50%);width:var(--cal-timeline-marker-size);height:var(--cal-timeline-marker-size);border-radius:50%;box-sizing:border-box;
   background:var(--surface);border:2px solid var(--accent-mid);z-index:1;}
 .food-drag-handle{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
 .food-drag-handle::after{content:"";position:absolute;inset:-10px;border-radius:50%;}
