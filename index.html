@@ -3696,6 +3696,9 @@ body.cal-view-period .cal-viewbar .cal-period-toggle{display:flex;}
 @media(hover:hover) and (pointer:fine){
   #calRecordSwitch .cvt:not(.on):hover{color:var(--text-primary);}
 }
+#calViewCalendar[data-record-pane="food"] #calFilterBtn,
+body:has(#calViewCalendar[data-record-pane="food"]) #calFloatingFilterBtn{display:none;}
+body:has(#calViewCalendar[data-record-pane="food"]) #calTools.more-open #calMore{max-width:44px;}
 #calViewCalendar[data-record-pane="food"] #calDayCard,
 #calViewCalendar[data-record-pane="calendar"] #calFoodCard{display:none;}
 #calViewCalendar[data-record-pane="food"] #calRecordSwitch .cvt-thumb{transform:translateX(100%);}
@@ -7221,8 +7224,8 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
           </button>
           <div class="cal-vtoggle" id="calRecordSwitch" data-hover="off" role="group" aria-label="记录视图">
             <span class="cvt-thumb" aria-hidden="true"></span>
-            <button type="button" class="cvt on" data-pane="calendar" aria-pressed="true" aria-controls="calDayCard" onclick="setCalRecordPane('calendar')">日历</button>
-            <button type="button" class="cvt" data-pane="food" aria-pressed="false" aria-controls="calFoodCard" onclick="setCalRecordPane('food')">食记</button>
+            <button type="button" class="cvt on" data-pane="calendar" aria-pressed="true" aria-controls="calDayCard" onclick="setCalRecordPane('calendar');renderCal();renderWeekCard()">日历</button>
+            <button type="button" class="cvt" data-pane="food" aria-pressed="false" aria-controls="calFoodCard" onclick="setCalRecordPane('food');renderCal();renderWeekCard()">食记</button>
           </div>
           <button type="button" class="cal-navbtn cal-todaybtn" onclick="calJumpToToday(this)" aria-label="回到今天" title="回到今天">今</button>
           <button class="cal-navbtn cal-searchbtn" id="calSearchBtn" aria-haspopup="dialog" aria-controls="calSearchDrawer" onclick="toggleCalSearch()" aria-label="搜索">
@@ -18293,6 +18296,7 @@ function openFoodEntry(id){
 }
 function refreshFoodCalendar(){
   renderCal();renderCalFoodCard();
+  if(isCalFoodPane())renderWeekCard(true);
 }
 
 // ── Calendar ─────────────────────────────────────────────────────
@@ -18820,6 +18824,9 @@ function appendCalSearchHits(box,hits,onPick,query){
     box.appendChild(card);
   });
 }
+function isCalFoodPane(){
+  return document.getElementById('calViewCalendar').dataset.recordPane==='food';
+}
 function setCalRecordPane(pane){
   document.getElementById('calViewCalendar').dataset.recordPane=pane;
   document.querySelectorAll('#calRecordSwitch button').forEach(button=>{
@@ -18835,7 +18842,8 @@ function jumpCalSearch(dateStr,query=document.getElementById('calSearchInput')?.
   calYear=parseInt(y);calMonth=parseInt(mo)-1;
   closeCalSearch();
   setCalRecordPane(isFood?'food':'calendar');
-  if(isFood&&calFoodFilter==='history')calFoodFilter='current';
+  if(isFood)calFoodFilter='all';
+  else calDayFilter='all';
   openCalDay(dateStr);
   setCalCardExpanded(document.getElementById(isFood?'calFoodTitle':'calDetailTitle'),true);
   if(isFood){
@@ -19062,15 +19070,16 @@ function renderCal(){
   // 周一开始: 把 getDay() (0=周日..6=周六) 转成 (0=周一..6=周日)
   const startWeekday=(firstDay.getDay()+6)%7;
 
-  // 收集当月网格里的所有日历项（媒体 + 日期笔记）
+  // 食记分段只显示有食记的日期；日历分段继续显示分类标记。
+  const foodPane=isCalFoodPane();
   const items=[];
-  const mediaOn=calCatVisible('media');
+  const mediaOn=!foodPane&&calCatVisible('media');
   if(mediaOn)data.forEach(item=>{
     if(!/^\d{4}-\d{2}-\d{2}$/.test(item.watchDate||''))return;
     items.push({date:item.watchDate,uid:'',title:item.name||'(未命名)',color:getCat(item.type).color,isCal:false});
   });
   const _noteCalRe=/^(\d{4})\/(\d{2})\/(\d{2})$/;
-  calendarNotes().forEach(note=>{
+  if(!foodPane)calendarNotes().forEach(note=>{
     const m=note.title&&note.title.match(_noteCalRe);
     if(!m)return;
     if(!calRecVisible({_isNote:true,subCat:note.subCat}))return;   // 按图例筛选
@@ -19366,7 +19375,7 @@ function calCurTail(r){
 const CW_OPEN_KEY='my_list_cal_week_open';
 const CW_WK=['一','二','三','四','五','六','日'];
 let calWeekOpen=localStorage.getItem(CW_OPEN_KEY)==='1';
-let cwShownWeek='';                     // 已经画出来的那一周（周一那天），周没变就不重画
+let cwShownView='';                     // 已渲染的周和记录视图。
 // 摆块得按像素量宽度，可这张卡有好几种「画得出、量不到」的时候：经期/标签视图把整列
 // 日历隐了（#calViewCalendar 挂 display:none）、搜索态把卡片藏了、卡片自己收起着。
 // 那时 clientWidth 是 0，只能先撂下（见 layoutWeekPills 里的 if(!W)）——撂下就记在这儿，
@@ -19414,6 +19423,9 @@ function calWeekRecs(ds){
 // ② 同一本日历里连着两天的两次同名事（两次「理发」就是两次），也被并成一条。
 // 没有 UID 的老数据仍按名字并，但把颜色一起写进 key——颜色不同的本来就不是同一件事。
 function calWeekGroups(days){
+  if(isCalFoodPane())return days.flatMap(date=>foodNotes(date.replace(/-/g,'/')).map(note=>({
+    name:calNoteTitle(note),dates:[date],rec:toCalNoteRec(note)
+  })));
   const map=new Map();
   days.forEach(ds=>calWeekRecs(ds).forEach(r=>{
     const name=r._isNote?calNoteTitle(r):r.name;
@@ -19431,8 +19443,9 @@ function renderWeekCard(force){
   const card=document.getElementById('calWeekCard');
   if(!card)return;
   const days=calWeekDays();
-  if(!force&&days[0]===cwShownWeek&&card.firstChild)return;
-  cwShownWeek=days[0];
+  const viewKey=days[0]+(isCalFoodPane()?'/food':'/calendar');
+  if(!force&&viewKey===cwShownView&&card.firstChild)return;
+  cwShownView=viewKey;
   const today=calToday();
   const cols=days.map(ds=>{const dt=new Date(ds+'T00:00:00');
     return `<div class="cw-gh${ds===today?' today':''}"><span class="w">${CW_WK[(dt.getDay()+6)%7]}</span>`+
@@ -19478,7 +19491,7 @@ function layoutWeekPills(days){
     const el=document.createElement('div');
     el.className='cw-p'+(isSpan?' cw-span':'');
     // 高度不写死：交给 CSS 按一行/两行自己长（top 等量完再补，见下）
-    const pillBg=calHexA(g.color,.44);
+    const pillBg=g.rec.calendarId==='food'?'var(--accent-light)':calHexA(g.color,.44);
     el.style.cssText=`left:${left}px;width:${w}px`+
       // 普通日历继续使用各分类的 44% 淡色，保留一眼区分不同记录类型的能力。
       `;background:${pillBg}`;
