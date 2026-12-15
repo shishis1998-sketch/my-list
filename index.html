@@ -3310,9 +3310,9 @@ mark.shl{
 @media(width > 900px) and (pointer:fine){
   .twrap{border:none;border-radius:var(--rlg);box-shadow:var(--pop-sm);background:var(--surface);}
   body.detail-open .main{
-    /* 书影列表列宽跟随五个状态胶囊的文字大小。 */
-    --desktop-media-list-width:calc(136px + 12 * var(--fs-caption));
     --desktop-media-detail-gutter:var(--sp-14);
+    /* 列表保留左侧留白，右侧留白由详情栏提供。 */
+    --desktop-media-list-width:calc(136px + 12 * var(--fs-caption) - var(--desktop-media-detail-gutter));
     display:grid;grid-template-columns:var(--desktop-media-list-width) minmax(0, 1fr);
     grid-template-rows:var(--sidebar-header-height) minmax(0, 1fr);height:100dvh;
   }
@@ -3324,7 +3324,8 @@ mark.shl{
   }
   body.detail-open .main>.content{
     display:block!important;grid-area:2 / 1;min-width:0;min-height:0;overflow-y:auto;
-    padding:var(--desktop-media-detail-gutter);
+    padding:var(--desktop-media-detail-gutter);padding-inline-end:0;
+    scrollbar-gutter:stable;
   }
   body.detail-open .content>.sbar{display:none;}
   body.detail-open .main>.content>.vhdr{display:flex;flex-wrap:wrap;}
@@ -3339,7 +3340,7 @@ mark.shl{
   body.detail-open .content .mrow[aria-current="true"] .cname{color:var(--accent);}
   .detail-view.open{
     grid-area:2 / 2;min-width:0;min-height:0;overflow-y:auto;
-    scrollbar-gutter:stable both-edges;
+    scrollbar-gutter:stable;
   }
   .dt-top-book{position:relative;}
   /* 时间线滑出可见区时，遮住卡片的两个上角并画出上沿描边。 */
@@ -3439,7 +3440,7 @@ mark.shl{
     font-size:calc(15px * var(--fs-scale));font-weight:400;
   }
   .desktop-chapter-form .chapter-whole-text:focus{outline:none;}
-  .dt-body{width:100%;--dt-padt:var(--desktop-detail-top-inset);--dt-padx:var(--sp-14);}
+  .dt-body{width:100%;--dt-padt:var(--desktop-detail-top-inset);--dt-padx:var(--desktop-media-detail-gutter);}
   /* 顶部留白放在滚动视口之外，书名卡和正文一起滚动。 */
   .detail-view.open:has(.dt-top-book){border-block-start:var(--desktop-detail-top-inset) solid transparent;}
   .dt-body:has(>.dt-top-book){--dt-padt:0px;}
