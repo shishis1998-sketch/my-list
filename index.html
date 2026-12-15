@@ -1702,7 +1702,7 @@ body.cal-open .content{display:none!important;}
 /* 行高钉死 36（含 1px 分隔线），星期名靠 align-items 居中——上下留白由浏览器均分，
    字号以后再改也不会一边宽一边窄。column-gap 与日期网格同为 2px，两行的列心才重合。 */
 .cal-weekrow{display:grid;grid-template-columns:repeat(7,1fr);column-gap:var(--sp-2);height:36px;align-items:center;padding:0;background:var(--surface);border-bottom:1px solid var(--border);}
-#calViewCalendar[data-record-pane="calendar"] .cal-weekrow{height:30px;border-bottom:0;}
+#calViewCalendar .cal-weekrow{height:30px;border-bottom:0;}
 .cal-weekcell{text-align:center;font-size:var(--fs-foot);font-weight:600;color:var(--text-secondary);letter-spacing:.18em;}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--sp-2);padding-top:var(--sp-4);grid-auto-rows:minmax(42px,auto);}
 /* —— 拖动把手收起：网格裁剪容器 + 底部把手 —— */
@@ -1737,7 +1737,7 @@ body.cal-open .content{display:none!important;}
 .cal-grabrow:active{cursor:grabbing;}
 .cal-grabrow:focus-visible{outline:2px solid var(--accent-mid);outline-offset:-2px;border-radius:var(--r);}
 .cal-grab-bar{width:36px;height:5px;border-radius:3px;background:var(--border);transition:background .15s,width .15s;}
-#calViewCalendar[data-record-pane="calendar"] #calGrabRow .cal-grab-bar{
+#calViewCalendar #calGrabRow .cal-grab-bar{
   width:calc(100% - 2 * var(--sp-24));height:1px;border-radius:0;
   background:var(--border);transform:scaleY(.5);
 }
@@ -1763,8 +1763,8 @@ body.cal-open .content{display:none!important;}
 .cal-card-date{font-size:var(--fs-headline);font-weight:700;color:var(--accent);
   letter-spacing:.02em;white-space:nowrap;}
 .cal-card-toggle{background:none;border:0;padding:0;text-align:left;font-family:inherit;cursor:pointer;}
-#calDetailTitle{font-size:var(--fs-caption);font-weight:400;color:var(--text-muted);}
-#calDetailTitle .cal-card-chevron{color:inherit;}
+:is(#calDetailTitle,#calFoodTitle){font-size:var(--fs-caption);font-weight:400;color:var(--text-muted);}
+:is(#calDetailTitle,#calFoodTitle) .cal-card-chevron{color:inherit;}
 .cal-card-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .cal-day-card .cal-card-toggle{display:flex;align-items:center;min-width:0;
   gap:calc(var(--sp-20) - var(--cal-timeline-marker-size));}
@@ -3623,20 +3623,21 @@ mark.shl{
     border-top:0;
   }
   /* 月份、网格和日期条目共用卡片外框，月份与网格仍一起吸顶。 */
-  #calViewCalendar[data-record-pane="calendar"] .cal-hdr{
+  #calViewCalendar[data-record-pane] .cal-hdr{
     background:var(--surface);margin:calc(var(--sp-14) + env(safe-area-inset-top)) var(--sp-14) 0;
     padding-top:var(--sp-8);border:1px solid var(--border);border-bottom:0;
     border-radius:var(--rxl) var(--rxl) 0 0;
   }
-  #calViewCalendar[data-record-pane="calendar"] .cal-scroll{
+  #calViewCalendar[data-record-pane] .cal-scroll{
     margin-inline:var(--sp-14);border:1px solid var(--border);border-top:0;
     border-radius:0 0 var(--rxl) var(--rxl);
   }
-  #calViewCalendar[data-record-pane="calendar"]:has(#calDayCard:not([hidden])) .cal-scroll{
+  #calViewCalendar[data-record-pane="calendar"]:has(#calDayCard:not([hidden])) .cal-scroll,
+  #calViewCalendar[data-record-pane="food"]:has(#calFoodCard:not([hidden])) .cal-scroll{
     margin-bottom:0;border-bottom:0;border-radius:0;
   }
   body #calViewCalendar .cw-card{margin-inline:var(--sp-14);border-radius:var(--rxl);}
-  #calViewCalendar[data-record-pane="calendar"] #calDayCard{
+  #calViewCalendar :is(#calDayCard,#calFoodCard){
     margin-inline:var(--sp-14);border:1px solid var(--border);border-top:0;
     border-radius:0 0 var(--rxl) var(--rxl);
   }
