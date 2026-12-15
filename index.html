@@ -6475,12 +6475,9 @@ body.kb-open .search-drawer .media-search-box{margin-bottom:var(--sp-8);}
  #heatMore .hm-filter-btn{width:44px;}
  #heatMore .hm-filter-btn svg{display:block;width:20px;height:20px;}
  #heatMore .hm-filter-label{display:none;}
- #heatTools.more-open #heatMore,#calTools.more-open #calMore{max-width:44px;}
+ #heatTools.more-open #heatMore{max-width:44px;}
  body.cal-open #calViewCalendar .cal-nav :is(.cal-filterbtn,.cal-searchbtn,.cal-todaybtn){display:none;}
- #calTools{gap:4px;}
- #calTools:not(.more-open) #calMore{margin-right:-4px;}
- #calTools>button{width:var(--cal-tool-width);}
- #calTools>.cal-todaybtn{font-size:var(--fs-caption);}
+ #calMore>.cal-todaybtn{font-size:var(--fs-caption);}
  #calTools .cal-filterpop{top:auto;bottom:calc(100% + var(--sp-8));right:0;
    max-height:calc(100dvh - 150px);overflow-y:auto;}
  #calTools .cal-filterpop button{width:100%;height:auto;min-height:44px;display:flex;padding:var(--sp-8);border-radius:var(--r);}
@@ -6791,10 +6788,6 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     --bb-tab-width:clamp(40px,calc((100vw - 148px) / 4),60px);
     flex:0 0 var(--bb-tab-width);width:var(--bb-tab-width);height:48px;
     padding:0;gap:2px;border-radius:999px;font-size:10px;line-height:12px;color:var(--text-secondary);
-  }
-  body.cal-open:not(.cal-view-period,.cal-view-heat,.sb-open,.detail-open){--cal-tool-width:clamp(40px,11vw,48px);}
-  body.cal-open:not(.cal-view-period,.cal-view-heat,.sb-open,.detail-open) #bottombar .bb-tab{
-    --bb-tab-width:clamp(0px,calc((100vw - 52px - 3 * var(--cal-tool-width)) / 4),60px);
   }
   #bottombar .bb-tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   #bottombar .bb-tab.on{background:var(--accent-light);color:var(--accent);}
@@ -7479,10 +7472,10 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 
 <div class="media-tools" id="calTools" aria-label="日历操作">
   <div id="calMore" aria-label="日历更多操作" inert>
+    <button type="button" class="cal-todaybtn" onclick="calJumpToToday(this)" aria-label="回到今天" title="回到今天">今</button>
     <button type="button" class="cal-filter-btn" id="calFloatingFilterBtn" onclick="toggleCalFilter()" aria-label="筛选分类" aria-controls="calFilterPop" aria-expanded="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="17" x2="14" y2="17"/></svg></button>
   </div>
   <button type="button" id="calMoreToggle" onclick="toggleCalMore()" aria-controls="calMore" aria-expanded="false" aria-label="更多操作" title="更多操作"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
-  <button type="button" class="cal-todaybtn" onclick="calJumpToToday(this)" aria-label="回到今天" title="回到今天">今</button>
   <button type="button" class="media-add" aria-haspopup="dialog" aria-controls="calSearchDrawer" onclick="openCalSearch()" aria-label="搜索" title="搜索"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
 </div>
 
