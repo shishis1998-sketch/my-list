@@ -6342,9 +6342,11 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
 
 /* 手机书影：浮动更多菜单与日历同款添加按钮。 */
 .media-tools{display:none;}
-:is(#mediaMore,#heatMore,#calMore){display:flex;gap:4px;max-width:0;overflow:hidden;opacity:0;visibility:hidden;transition:max-width .2s ease,opacity .15s ease;}
-.media-tools.more-open :is(#mediaMore,#heatMore,#calMore){max-width:140px;opacity:1;visibility:visible;}
-.media-tools:not(.more-open) :is(#mediaMore,#heatMore,#calMore){margin-right:-8px;}
+:is(#mediaMore,#heatMore,#calMore){
+ display:flex;gap:4px;max-width:0;margin-right:-8px;overflow:hidden;opacity:0;visibility:hidden;
+ transition:max-width .24s ease,margin-right .24s ease,opacity .24s ease,visibility .24s;
+}
+.media-tools.more-open :is(#mediaMore,#heatMore,#calMore){max-width:92px;margin-right:0;opacity:1;visibility:visible;}
 .media-tools.search-open :is(#mediaMore,#heatMore,#calMore){display:none;}
 :is(#mediaMore,#heatMore,#calMore) button{flex:0 0 44px;}
 @media(prefers-reduced-motion:reduce){:is(#mediaMore,#heatMore,#calMore){transition:none;}}
@@ -6590,7 +6592,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
  .vhdr>.bb-actions.note-floating-actions:not(.note-search-open)>.bb-sbox,
  .vhdr>.bb-actions.note-floating-actions:not(.note-search-open)>.bb-sortbtn{
   flex:0 0 auto;min-width:0;max-width:0;width:44px;margin:0;overflow:hidden;opacity:0;visibility:hidden;
-  transition:max-width .2s ease,margin-right .2s ease,opacity .15s ease,visibility .2s;
+  transition:max-width .24s ease,margin-right .24s ease,opacity .24s ease,visibility .24s;
  }
  .vhdr>.bb-actions.note-floating-actions.note-more-open:not(.note-search-open)>.bb-sbox,
  .vhdr>.bb-actions.note-floating-actions.note-more-open:not(.note-search-open)>.bb-sortbtn{max-width:44px;margin-right:8px;opacity:1;visibility:visible;}
@@ -6780,7 +6782,10 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   }
   .dt-fab,#pvEditFab,.vhdr>.bb-actions:not(.note-floating-actions) .bb-addbtn{bottom:calc(14px + env(safe-area-inset-bottom));}
   /* 扩展工具需要横向空间；收起导航后原按钮及弹层继续沿用原交互。 */
-  body:has(.media-tools.more-open,.media-tools.search-open,.note-floating-actions.note-more-open,.note-floating-actions.note-search-open) #bottombar{visibility:hidden;pointer-events:none;}
+  #bottombar{transition:opacity .24s ease,visibility .24s;}
+  body:has(.media-tools.more-open,.note-floating-actions.note-more-open) #bottombar{opacity:0;visibility:hidden;pointer-events:none;}
+  body:has(.media-tools.search-open,.note-floating-actions.note-search-open) #bottombar{visibility:hidden;pointer-events:none;transition:none;}
+  @media(prefers-reduced-motion:reduce){#bottombar{transition:none;}}
   body.kb-open #bottombar{display:none;}
 }
 </style>
