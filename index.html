@@ -6761,7 +6761,9 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   }
   #bottombar>.bb-tabs{height:48px;max-height:48px;gap:0;}
   #bottombar .bb-tab{
-    flex:0 0 clamp(40px,12vw,48px);width:clamp(40px,12vw,48px);height:48px;
+    /* 为右侧操作栏、外框和两侧边距预留空间。 */
+    --bb-tab-width:clamp(40px,calc((100vw - 148px) / 4),60px);
+    flex:0 0 var(--bb-tab-width);width:var(--bb-tab-width);height:48px;
     padding:0;gap:2px;border-radius:999px;font-size:10px;line-height:12px;color:var(--text-secondary);
   }
   #bottombar .bb-tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
