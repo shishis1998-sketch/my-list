@@ -1737,6 +1737,7 @@ body.cal-open .content{display:none!important;}
 .cal-grabrow:active{cursor:grabbing;}
 .cal-grabrow:focus-visible{outline:2px solid var(--accent-mid);outline-offset:-2px;border-radius:var(--r);}
 .cal-grab-bar{width:36px;height:5px;border-radius:3px;background:var(--border);transition:background .15s,width .15s;}
+#calViewCalendar #calGrabRow{box-sizing:border-box;height:17px;padding-top:5px;}
 #calViewCalendar #calGrabRow .cal-grab-bar{
   width:calc(100% - 2 * var(--sp-24));height:1px;border-radius:0;
   background:var(--border);transform:scaleY(.5);
@@ -18249,7 +18250,7 @@ function refreshFoodCalendar(){
 }
 
 // ── Calendar ─────────────────────────────────────────────────────
-let calYear, calMonth, calSelDate=null;
+let calYear, calMonth, calSelDate; // undefined：尚未首次打开；null：已取消选择。
 let calGridRows=6;                 // 当前月网格行数（拖动收起时算全程距离用）
 let calCollapseTravel=224;         // 收起全程像素（整月高 − 收起高），跟手距离用
 let calSearchReturn=null;          // 离开日历时暂存搜索词；null 表示当时没有打开搜索
@@ -18266,12 +18267,14 @@ function openCalendar(view){
   document.body.classList.add('cal-open');        // 独立页模式：底栏浮于其上、只留 tab
   renderSidebar();
   document.getElementById('calRoot').classList.add('open');
-  const today=new Date();
-  calYear=today.getFullYear();calMonth=today.getMonth();
-  calSelDate=calFmtDate(today);
+  if(calSelDate===undefined){
+    const today=new Date();
+    calYear=today.getFullYear();calMonth=today.getMonth();
+    calSelDate=calFmtDate(today);
+  }
   renderCalLegend();
   renderCal();
-  renderCalDetail();               // 内嵌下半区：直接填入今天的记录
+  renderCalDetail();
   closeCalSearch();                // 确保搜索收起
   closeCalFilter();                // 确保筛选面板收起
   setCalTabActive(true);           // 高亮底部「日历」tab
