@@ -6762,9 +6762,9 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   #bottombar>.bb-tabs{height:48px;max-height:48px;gap:0;}
   #bottombar .bb-tab{
     flex:0 0 clamp(40px,12vw,48px);width:clamp(40px,12vw,48px);height:48px;
-    padding:0;gap:0;border-radius:999px;font-size:0;color:var(--text-secondary);
+    padding:0;gap:2px;border-radius:999px;font-size:10px;line-height:12px;color:var(--text-secondary);
   }
-  #bottombar .bb-tab span{font-size:0;}
+  #bottombar .bb-tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   #bottombar .bb-tab.on{background:var(--accent-light);color:var(--accent);}
   #bottombar .bb-tab .bb-icon-filled{display:none;}
   #bottombar .bb-tab .bb-icon-outline{display:block;stroke-width:1.8;}
@@ -7483,7 +7483,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     <button class="bb-tab" id="bbtab-all" type="button" aria-label="书影" title="书影" onclick="returnToMediaList()">
       <svg class="bb-icon-outline" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 6.5C9.8 4.9 6.8 4.1 4.2 4.2 3.5 4.2 3 4.7 3 5.4v12.3c0 .7.5 1.2 1.2 1.2 2.7-.1 5.5.7 7.8 2.1 2.3-1.4 5.1-2.2 7.8-2.1.7 0 1.2-.5 1.2-1.2V5.4c0-.7-.5-1.2-1.2-1.2-2.6-.1-5.6.7-7.8 2.3Zm0 0V21"/></svg>
       <svg class="bb-icon-filled" aria-hidden="true" viewBox="0 0 24 24"><path d="M11 6.5C8.5 5 5.7 4.3 3.3 4.5c-.8 0-1.3.6-1.3 1.4v12c0 .8.6 1.4 1.4 1.4 2.6-.1 5.2.6 7.6 2V6.5Zm2 0c2.5-1.5 5.3-2.2 7.7-2 .8 0 1.3.6 1.3 1.4v12c0 .8-.6 1.4-1.4 1.4-2.6-.1-5.2.6-7.6 2V6.5Z"/></svg>
-      书影
+      <span>书影</span>
     </button>
     <button class="bb-tab" id="bbtab-notes" type="button" aria-label="笔记" title="笔记" onclick="onNoteTabTap()" aria-controls="noteViewSheet" aria-expanded="false">
       <svg class="bb-icon-outline" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
@@ -7498,7 +7498,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     <button class="bb-tab" id="bbtab-menu" type="button" aria-label="设置" title="设置" onclick="toggleSidebar(true)">
       <svg class="bb-icon-outline" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       <svg class="bb-icon-filled" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg>
-      设置
+      <span>设置</span>
     </button>
   </div>
 </div>
