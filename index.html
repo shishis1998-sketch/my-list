@@ -3650,6 +3650,9 @@ body.cal-view-period .cal-viewbar .cal-period-toggle{display:flex;}
 #calMonthPanel :is(.cal-title,.cal-nav){flex-shrink:0;white-space:nowrap;}
 #calMonthPanel .cal-nav{margin-left:auto;}
 #calRecordSwitch .cvt{padding:4px 8px;}
+@media(hover:hover) and (pointer:fine){
+  #calRecordSwitch .cvt:not(.on):hover{color:var(--text-primary);}
+}
 #calViewCalendar[data-record-pane="food"] #calDayCard,
 #calViewCalendar[data-record-pane="calendar"] #calFoodCard{display:none;}
 #calViewCalendar[data-record-pane="food"] #calRecordSwitch .cvt-thumb{transform:translateX(100%);}
@@ -6360,7 +6363,7 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
 .media-tools.search-open :is(#mediaMore,#heatMore,#calMore){display:none;}
 :is(#mediaMore,#heatMore,#calMore) button{flex:0 0 44px;}
 @media(prefers-reduced-motion:reduce){:is(#mediaMore,#heatMore,#calMore){transition:none;}}
-:is(#mediaMore,#heatMore,#calMore) button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--r);background:transparent;color:inherit;cursor:pointer;}
+:is(#mediaMore,#heatMore,#calMore) button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;}
 .media-search-box{display:none;}
 html:has(.search-drawer[open]){overflow:hidden;}
 :is(.search-drawer,#mediaSearchAddLayer){
@@ -7154,7 +7157,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="17" x2="14" y2="17"/></svg>
             <span class="cal-filter-ind" id="calFilterInd"></span>
           </button>
-          <div class="cal-vtoggle" id="calRecordSwitch" role="group" aria-label="记录视图">
+          <div class="cal-vtoggle" id="calRecordSwitch" data-hover="off" role="group" aria-label="记录视图">
             <span class="cvt-thumb" aria-hidden="true"></span>
             <button type="button" class="cvt on" data-pane="calendar" aria-pressed="true" aria-controls="calDayCard" onclick="setCalRecordPane('calendar')">日历</button>
             <button type="button" class="cvt" data-pane="food" aria-pressed="false" aria-controls="calFoodCard" onclick="setCalRecordPane('food')">食记</button>
