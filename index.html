@@ -1096,7 +1096,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;}
   .main{width:100%;overflow:visible;height:auto;min-height:100vh;}
 
   /* 内容区不再自己滚动,跟随 body 滚动 */
-  .content{--content-gutter:var(--sp-14);padding:var(--content-gutter);overflow:visible;flex:none;}
+  :root{--mobile-list-gutter:var(--sp-14);}
+  .content{--content-gutter:var(--mobile-list-gutter);padding:var(--content-gutter);overflow:visible;flex:none;}
   body.notes-mode .content{
     --note-card-inset:var(--sp-14);
     padding-top:0;
@@ -1956,7 +1957,7 @@ body.cal-open .content{display:none!important;}
 @media (max-width: 380px){
   .sbar{grid-template-columns:repeat(2,1fr);}
   .topbar{padding:var(--sp-8) var(--sp-10);}
-  .content{--content-gutter:var(--sp-10);}
+  :root{--mobile-list-gutter:var(--sp-10);}
   .ssort{font-size:var(--fs-caption);}
 }
 
@@ -6503,7 +6504,7 @@ body.kb-open .search-drawer .media-search-box{margin-bottom:var(--sp-8);}
 
  body:not(.notes-mode):not(.cal-open):not(.sb-open):not(.detail-open) .media-tools:not(#heatTools,#calTools),
  body.cal-open:not(.cal-view-period):not(.cal-view-heat):not(.sb-open):not(.detail-open) #calTools,
- body.cal-open.cal-view-heat:not(.sb-open):not(.detail-open) #heatTools{display:flex;align-items:center;gap:8px;position:fixed;right:calc(var(--sp-16) - 7px);bottom:calc(var(--sp-16) + 64px + env(safe-area-inset-bottom) - 7px);z-index:80;box-sizing:border-box;height:58px;min-height:58px;max-height:58px;padding:4px;border:1px solid var(--border);border-radius:999px;background:var(--surface);}
+ body.cal-open.cal-view-heat:not(.sb-open):not(.detail-open) #heatTools{display:flex;align-items:center;gap:8px;position:fixed;right:var(--mobile-list-gutter);bottom:calc(var(--sp-16) + 64px + env(safe-area-inset-bottom) - 7px);z-index:80;box-sizing:border-box;height:58px;min-height:58px;max-height:58px;padding:4px;border:1px solid var(--border);border-radius:999px;background:var(--surface);}
  .media-tools button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;color:var(--text-secondary);background:transparent;cursor:pointer;}
  .media-tools .media-add{color:var(--text-secondary);background:var(--surface-2);}
  .media-tools button:active{transform:scale(.92);}
@@ -6615,7 +6616,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 /* 日记、收集、备忘：复用底部操作胶囊。 */
 @media(max-width:1024px), (pointer:coarse){
  body.notes-mode .content>.vhdr>.bb-actions.note-floating-actions{
-  position:fixed;top:auto;right:9px;bottom:calc(73px + env(safe-area-inset-bottom));z-index:80;
+  position:fixed;top:auto;right:var(--mobile-list-gutter);bottom:calc(73px + env(safe-area-inset-bottom));z-index:80;
   display:flex;align-items:center;gap:8px;width:auto;height:58px;min-height:58px;max-height:58px;
   box-sizing:border-box;padding:4px;margin:0;border:1px solid var(--border);border-radius:999px;background:var(--surface);
  }
@@ -6817,14 +6818,14 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   body{--mobile-dock-shadow:0 0 6px rgba(0,0,0,.07);}
   #bottombar,
   body:is(.cal-open,.detail-open,.sb-open) #bottombar{
-    left:9px;right:auto;bottom:var(--mobile-dock-bottom);width:max-content;
+    left:var(--mobile-list-gutter);right:auto;bottom:var(--mobile-dock-bottom);width:max-content;
     padding:4px;box-sizing:border-box;border:1px solid var(--border);
     border-radius:999px;background:var(--surface);box-shadow:var(--mobile-dock-shadow);overflow:visible;
   }
   #bottombar>.bb-tabs{height:48px;max-height:48px;gap:0;}
   #bottombar .bb-tab{
     /* 为右侧操作栏、外框和两侧边距预留空间。 */
-    --bb-tab-width:clamp(40px,calc((100vw - 148px) / 4),60px);
+    --bb-tab-width:clamp(40px,calc((100vw - 130px - 2 * var(--mobile-list-gutter)) / 4),60px);
     flex:0 0 var(--bb-tab-width);width:var(--bb-tab-width);height:48px;
     padding:0;gap:2px;border-radius:999px;font-size:10px;line-height:12px;color:var(--text-secondary);
   }
