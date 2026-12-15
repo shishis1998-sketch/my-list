@@ -1585,7 +1585,7 @@ body.cal-open .content{display:none!important;}
 .cal-closebtn{width:32px;height:32px;border:none;background:transparent;cursor:pointer;font-size:22px;color:var(--text-muted);margin-left:var(--sp-4);}
 /* contain:layout paint —— 日历卡收起时高度在变，没有这条的话整屏(390×844)会跟着重绘一遍，
    有了它重排重绘都关在这张卡里。卡里没有需要溢出显示的东西(筛选/搜索浮层都是它的兄弟)。 */
-.cal-scroll{overflow-y:auto;flex:0 0 auto;background:var(--surface);border:none;border-radius:0 0 var(--rxl) var(--rxl);margin:0 var(--sp-14) var(--sp-12);padding:var(--sp-2) var(--sp-10) var(--sp-10);contain:layout;}
+.cal-scroll{overflow-y:auto;flex:0 0 auto;background:var(--surface);border:none;border-radius:0 0 var(--rxl) var(--rxl);margin:0 var(--sp-14) var(--sp-12);padding:var(--sp-2) var(--sp-10) var(--sp-6);contain:layout;}
 /* 搜索时标题栏隐藏，日历卡恢复完整边框圆角（否则顶部会缺一截）*/
 /* 搜索态的结果卡：flex:0 0 auto —— 高度只跟着内容走。
    原来是 flex:1 1 auto，白卡会一路撑满整屏剩余高度，还没输关键词时就是一大片空白。
