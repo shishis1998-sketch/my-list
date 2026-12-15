@@ -3364,9 +3364,10 @@ mark.shl{
   }
   .desktop-timeline-top-edge::after{
     content:"";position:absolute;inset:0;
-    border:var(--bd) solid var(--ink);border-bottom:0;
+    border:var(--bd) solid var(--timeline-edge-color,var(--ink));border-bottom:0;
     border-radius:var(--rlg) var(--rlg) 0 0;
   }
+  .desktop-timeline-top-edge.chapter-action-selected{--timeline-edge-color:var(--accent);}
   #detailBookNoteCard.desktop-chapter-layout{border:0;background:none;padding:0;box-shadow:none;}
   #detailBookNoteCard.desktop-chapter-layout>.tl{
     grid-template-columns:minmax(0,1fr);margin-inline:0;
@@ -3400,7 +3401,11 @@ mark.shl{
   .desktop-chapter-heading{position:relative;display:flex;align-items:center;gap:var(--sp-8);padding-inline-end:var(--sp-12);}
   .dt-top-book + .dt-sec .desktop-chapter-heading:has(>.tl-section-btn[aria-expanded="true"]){
     /* 标题底色铺到描边下方，遮住滚经顶边的文字。 */
-    position:sticky;inset-block-start:0;z-index:3;background:var(--surface);
+    position:sticky;inset-block-start:0;z-index:3;background:var(--chapter-selection-bg,var(--surface));
+  }
+  #detailBookNoteCard.desktop-chapter-layout .tl-chapter-group.chapter-action-selected{
+    --chapter-selection-bg:color-mix(in srgb,var(--accent) 8%,var(--bg));
+    background:var(--chapter-selection-bg);
   }
   .desktop-chapter-heading>.tl-section-btn:not([hidden]){
     flex:1;align-self:stretch;height:auto;padding:var(--sp-6) var(--sp-10);
@@ -15146,12 +15151,21 @@ function openGraphForAnchor(anchor){
   openRelationGraph(graphs[0].id);
 }
 let chapterActionTarget=null,chapterPress=null,chapterClickBlock=null,chapterActionSelectedEl=null;
+function syncChapterActionTopEdge(selected){
+  const edge=document.querySelector('#detailBookNoteCard.desktop-chapter-layout>.desktop-timeline-top-edge');
+  if(!edge)return;
+  // 只有吸顶描边与选中卡片上沿重合时，才让它继承选中描边颜色。
+  const aligned=selected?.matches('.tl-chapter-group,.tl-chapter-single')
+    &&Math.abs(edge.getBoundingClientRect().top-selected.getBoundingClientRect().top)<1;
+  edge.classList.toggle('chapter-action-selected',Boolean(aligned));
+}
 function openChapterActionMenu(el,point){
   if(!el||!detailId)return;
   chapterActionTarget={chapter:el.dataset.graphChapter,group:el.dataset.graphGroup,title:el.dataset.graphTitle||''};
   chapterActionSelectedEl?.classList.remove('chapter-action-selected');
   chapterActionSelectedEl=el.classList.contains('tl-chapter-group-head')?el.closest('.tl-chapter-group'):el;
   chapterActionSelectedEl?.classList.add('chapter-action-selected');
+  syncChapterActionTopEdge(chapterActionSelectedEl);
   const menu=document.getElementById('chapterActionMenu');menu.classList.add('open');menu.setAttribute('aria-hidden','false');
   window.getSelection()?.removeAllRanges();
   const panel=menu.querySelector('.chapter-action-panel'),rect=el.getBoundingClientRect();
@@ -15163,6 +15177,7 @@ function openChapterActionMenu(el,point){
 function closeChapterActionMenu(){
   const menu=document.getElementById('chapterActionMenu');menu.classList.remove('open');menu.setAttribute('aria-hidden','true');
   chapterActionSelectedEl?.classList.remove('chapter-action-selected');chapterActionSelectedEl=null;
+  syncChapterActionTopEdge(null);
   chapterActionTarget=null;chapterClickBlock=null;
 }
 let chapterNamesDraft=null;
