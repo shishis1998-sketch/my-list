@@ -3649,7 +3649,10 @@ body.cal-view-period .cal-viewbar .cal-period-toggle{display:flex;}
 #calMonthPanel .cal-hdr{flex-wrap:wrap;row-gap:var(--sp-4);}
 #calMonthPanel :is(.cal-title,.cal-nav){flex-shrink:0;white-space:nowrap;}
 #calMonthPanel .cal-nav{margin-left:auto;}
+#calRecordSwitch{background:var(--surface-2);}
 #calRecordSwitch .cvt{padding:4px 8px;}
+#calRecordSwitch .cvt-thumb{background:var(--accent);box-shadow:none;}
+#calRecordSwitch .cvt.on{color:var(--on-accent);}
 @media(hover:hover) and (pointer:fine){
   #calRecordSwitch .cvt:not(.on):hover{color:var(--text-primary);}
 }
