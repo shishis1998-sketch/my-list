@@ -1920,7 +1920,7 @@ body.cal-open .content{display:none!important;}
    （思源/Noto）的字形实际有 1.45em 高，10px 的字比 12px 的行盒还高，第二行的下半截
    会被这个硬顶剃掉。现在让字自然溢出一点点，由块的 1.5px 内边距和 overflow 兜住。 */
 .cw-p:active{opacity:.75;}
-.cw-empty{font-size:var(--fs-caption);color:var(--text-muted);padding:var(--sp-4) 0 var(--sp-2);}
+.cw-empty{text-align:center;font-size:var(--fs-caption);color:var(--text-muted);padding:var(--sp-4) 0 var(--sp-2);}
 /* 搜索态整页只剩结果列表，本周卡片跟着让路（同 .cal-scroll 的处理） */
 
 
@@ -19423,9 +19423,23 @@ function calWeekRecs(ds){
 // ② 同一本日历里连着两天的两次同名事（两次「理发」就是两次），也被并成一条。
 // 没有 UID 的老数据仍按名字并，但把颜色一起写进 key——颜色不同的本来就不是同一件事。
 function calWeekGroups(days){
-  if(isCalFoodPane())return days.flatMap(date=>foodNotes(date.replace(/-/g,'/')).map(note=>({
-    name:calNoteTitle(note),dates:[date],rec:toCalNoteRec(note)
-  })));
+  if(isCalFoodPane()){
+    const groups=[];
+    const lastByName=new Map();
+    days.forEach(date=>foodNotes(date.replace(/-/g,'/')).forEach(note=>{
+      const name=calNoteTitle(note);
+      const previous=lastByName.get(name);
+      const lastDate=previous?.dates.at(-1);
+      if(lastDate&&calNextDay(lastDate)===date){
+        previous.dates.push(date);
+        return;
+      }
+      const group={name,dates:[date],rec:toCalNoteRec(note)};
+      groups.push(group);
+      if(lastDate!==date)lastByName.set(name,group);
+    }));
+    return groups;
+  }
   const map=new Map();
   days.forEach(ds=>calWeekRecs(ds).forEach(r=>{
     const name=r._isNote?calNoteTitle(r):r.name;
