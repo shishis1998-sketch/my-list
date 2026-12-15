@@ -3615,6 +3615,17 @@ mark.shl{
     padding-top:calc(var(--sp-14) + env(safe-area-inset-top));
     border-top:0;
   }
+  /* 网格留在吸顶面板内，和下方日期条目共用一圈卡片边框。 */
+  #calViewCalendar[data-record-pane="calendar"] .cal-scroll{
+    margin-inline:var(--sp-14);border:1px solid var(--border);border-radius:var(--rxl);
+  }
+  #calViewCalendar[data-record-pane="calendar"]:has(#calDayCard:not([hidden])) .cal-scroll{
+    margin-bottom:0;border-bottom:0;border-radius:var(--rxl) var(--rxl) 0 0;
+  }
+  #calViewCalendar[data-record-pane="calendar"] #calDayCard{
+    margin-inline:var(--sp-14);border:1px solid var(--border);border-top:0;
+    border-radius:0 0 var(--rxl) var(--rxl);
+  }
   #calViewCalendar > .cal-filter-scrim{position:fixed;}
 }
 /* 经期视图：整块 modal 一起滚动（月份导航 .home-sticky 仍 sticky 吸顶，
