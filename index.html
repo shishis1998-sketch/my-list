@@ -6783,7 +6783,12 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   }
   .dt-fab,#pvEditFab,.vhdr>.bb-actions:not(.note-floating-actions) .bb-addbtn{bottom:calc(14px + env(safe-area-inset-bottom));}
   /* 扩展工具需要横向空间；收起导航后原按钮及弹层继续沿用原交互。 */
-  #bottombar{transition:opacity .24s ease,visibility .24s;}
+  /* 滚动收起时把导航及其阴影一并移到手势区下方。 */
+  body.tabs-hidden:not(.kb-open):not(.vv-track) #bottombar{
+    transform:translateY(calc(100% + var(--mobile-dock-bottom) + 6px));
+    pointer-events:none;
+  }
+  #bottombar{transition:transform .12s ease,opacity .24s ease,visibility .24s;}
   body:has(.media-tools.more-open,.note-floating-actions.note-more-open) #bottombar{opacity:0;visibility:hidden;pointer-events:none;}
   body:has(.media-tools.search-open,.note-floating-actions.note-search-open) #bottombar{visibility:hidden;pointer-events:none;transition:none;}
   @media(prefers-reduced-motion:reduce){#bottombar{transition:none;}}
