@@ -1737,7 +1737,10 @@ body.cal-open .content{display:none!important;}
 .cal-grabrow:active{cursor:grabbing;}
 .cal-grabrow:focus-visible{outline:2px solid var(--accent-mid);outline-offset:-2px;border-radius:var(--r);}
 .cal-grab-bar{width:36px;height:5px;border-radius:3px;background:var(--border);transition:background .15s,width .15s;}
-#calViewCalendar[data-record-pane="calendar"] #calGrabRow .cal-grab-bar{width:100%;height:1px;border-radius:0;background:var(--border);}
+#calViewCalendar[data-record-pane="calendar"] #calGrabRow .cal-grab-bar{
+  width:calc(100% - 2 * var(--sp-24));height:1px;border-radius:0;
+  background:var(--border);transform:scaleY(.5);
+}
 .cal-grabrow.cal-grab-on .cal-grab-bar{background:var(--accent-mid);}   /* 收起状态：把手变墨绿，作状态提示 */
 @media (prefers-reduced-motion:reduce){.cal-gridclip.cal-animating{transition:none;}}
 .cal-day{background:transparent;min-height:42px;padding:3px var(--sp-2) 1px;cursor:pointer;display:flex;flex-direction:column;align-items:center;position:relative;overflow:hidden;border-radius:var(--r);transition:background .15s,box-shadow .15s;}
@@ -3621,7 +3624,7 @@ mark.shl{
   }
   /* 月份、网格和日期条目共用卡片外框，月份与网格仍一起吸顶。 */
   #calViewCalendar[data-record-pane="calendar"] .cal-hdr{
-    background:var(--surface);margin:calc(var(--sp-6) + env(safe-area-inset-top)) var(--sp-14) 0;
+    background:var(--surface);margin:calc(var(--sp-14) + env(safe-area-inset-top)) var(--sp-14) 0;
     padding-top:var(--sp-8);border:1px solid var(--border);border-bottom:0;
     border-radius:var(--rxl) var(--rxl) 0 0;
   }
