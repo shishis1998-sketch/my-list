@@ -3460,7 +3460,9 @@ mark.shl{
   }
   .desktop-chapter-controls{display:flex;align-items:center;gap:var(--sp-8);flex-shrink:0;}
   .desktop-chapter-controls .desktop-chapter-commit{display:none;}
+  :is(.desktop-chapter-section,.tl-chapter-single):has(>.desktop-chapter-reader>.desktop-chapter-form) > :is(.desktop-chapter-heading,.tl-head) .desktop-chapter-edit{display:none;}
   :is(.desktop-chapter-section,.tl-chapter-single):has(>.desktop-chapter-reader>.desktop-chapter-form) > :is(.desktop-chapter-heading,.tl-head) .desktop-chapter-commit{display:flex;}
+  .desktop-chapter-controls button:disabled{opacity:.35;cursor:default;}
   .desktop-chapter-controls .desktop-chapter-save{background:var(--accent);color:var(--on-accent);border-radius:8px;}
   .desktop-chapter-controls .desktop-chapter-save:hover{background:var(--accent-dark);}
   .desktop-chapter-controls .desktop-chapter-save:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
@@ -14922,6 +14924,8 @@ function collapseDesktopSection(footerButton){
 function desktopChapterEditButton(idx){
   return `<span class="desktop-chapter-controls"><button type="button" class="nlbl-btn desktop-chapter-edit" aria-label="编辑正文" title="编辑正文" onclick="event.preventDefault();event.stopPropagation();editDesktopChapter(${idx})">
   <svg class="app-icon-edit" width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-edit"/></svg></button>
+  <button type="button" class="nlbl-btn desktop-chapter-commit desktop-chapter-undo" aria-label="撤销" title="撤销" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5-5 5 5 5"/><path d="M4 10h10a6 6 0 0 1 0 12"/></svg></button>
+  <button type="button" class="nlbl-btn desktop-chapter-commit desktop-chapter-redo" aria-label="重做" title="重做" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 5 5-5 5"/><path d="M20 10H10a6 6 0 0 0 0 12"/></svg></button>
   <button type="button" class="nlbl-btn desktop-chapter-commit desktop-chapter-cancel" aria-label="取消" title="取消"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   <button type="button" class="nlbl-btn desktop-chapter-commit desktop-chapter-save" data-hover="off" aria-label="保存" title="保存"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></button></span>`;
 }
@@ -15005,6 +15009,17 @@ function editDesktopChapter(idx){
         pane.scrollTop+=lineTop-visibleTop;
       }
     }
+  }
+  const undo=controls.querySelector('.desktop-chapter-undo');
+  const redo=controls.querySelector('.desktop-chapter-redo');
+  const history=bindTextHistory(ta,undo,redo);
+  for(const [button,direction] of [[undo,-1],[redo,1]]){
+    button.onpointerdown=event=>event.preventDefault();
+    button.onclick=event=>{
+      event.preventDefault();
+      event.stopPropagation();
+      history.step(direction);
+    };
   }
 }
 function openDetailChapter(idx){
@@ -23520,11 +23535,9 @@ document.addEventListener('touchstart', function(){}, {passive:true});
  schedule();
 })();
 
-// 正文历史同时记录输入、粘贴、删除和格式按钮；每次打开编辑器重新开始。
-(function bindNoteBodyHistory(){
- const ta=document.getElementById('nf-body'),modal=document.getElementById('noteModal');
- const undo=document.getElementById('nf-undo'),redo=document.getElementById('nf-redo');
- let states=[],index=0,restoring=false,opened=false,composing=false;
+// 正文历史同时记录输入、粘贴、删除和格式按钮。
+function bindTextHistory(ta,undo,redo){
+ let states=[],index=0,restoring=false,composing=false;
  const snapshot=()=>({value:ta.value,start:ta.selectionStart,end:ta.selectionEnd,scroll:ta.scrollTop});
  function buttons(){undo.disabled=index<=0;redo.disabled=index>=states.length-1;}
  function reset(){states=[snapshot()];index=0;buttons();}
@@ -23543,29 +23556,38 @@ document.addEventListener('touchstart', function(){}, {passive:true});
   index=states.length-1;buttons();
  }
  ta._noteHistory={capture,record};
- window.noteBodyHistoryStep=function(direction){
+ function step(direction){
   const next=index+direction;
   if(next<0||next>=states.length)return;
   index=next;const state=states[index];restoring=true;
   ta.value=state.value;ta.focus({preventScroll:true});
   ta.setSelectionRange(state.start,state.end);ta.scrollTop=state.scroll;
   ta.dispatchEvent(new Event('input',{bubbles:true}));restoring=false;buttons();
- };
+ }
  ta.addEventListener('beforeinput',capture);
  ta.addEventListener('input',e=>{if(!e.isComposing)record();});
  ta.addEventListener('compositionstart',()=>{capture();composing=true;});
  ta.addEventListener('compositionend',()=>{composing=false;record();});
  ta.addEventListener('keydown',e=>{
-  if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+  if(e.isComposing||composing||!(e.ctrlKey||e.metaKey)||e.altKey)return;
   const key=e.key.toLowerCase();
-  if(key==='z'||key==='y'){e.preventDefault();window.noteBodyHistoryStep(key==='y'||e.shiftKey?1:-1);}
+  if(key==='z'||key==='y'){e.preventDefault();step(key==='y'||e.shiftKey?1:-1);}
  });
+ reset();
+ return {reset,step};
+}
+
+(function bindNoteBodyHistory(){
+ const modal=document.getElementById('noteModal');
+ const history=bindTextHistory(document.getElementById('nf-body'),
+  document.getElementById('nf-undo'),document.getElementById('nf-redo'));
+ window.noteBodyHistoryStep=history.step;
+ let opened=false;
  new MutationObserver(()=>{
   const open=modal.classList.contains('open');
-  if(open&&!opened)reset();
+  if(open&&!opened)history.reset();
   opened=open;
  }).observe(modal,{attributes:true,attributeFilter:['class']});
- reset();
 })();
 
 // 短月份详情只提供轻微上拖反馈，释放后返回原位，不产生滚动偏移。
