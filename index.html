@@ -3411,6 +3411,10 @@ mark.shl{
   .desktop-chapter-layout>.tl>:not([hidden])~:not([hidden]){
     border-block-start:1px solid var(--border-soft);
   }
+  .desktop-chapter-layout>.tl>:is(
+    .tl-chapter-single[open],
+    .tl-chapter-group:not(.collapsed):not(:has(.tl-section-btn[aria-expanded="true"]:not([hidden])))
+  ){border-block-start-color:transparent;}
   .desktop-chapter-layout .tl-chapter-single{cursor:default;}
   .desktop-chapter-layout .tl-chapter-single>.tl-head{align-items:center;gap:var(--sp-8);}
   .desktop-chapter-layout .tl-chapter-single .tl-main{padding-left:0;}
@@ -3467,8 +3471,13 @@ mark.shl{
   }
   .desktop-section-footer{display:flex;justify-content:flex-end;margin-top:var(--sp-8);}
 
-  .desktop-chapter-section,
-  .desktop-chapter-reader:has(>.tl-pts>:first-child){border-block-start:1px solid var(--border-soft);}
+  .desktop-chapter-section{border-block-start:1px solid var(--border-soft);}
+  .desktop-chapter-section:has(.tl-section-btn[aria-expanded="true"]),
+  .tl-chapter-group:not(.collapsed):not(:has(.tl-section-btn[aria-expanded="true"]:not([hidden])))
+    >.tl-section-grid>.desktop-chapter-section:nth-child(1 of :not(:has(.tl-section-btn[hidden]))){
+    border-block-start-color:transparent;
+  }
+  .desktop-chapter-section>.desktop-chapter-reader{padding-block-start:var(--sp-10);}
   .desktop-chapter-single>.desktop-chapter-reader{margin-inline:var(--sp-12);padding-inline:0;}
   .desktop-chapter-form{
     padding-inline:calc(16px + var(--sp-8)) 13px;
