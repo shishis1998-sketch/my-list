@@ -3329,6 +3329,17 @@ mark.shl{
   }
   body.detail-open .content>.sbar{display:none;}
   body.detail-open .main>.content>.vhdr{display:flex;flex-wrap:wrap;}
+  body.detail-open .app:not(.desktop-sidebar-collapsed)>.main>.content{
+    /* 右侧详情栏提供列间留白，列表无需再为滚动条留出一条缝。 */
+    scrollbar-gutter:auto;scrollbar-width:none;
+    border-block-start:var(--desktop-detail-top-inset) solid transparent;
+    padding-block-start:0;
+  }
+  body.detail-open .app:not(.desktop-sidebar-collapsed)>.main>.content>.vhdr{
+    position:sticky;inset-block-start:0;z-index:5;
+    margin-block-end:0;padding-block-end:var(--sp-12);
+    background:var(--bg);
+  }
   body.detail-open .content .media-month-title{font-size:var(--fs-caption);}
   /* 行背景铺满整行，外侧圆角由列表卡片统一裁切。 */
   body.detail-open #mlist .mrow[aria-current="true"]{
