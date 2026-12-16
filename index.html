@@ -3434,6 +3434,8 @@ mark.shl{
   .desktop-chapter-controls .desktop-chapter-commit{display:none;}
   :is(.desktop-chapter-section,.tl-chapter-single):has(>.desktop-chapter-reader>.desktop-chapter-form) > :is(.desktop-chapter-heading,.tl-head) .desktop-chapter-commit{display:flex;}
   .desktop-chapter-controls .desktop-chapter-save{background:var(--accent);color:var(--on-accent);border-radius:8px;}
+  .desktop-chapter-controls .desktop-chapter-save:hover{background:var(--accent-dark);}
+  .desktop-chapter-controls .desktop-chapter-save:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .desktop-chapter-form .chapter-whole-text{
     display:block;field-sizing:content;min-height:0;
     padding:var(--sp-2);border:0;border-radius:0;background:transparent;
@@ -6203,7 +6205,7 @@ body.cal-view-period #pvEditFab{display:grid;}
     transform-origin:top left;
   }
   /* 实心主题色控件用主题的强调色反馈，保持图标和文字的对比度。 */
-  :is(.desktop-chapter-save,.tle-save,.vault-lock-btn,.trash-restore,.pv-arrange-done,
+  :is(.tle-save,.vault-lock-btn,.trash-restore,.pv-arrange-done,
       .bb-addbtn,.dt-fab,.swipe-edit,.tl-swipe-edit,.rg-form-actions button.primary,
       .rg-pc-center,.rg-pc-add-btn,.rg-pc-category-btn,.tl-item.open .tl-head,
       .tsugg.on,.nfs-seg.on,.novu-seg.on)>.desktop-hover-layer{
@@ -14889,7 +14891,7 @@ function desktopChapterEditButton(idx){
   return `<span class="desktop-chapter-controls"><button type="button" class="nlbl-btn desktop-chapter-edit" aria-label="编辑正文" title="编辑正文" onclick="event.preventDefault();event.stopPropagation();editDesktopChapter(${idx})">
   <svg class="app-icon-edit" width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-edit"/></svg></button>
   <button type="button" class="nlbl-btn desktop-chapter-commit desktop-chapter-cancel" aria-label="取消" title="取消"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-  <button type="button" class="nlbl-btn desktop-chapter-commit desktop-chapter-save" aria-label="保存" title="保存"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></button></span>`;
+  <button type="button" class="nlbl-btn desktop-chapter-commit desktop-chapter-save" data-hover="off" aria-label="保存" title="保存"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></button></span>`;
 }
 function desktopChapterReader(idx){
   return document.querySelector(`#dtBody [data-desktop-chapter="${idx}"]`);
