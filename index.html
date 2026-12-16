@@ -634,6 +634,7 @@ body.detail-open .content{display:none!important;}
 /* 备注 / 人物：标题挪到卡外面当小节名。卡里只剩正文，
    一张卡就是一段内容，标题不再占掉卡内顶上那一行 */
 .dt-sec{display:flex;flex-direction:column;gap:var(--sp-6);}
+.desktop-timeline-top-edge{display:none;}
 .dt-seclbl{font-size:var(--fs-caption);font-weight:700;color:var(--text-secondary);
   line-height:var(--lh-tight);padding-left:var(--sp-2);}
 /* 标题那一行右边挂一颗小字按钮：人物那边是「＋ 添加」，时间线那边是「编辑全文」。
@@ -3364,7 +3365,42 @@ mark.shl{
     scrollbar-gutter:stable;
   }
   .dt-top-book{position:relative;}
+  /* 时间线滑出可见区时，遮住卡片的两个上角并画出上沿描边。 */
+  .dt-body:has(> .dt-sec > .desktop-chapter-layout) > .dt-top:not(.dt-top-book)::after{
+    content:"";position:absolute;inset:100% var(--dt-padx) auto;
+    height:calc(var(--rlg) + var(--bd));box-sizing:border-box;pointer-events:none;
+    border:var(--bd) solid var(--ink);border-bottom:0;
+    border-radius:var(--rlg) var(--rlg) 0 0;
+    box-shadow:0 0 0 var(--rlg) var(--bg);
+    clip-path:inset(0);
+  }
+  /* 描边与章节卡片等宽，圆角遮罩只覆盖边框外侧。 */
+  #detailBookNoteCard.desktop-chapter-layout>.desktop-timeline-top-edge{
+    --edge-height:calc(var(--rlg) + var(--bd));
+    display:block;position:sticky;inset-block-start:0;z-index:4;pointer-events:none;
+    height:var(--edge-height);margin-block-end:calc(-1 * var(--edge-height));
+  }
+  .desktop-timeline-top-edge::before{
+    --corner-width:calc(var(--rlg) + var(--bd));
+    --corner-stops:transparent calc(var(--rlg) - var(--bd)),var(--bg) calc(var(--rlg) - var(--bd));
+    content:"";position:absolute;inset-inline:calc(-1 * var(--bd));inset-block-start:0;height:var(--rlg);
+    /* 多盖一条边线的高度，避免滚动时字形从吸顶描边上沿露出。 */
+    box-shadow:0 calc(-1 * var(--bd)) var(--bg);
+    background:
+      radial-gradient(circle at bottom right,var(--corner-stops)) top left / var(--corner-width) 100% no-repeat,
+      radial-gradient(circle at bottom left,var(--corner-stops)) top right / var(--corner-width) 100% no-repeat;
+  }
+  .desktop-timeline-top-edge::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(var(--surface),var(--surface)) top / 100% var(--bd) no-repeat border-box;
+    border:var(--bd) solid var(--timeline-edge-color,var(--ink));border-bottom:0;
+    border-radius:var(--rlg) var(--rlg) 0 0;
+  }
+  .desktop-timeline-top-edge.chapter-action-selected{--timeline-edge-color:var(--accent);}
   #detailBookNoteCard.desktop-chapter-layout{border:0;background:none;padding:0;box-shadow:none;}
+  .dt-body:has(> .dt-sec > .desktop-chapter-layout) > .dt-top:not(.dt-top-book)::after,
+  #detailBookNoteCard.desktop-chapter-layout>.desktop-timeline-top-edge::before,
+  #detailBookNoteCard.desktop-chapter-layout>.desktop-timeline-top-edge::after{content:none;}
   #detailBookNoteCard.desktop-chapter-layout>.tl{
     grid-template-columns:minmax(0,1fr);gap:0;margin-inline:0;
   }
@@ -3375,7 +3411,6 @@ mark.shl{
     border-block-start:1px solid var(--border-soft);
   }
   .desktop-chapter-layout .tl-chapter-single{cursor:default;}
-  .desktop-chapter-layout .tl-chapter-single:active{transform:none;}
   .desktop-chapter-layout .tl-chapter-single>.tl-head{align-items:center;gap:var(--sp-8);}
   .desktop-chapter-layout .tl-chapter-single .tl-main{padding-left:0;}
   .desktop-chapter-layout .tl-chapter-single .tl-chapter-group-arrow{transform:rotate(-90deg);}
@@ -3387,7 +3422,10 @@ mark.shl{
     padding-inline:calc(var(--sp-12) + 2px);
   }
   .desktop-chapter-layout :is(.tl-chapter-group-head,.tl-chapter-single>.tl-head)>.desktop-hover-layer{
-    border-radius:0;
+    border-radius:calc(var(--rlg) - var(--bd));
+  }
+  .desktop-chapter-layout :is(.tl-chapter-group:not(.collapsed)>.tl-chapter-group-head,.tl-chapter-single[open]>.tl-head)>.desktop-hover-layer{
+    border-end-start-radius:0;border-end-end-radius:0;
   }
   .desktop-chapter-layout :is(.tl-chapter-group-head,.tl-chapter-single>.tl-head,.desktop-chapter-heading){
     min-height:48px;box-sizing:border-box;
@@ -3400,7 +3438,8 @@ mark.shl{
   /* Keep the hover layer anchored here when the expanded sticky rule stops matching. */
   .desktop-chapter-heading{position:relative;display:flex;align-items:center;gap:var(--sp-8);padding-inline-end:var(--sp-12);}
   .dt-top-book + .dt-sec .desktop-chapter-heading:has(>.tl-section-btn[aria-expanded="true"]){
-    position:sticky;inset-block-start:0;z-index:3;background:var(--chapter-selection-bg,var(--bg));
+    /* 标题底色铺到描边下方，遮住滚经顶边的文字。 */
+    position:sticky;inset-block-start:0;z-index:3;background:var(--chapter-selection-bg,var(--surface));
   }
   #detailBookNoteCard.desktop-chapter-layout .tl-chapter-group.chapter-action-selected{
     --chapter-selection-bg:color-mix(in srgb,var(--accent) 8%,var(--bg));
@@ -5659,7 +5698,8 @@ body.cal-view-period #pvEditFab{display:grid;}
 #detailBookNoteCard > .dt-lbl-row{align-items:center;min-height:24px;margin-bottom:var(--sp-12);}
 #detailBookNoteCard > .dt-lbl-row > .dt-lbl{font-weight:700;margin-bottom:0;}
 #detailBookNoteCard > .tl{margin-left:calc(-1 * var(--sp-16));margin-right:calc(-1 * var(--sp-16));}
-#detailBookNoteCard > :is(.tl,.tl-part):first-child{margin-top:0;}
+#detailBookNoteCard > :is(.tl,.tl-part):first-child,
+#detailBookNoteCard > .desktop-timeline-top-edge + :is(.tl,.tl-part){margin-top:0;}
 @media(max-width:900px){
   #detailBookNoteCard > .tl{margin-left:calc(-1 * var(--sp-14));margin-right:calc(-1 * var(--sp-14));}
 }
@@ -14860,6 +14900,7 @@ function renderDetailTL(item){
   return `<div class="dt-sec">
   ${timelineSearchOpen?`<input id="timelineSearchInput" class="people-search-field" type="search" placeholder="搜索章节、小节或正文" aria-label="搜索时间线" value="${esc(timelineSearchQuery)}" oninput="filterTimelineList(this.value)" autocomplete="off">`:''}
   <div class="dt-card${desktopChapterLayout.matches?' desktop-chapter-layout':''}" id="detailBookNoteCard" style="cursor:default">
+    ${item.type==='book'?'<div class="desktop-timeline-top-edge" aria-hidden="true"></div>':''}
     ${groups.map(g=>(g.part?`<div class="tl-part">${esc(g.part)}</div>`:'')
       +`<div class="tl">${renderTimelineChapterCards(g.chs,'openDetailChapter')}</div>`).join('')}
     ${timelineSearchOpen?'<div id="timelineSearchEmpty" class="people-search-empty" hidden>没有找到匹配的章节</div>':''}
@@ -15209,12 +15250,21 @@ function openGraphForAnchor(anchor){
   openRelationGraph(graphs[0].id);
 }
 let chapterActionTarget=null,chapterPress=null,chapterClickBlock=null,chapterActionSelectedEl=null;
+function syncChapterActionTopEdge(selected){
+  const edge=document.querySelector('#detailBookNoteCard.desktop-chapter-layout>.desktop-timeline-top-edge');
+  if(!edge)return;
+  // 只有吸顶描边与选中卡片上沿重合时，才让它继承选中描边颜色。
+  const aligned=selected?.matches('.tl-chapter-group,.tl-chapter-single')
+    &&Math.abs(edge.getBoundingClientRect().top-selected.getBoundingClientRect().top)<1;
+  edge.classList.toggle('chapter-action-selected',Boolean(aligned));
+}
 function openChapterActionMenu(el,point){
   if(!el||!detailId)return;
   chapterActionTarget={chapter:el.dataset.graphChapter,group:el.dataset.graphGroup,title:el.dataset.graphTitle||''};
   chapterActionSelectedEl?.classList.remove('chapter-action-selected');
   chapterActionSelectedEl=el.classList.contains('tl-chapter-group-head')?el.closest('.tl-chapter-group'):el;
   chapterActionSelectedEl?.classList.add('chapter-action-selected');
+  syncChapterActionTopEdge(chapterActionSelectedEl);
   const menu=document.getElementById('chapterActionMenu');menu.classList.add('open');menu.setAttribute('aria-hidden','false');
   window.getSelection()?.removeAllRanges();
   const panel=menu.querySelector('.chapter-action-panel'),rect=el.getBoundingClientRect();
@@ -15226,6 +15276,7 @@ function openChapterActionMenu(el,point){
 function closeChapterActionMenu(){
   const menu=document.getElementById('chapterActionMenu');menu.classList.remove('open');menu.setAttribute('aria-hidden','true');
   chapterActionSelectedEl?.classList.remove('chapter-action-selected');chapterActionSelectedEl=null;
+  syncChapterActionTopEdge(null);
   chapterActionTarget=null;chapterClickBlock=null;
 }
 let chapterNamesDraft=null;
