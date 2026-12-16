@@ -3424,9 +3424,6 @@ mark.shl{
   .desktop-chapter-layout :is(.tl-chapter-group-head,.tl-chapter-single>.tl-head)>.desktop-hover-layer{
     border-radius:calc(var(--rlg) - var(--bd));
   }
-  .desktop-chapter-layout :is(.tl-chapter-group:not(.collapsed)>.tl-chapter-group-head,.tl-chapter-single[open]>.tl-head)>.desktop-hover-layer{
-    border-end-start-radius:0;border-end-end-radius:0;
-  }
   .desktop-chapter-layout :is(.tl-chapter-group-head,.tl-chapter-single>.tl-head){
     min-height:48px;box-sizing:border-box;
   }
@@ -3445,7 +3442,8 @@ mark.shl{
     position:sticky;inset-block-start:0;z-index:3;
   }
   .desktop-chapter-layout :is(.tl-chapter-single[open]>.tl-head,.tl-chapter-group:not(.collapsed)>.tl-chapter-group-head,.desktop-chapter-heading:has(>.tl-section-btn[aria-expanded="true"])){
-    background:var(--chapter-selection-bg,var(--accent-light));
+    background:var(--chapter-selection-bg,var(--accent-light));border-radius:var(--r);
+    >.desktop-hover-layer{border-radius:inherit;}
   }
   #detailBookNoteCard.desktop-chapter-layout .tl-chapter-group.chapter-action-selected{
     --chapter-selection-bg:color-mix(in srgb,var(--accent) 8%,var(--bg));
