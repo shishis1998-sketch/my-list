@@ -3331,19 +3331,20 @@ mark.shl{
   body.detail-open .main>.content>.vhdr{display:flex;flex-wrap:wrap;}
   body.detail-open .app:not(.desktop-sidebar-collapsed)>.main>.content{
     /* 圆角边框属于滚动视口，标题和条目一起在框内滚动。 */
-    margin-block-start:var(--desktop-detail-top-inset);
-    margin-inline-start:var(--desktop-media-detail-gutter);
+    margin-block:calc(var(--desktop-detail-top-inset) + var(--bd)) var(--bd);
+    margin-inline:calc(var(--desktop-media-detail-gutter) + var(--bd)) var(--bd);
     padding:0;
     background:var(--surface);
-    border:var(--bd) solid var(--border);
     border-radius:var(--rlg);
+    /* 描边画在滚动区域外，防止缩放后的裁切边缘叠出一条内线。 */
+    box-shadow:0 0 0 var(--bd) var(--border);
     scrollbar-gutter:auto;scrollbar-width:none;
   }
   body.detail-open .app:not(.desktop-sidebar-collapsed)>.main>.content>.vhdr{
     margin:0;padding:var(--sp-12) var(--sp-16);
   }
   body.detail-open .app:not(.desktop-sidebar-collapsed)>.main>.content>#twrap{
-    border-radius:0;box-shadow:none;
+    border:0;border-radius:0;box-shadow:none;
   }
   body.detail-open .app:not(.desktop-sidebar-collapsed)>.main>.content .media-month-card{
     border-inline:0;border-radius:0;
