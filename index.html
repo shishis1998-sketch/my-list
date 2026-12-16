@@ -2452,8 +2452,8 @@ body.cal-open .content{display:none!important;}
 #tlSheetBody{padding-left:var(--sp-10);padding-right:var(--sp-10);}
 /* 方案 A：分段卡片阅读，点某段就地变输入框编辑 */
 .tlseg-tap{cursor:text;border-radius:var(--r);transition:background .15s,opacity .15s;}
-.tl-pbody.tlseg-tap:active{background:var(--press);}
-.tl-phead.tlseg-tap:active{opacity:.65;}
+:where(#tlSheetBody) .tl-pbody.tlseg-tap:active{background:var(--press);}
+:where(#tlSheetBody) .tl-phead.tlseg-tap:active{opacity:.65;}
 .tlseg-edit{width:100%;font-family:var(--zh);font-size:var(--fs-input);line-height:var(--lh-loose);
   color:var(--text-primary);background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);
   /* 横向 8（不是 12）：读态的 .tl-pbody 左边留的是 8+1，点开变输入框时字才不横向跳 */
@@ -15364,9 +15364,12 @@ function deleteChapterAction(){
   renderDetail();render();
   toast('已删除，可在设置 › 回收站找回','delete');
 }
+function chapterMenuTarget(target){
+  if(target.closest?.('.desktop-chapter-reader,.desktop-chapter-controls'))return null;
+  return target.closest?.('#detailBookNoteCard [data-graph-longpress]');
+}
 document.addEventListener('pointerdown',e=>{
-  if(e.target.closest?.('.desktop-chapter-controls'))return;
-  const el=e.target.closest?.('#detailBookNoteCard [data-graph-longpress]');
+  const el=chapterMenuTarget(e.target);
   if(!el||e.button!==0)return;
   if(chapterPress)clearTimeout(chapterPress.timer);
   chapterPress={el,id:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
@@ -15391,15 +15394,14 @@ document.addEventListener('click',e=>{
   }
 },true);
 document.addEventListener('contextmenu',e=>{
-  if(e.target.closest?.('.desktop-chapter-controls'))return;
-  const el=e.target.closest?.('#detailBookNoteCard [data-graph-longpress]');
+  const el=chapterMenuTarget(e.target);
   if(!el)return;e.preventDefault();
   if(chapterPress){clearTimeout(chapterPress.timer);chapterPress=null;}
   chapterClickBlock=el;
   if(!document.getElementById('chapterActionMenu').classList.contains('open'))openChapterActionMenu(el,{x:e.clientX,y:e.clientY});
 });
 document.addEventListener('selectstart',e=>{
-  if(e.target.closest?.('#chapterActionMenu, #detailBookNoteCard [data-graph-longpress]'))e.preventDefault();
+  if(e.target.closest?.('#chapterActionMenu')||chapterMenuTarget(e.target))e.preventDefault();
 });
 document.addEventListener('selectionchange',()=>{
   const selection=window.getSelection();
