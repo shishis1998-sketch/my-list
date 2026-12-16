@@ -3439,7 +3439,10 @@ mark.shl{
   .desktop-chapter-heading{position:relative;display:flex;align-items:center;gap:var(--sp-8);padding-inline-end:var(--sp-12);}
   .dt-top-book + .dt-sec .desktop-chapter-heading:has(>.tl-section-btn[aria-expanded="true"]){
     /* 标题底色铺到描边下方，遮住滚经顶边的文字。 */
-    position:sticky;inset-block-start:0;z-index:3;background:var(--chapter-selection-bg,var(--surface));
+    position:sticky;inset-block-start:0;z-index:3;
+  }
+  .desktop-chapter-layout :is(.tl-chapter-single[open]>.tl-head,.tl-chapter-group:not(.collapsed)>.tl-chapter-group-head,.desktop-chapter-heading:has(>.tl-section-btn[aria-expanded="true"])){
+    background:var(--chapter-selection-bg,var(--accent-light));
   }
   #detailBookNoteCard.desktop-chapter-layout .tl-chapter-group.chapter-action-selected{
     --chapter-selection-bg:color-mix(in srgb,var(--accent) 8%,var(--bg));
