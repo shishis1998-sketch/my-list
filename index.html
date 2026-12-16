@@ -5079,7 +5079,7 @@ body.cal-view-period #pvEditFab{display:grid;}
   margin:0 14px 10px;padding:8px 12px;background:var(--accent-light);border-radius:var(--r-md);}
 #calViewPeriod .pv-arrangebar .tip{flex:1;min-width:0;font-size:var(--fs-footnote);color:var(--muted);}
 #calViewPeriod .pv-arrangebar .tip b{font-weight:700;color:var(--ink-2);}
-#calViewPeriod .pv-arrange-done{flex:0 0 auto;border:none;background:var(--accent);color:#fff;
+#calViewPeriod .pv-arrange-done{flex:0 0 auto;border:none;background:var(--accent);color:var(--on-accent);
   font-size:var(--fs-footnote);font-weight:600;padding:6px 14px;border-radius:var(--r-full);cursor:pointer;}
 /* 卡片角上的两个控件：左上「−」隐藏、右上「⠿」拖动把手。平时不渲染，整理中才出现 */
 #calViewPeriod .pv-cardctl{display:none;}
@@ -6202,6 +6202,13 @@ body.cal-view-period #pvEditFab{display:grid;}
     border-radius:var(--r);background:var(--menu-press-bg,var(--accent-light));
     transform-origin:top left;
   }
+  /* 实心主题色控件用主题的强调色反馈，保持图标和文字的对比度。 */
+  :is(.desktop-chapter-save,.tle-save,.vault-lock-btn,.trash-restore,.pv-arrange-done,
+      .bb-addbtn,.dt-fab,.swipe-edit,.tl-swipe-edit,.rg-form-actions button.primary,
+      .rg-pc-center,.rg-pc-add-btn,.rg-pc-category-btn,.tl-item.open .tl-head,
+      .tsugg.on,.nfs-seg.on,.novu-seg.on)>.desktop-hover-layer{
+    background:var(--accent-dark);border-radius:inherit;
+  }
   /* The list card clips the full-width hover background at its outer corners. */
   #mlist .mrow>.desktop-hover-layer{border-radius:0;}
   /* The absolute hover layer stops at the padding box; fill the reserved separator border too. */
@@ -6632,6 +6639,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   width:44px;height:48px;min-width:44px;max-width:none;margin:0;padding:0;flex:0 0 44px;opacity:1;pointer-events:auto;color:var(--text-secondary);
  }
  .vhdr>.bb-actions.note-floating-actions .bb-addbtn{position:static;inset:auto;flex:0 0 48px;width:48px;height:48px;color:var(--text-secondary);background:var(--surface-2);}
+ .vhdr>.bb-actions.note-floating-actions .bb-addbtn>.desktop-hover-layer{background:var(--accent-light);}
  .vhdr>.bb-actions.note-floating-actions .bb-sbox{flex:0 0 44px;min-width:0;}
  .vhdr>.bb-actions.note-floating-actions.note-search-open{width:calc(100vw - 32px);right:16px;}
  .vhdr>.bb-actions.note-floating-actions.note-search-open>.bb-sortbtn,
