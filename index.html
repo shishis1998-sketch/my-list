@@ -14946,12 +14946,17 @@ function desktopChapterEditButton(idx){
 function desktopChapterReader(idx){
   return document.querySelector(`#dtBody [data-desktop-chapter="${idx}"]`);
 }
-function setDesktopSectionExpanded(button,expanded){
+function setDesktopSectionExpanded(button,expanded,animate=true){
   const idx=Number(button.dataset.idx);
   if(expanded)desktopOpenSections.add(idx);
   else desktopOpenSections.delete(idx);
   button.setAttribute('aria-expanded',String(expanded));
   const reader=desktopChapterReader(idx);
+  if(!animate){
+    timelineDisclosureMotions.get(reader)?.finish();
+    reader.hidden=!expanded;
+    return;
+  }
   animateTimelineDisclosure(reader,expanded,visible=>{reader.hidden=!visible;});
 }
 function syncDesktopChapterSelection(){
@@ -15050,9 +15055,10 @@ function openDetailChapter(idx){
     desktopChapterIndex=idx;
     const single=reader.closest('details');
     if(single)setTimelineSingleExpanded(single,true);
+    const group=reader.closest('.tl-chapter-group.collapsed');
+    if(group)timelineDisclosureMotions.get(group.querySelector('.tl-section-grid'))?.finish();
     const section=reader.closest('.desktop-chapter-section');
     if(section)setDesktopSectionExpanded(section.querySelector('.tl-section-btn'),true);
-    const group=reader.closest('.tl-chapter-group.collapsed');
     if(group)toggleTimelineChapterGroup(group.querySelector('.tl-chapter-group-head'));
     syncDesktopChapterSelection();
     return;
@@ -20831,7 +20837,14 @@ function setTimelineChapterExpanded(btn,expanded){
   const grid=card.querySelector('.tl-section-grid');
   card.classList.toggle('collapsed',!expanded);
   btn.setAttribute('aria-expanded',String(expanded));
-  animateTimelineDisclosure(grid,expanded,visible=>{grid.hidden=!visible;});
+  animateTimelineDisclosure(grid,expanded,visible=>{
+    grid.hidden=!visible;
+    if(!visible){
+      grid.querySelectorAll('.desktop-chapter-heading > .tl-section-btn').forEach(section=>{
+        setDesktopSectionExpanded(section,false,false);
+      });
+    }
+  });
   if(card.closest('#detailBookNoteCard')){
     const title=card.querySelector('.tl-chapter-group-title').textContent;
     timelineChapterCollapsed.set(timelineChapterStateKey(title),!expanded);
