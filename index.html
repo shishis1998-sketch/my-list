@@ -7032,9 +7032,6 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <button class="nitem" onclick="document.getElementById('imp').click()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>覆盖导入 JSON
       </button>
-      <button class="nitem" onclick="exportCSV()">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>导出 CSV
-      </button>
       <button class="nitem" onclick="openTrash()">
         <svg width="13" height="13" viewBox="0 0 24 24" class="app-icon-delete" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-delete"/></svg>回收站
         <span class="ncnt" id="trashCount"></span>
@@ -11447,6 +11444,13 @@ function fillCreatedRow(rowId,valId,item){
   val.textContent=txt;
 }
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function recordIdAttrs(id){
+  return `data-record-id="${esc(String(id))}"${typeof id==='number'?' data-record-id-number':''}`;
+}
+function readRecordId(element){
+  const id=element.dataset.recordId;
+  return element.hasAttribute('data-record-id-number')?Number(id):id;
+}
 
 // 搜索命中高亮：把 curSearch 命中的片段包 <mark class="shl">（不区分大小写）
 // 先在原文上定位命中，再分段转义，保证转义后的实体不会被误匹配
@@ -13134,7 +13138,7 @@ function renderSidebar(){
   document.getElementById('nav-all').classList.toggle('on', listActive&&curCat==='all');
   const mediaCategories=[...cats.filter(c=>c.id==='book'),...cats.filter(c=>c.id!=='book')];
   document.getElementById('cat-nav').innerHTML=mediaCategories.map(c=>`
-    <button class="nitem ${listActive&&curCat===c.id?'on':''}" onclick="filterCat('${c.id}')">
+    <button class="nitem ${listActive&&curCat===c.id?'on':''}" ${recordIdAttrs(c.id)} onclick="filterCat(readRecordId(this))">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${SIDEBAR_CATEGORY_ICONS.get(c.name)||'M4 7h7l2 2h7v10H4z'}"/></svg>${esc(c.name)}
     </button>`).join('');
   // 手机端设置页:分类管理列表(点=打开分类管理弹窗编辑)
@@ -13263,7 +13267,7 @@ function renderDesktopBooks(items,sort){
       const date=dateValue(item);
       const dateText=date instanceof Date?(Number.isFinite(date.getTime())?calFmtDate(date):''):date;
       const status=MEDIA_STATUSES.find(([value])=>value===mediaStatusOf(item))?.[1];
-      return `<div class="mrow book-list-row" role="row" data-id="${esc(item.id)}" onclick="openDetail(this.dataset.id)">
+      return `<div class="mrow book-list-row" role="row" data-id="${esc(String(item.id))}" ${recordIdAttrs(item.id)} onclick="openDetail(readRecordId(this))">
         <span role="cell"><button type="button" class="book-title cname" title="${esc(item.name)}">${fmtTitle(item)}</button></span>
         <span role="cell" title="${esc(item.creator||'')}">${item.creator?hl(item.creator):'—'}</span>
         <span role="cell" class="book-year">${esc(item.year||'—')}</span>
@@ -13314,7 +13318,7 @@ function render(){
     // 用空行而不是写死 min-height，字号档位改成大/小时照样对得齐
     const sub=(yrTxt||crTxt)?`<div class="csub">${yrTxt}${yrTxt&&crTxt?' · ':''}${crTxt}</div>`
                             :'<div class="csub">&nbsp;</div>';
-    return `<div class="mrow" data-id="${item.id}" onclick="openDetail('${item.id}')">
+    return `<div class="mrow" data-id="${esc(String(item.id))}" ${recordIdAttrs(item.id)} onclick="openDetail(readRecordId(this))">
       <div class="mrow-main">
         <div class="cname">${fmtTitle(item)}</div>
         ${sub}
@@ -15463,13 +15467,13 @@ function renderGraphLibrary(){
   document.getElementById('rgTitle').textContent=rgAnchorFilter?(graphAnchorName(it,rgAnchorFilter)+' · 关系图'):'人物关系图';
   graphScreen('list');
   document.getElementById('rgLibrary').innerHTML=graphs.map(g=>`<div class="rg-list-card">
-    <button type="button" class="rg-list-open" onclick="openRelationGraph('${g.id}')"><strong>${esc(g.title)}</strong>
+    <button type="button" class="rg-list-open" data-record-id="${esc(String(g.id))}" onclick="openRelationGraph(this.dataset.recordId)"><strong>${esc(g.title)}</strong>
     <small>${g.anchor?esc(graphAnchorName(it,g.anchor)):'全书'} · ${g.id==='legacy'?ensurePeopleIds(it,false).filter(p=>!(g.excludedPersonIds||[]).includes(p.id)).length:g.personIds?.length||0} 人</small></button>
     <details class="people-more rg-list-more">
       <summary aria-label="${esc(g.title)}的菜单" onclick="togglePeopleMenu(event,this)">${ICON_MORE}</summary>
       <div class="people-more-menu">
-        <button type="button" class="people-more-item" onclick="graphLibraryAction('edit','${g.id}',this)">${ICON_EDIT_DOC}<span>编辑</span></button>
-        ${g.id==='legacy'?'':`<button type="button" class="people-more-item danger" onclick="graphLibraryAction('delete','${g.id}',this)"><svg viewBox="0 0 24 24" class="app-icon-delete" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-delete"/></svg><span>删除</span></button>`}
+        <button type="button" class="people-more-item" data-record-id="${esc(String(g.id))}" onclick="graphLibraryAction('edit',this.dataset.recordId,this)">${ICON_EDIT_DOC}<span>编辑</span></button>
+        ${g.id==='legacy'?'':`<button type="button" class="people-more-item danger" data-record-id="${esc(String(g.id))}" onclick="graphLibraryAction('delete',this.dataset.recordId,this)"><svg viewBox="0 0 24 24" class="app-icon-delete" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-delete"/></svg><span>删除</span></button>`}
       </div>
     </details></div>`).join('')+
     `<div class="rg-form-actions"><button type="button" class="primary" onclick="openGraphManager('new')">＋ 新建关系图</button></div>`;
@@ -15505,7 +15509,7 @@ function openGraphManager(id=rgGraphId,recordStep=true){
 
   </div>${fresh?'':`<h3 class="rg-manager-section-title">人物</h3><div class="rg-form-card">
     <div class="rg-members-grid">
-    ${people.length?people.map(p=>`<label class="rg-check"><input type="checkbox" data-graph-person="${p.id}" ${rgGraphId==='legacy'?!(g?.excludedPersonIds||[]).includes(p.id)?'checked':'':g?.personIds?.includes(p.id)?'checked':''}><span>${esc(p.name)}</span></label>`).join(''):'请先在人物页添加人物'}
+    ${people.length?people.map(p=>`<label class="rg-check"><input type="checkbox" data-graph-person="${esc(String(p.id))}" ${rgGraphId==='legacy'?!(g?.excludedPersonIds||[]).includes(p.id)?'checked':'':g?.personIds?.includes(p.id)?'checked':''}><span>${esc(p.name)}</span></label>`).join(''):'请先在人物页添加人物'}
     </div>
     <div class="rg-form-actions"><button type="button" class="primary" onclick="saveGraphMembers()">保存人物</button></div></div>
     ${rgGraphId==='legacy'?'':renderGraphRelationEditor(it,g)}`}
@@ -15516,10 +15520,10 @@ function renderGraphRelationEditor(item,g){
   const people=ensurePeopleIds(item,false).filter(p=>g?.personIds?.includes(p.id));
   const names=new Map(people.map(p=>[p.id,p.name]));
   return `<h3 class="rg-manager-section-title">关系</h3><div class="rg-form-card">
-    ${(g?.relationships||[]).filter(r=>names.has(r.a)&&names.has(r.b)).map(r=>`<div class="rg-rel-row"><span>${esc(names.get(r.a))} — ${esc(names.get(r.b))}</span><select aria-label="关系类别" onchange="changeGraphRelation('${r.id}',this.value)">${CONNECTION_TYPES.some(t=>t.id===r.type)?`<option value="" disabled selected>${esc(relType(r.type,item).lbl)}</option>`:''}${relationTypes(item).filter(t=>!t.unlabeled).map(t=>`<option value="${t.id}" ${t.id===r.type?'selected':''}>${esc(t.lbl)}</option>`).join('')}</select><details class="people-more rg-list-more"><summary onclick="togglePeopleMenu(event,this)" aria-label="关系菜单">${ICON_MORE}</summary><div class="people-more-menu">${CONNECTION_TYPES.map(t=>`<button type="button" class="people-more-item" onclick="setGraphConnectionMode('${r.id}','${t.id}')"><span>${esc(t.lbl)}</span>${r.type===t.id?'<span aria-label="已选中">✓</span>':''}</button>`).join('')}<button type="button" class="people-more-item danger" onclick="removeGraphRelation('${r.id}')"><svg viewBox="0 0 24 24" aria-hidden="true" class="app-icon-delete" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-delete"/></svg><span>删除关系</span></button></div></details></div>`).join('')||'<p>还没有关系线</p>'}
-    </div>${people.length>1?`<h3 class="rg-manager-section-title">添加关系</h3><div class="rg-form-card"><div class="rg-rel-add-fields"><select id="rgRelA">${people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>
-    <select id="rgRelB">${people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>
-    <select id="rgRelType">${relationTypes(item).filter(t=>!t.unlabeled).map(t=>`<option value="${t.id}">${esc(t.lbl)}</option>`).join('')}</select></div>
+    ${(g?.relationships||[]).filter(r=>names.has(r.a)&&names.has(r.b)).map(r=>`<div class="rg-rel-row"><span>${esc(names.get(r.a))} — ${esc(names.get(r.b))}</span><select aria-label="关系类别" data-record-id="${esc(String(r.id))}" onchange="changeGraphRelation(this.dataset.recordId,this.value)">${CONNECTION_TYPES.some(t=>t.id===r.type)?`<option value="" disabled selected>${esc(relType(r.type,item).lbl)}</option>`:''}${relationTypes(item).filter(t=>!t.unlabeled).map(t=>`<option value="${esc(String(t.id))}" ${t.id===r.type?'selected':''}>${esc(t.lbl)}</option>`).join('')}</select><details class="people-more rg-list-more"><summary onclick="togglePeopleMenu(event,this)" aria-label="关系菜单">${ICON_MORE}</summary><div class="people-more-menu">${CONNECTION_TYPES.map(t=>`<button type="button" class="people-more-item" data-record-id="${esc(String(r.id))}" data-record-id="${esc(String(t.id))}" onclick="setGraphConnectionMode(this.dataset.recordId,this.dataset.recordId)"><span>${esc(t.lbl)}</span>${r.type===t.id?'<span aria-label="已选中">✓</span>':''}</button>`).join('')}<button type="button" class="people-more-item danger" data-record-id="${esc(String(r.id))}" onclick="removeGraphRelation(this.dataset.recordId)"><svg viewBox="0 0 24 24" aria-hidden="true" class="app-icon-delete" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-delete"/></svg><span>删除关系</span></button></div></details></div>`).join('')||'<p>还没有关系线</p>'}
+    </div>${people.length>1?`<h3 class="rg-manager-section-title">添加关系</h3><div class="rg-form-card"><div class="rg-rel-add-fields"><select id="rgRelA">${people.map(p=>`<option value="${esc(String(p.id))}">${esc(p.name)}</option>`).join('')}</select>
+    <select id="rgRelB">${people.map(p=>`<option value="${esc(String(p.id))}">${esc(p.name)}</option>`).join('')}</select>
+    <select id="rgRelType">${relationTypes(item).filter(t=>!t.unlabeled).map(t=>`<option value="${esc(String(t.id))}">${esc(t.lbl)}</option>`).join('')}</select></div>
     <div class="rg-form-actions"><button type="button" class="primary" onclick="addGraphRelation()">添加关系</button></div></div>`:''}`;
 }
 function setGraphConnectionMode(id,type){
@@ -15764,7 +15768,7 @@ function renderRelationGraph(people,relations){
   layoutGraph(people,relations,rgState.centerId);
   canvas.style.width=canvas.style.height=rgState.canvasSize+'px';
   canvas.innerHTML=`<svg class="rg-lines" id="rgLines" viewBox="0 0 ${rgState.canvasSize} ${rgState.canvasSize}" style="width:${rgState.canvasSize}px;height:${rgState.canvasSize}px"></svg>`+
-    people.map(p=>{const pos=rgState.positions[p.id];return `<div class="rg-node${graph?.nodeTextAlign?.[p.id]==='left'?' text-left':''}" data-person="${p.id}" style="left:${pos.x}px;top:${pos.y}px">
+    people.map(p=>{const pos=rgState.positions[p.id];return `<div class="rg-node${graph?.nodeTextAlign?.[p.id]==='left'?' text-left':''}" data-person="${esc(String(p.id))}" style="left:${pos.x}px;top:${pos.y}px">
       <div class="rg-node-name">${esc(p.name||'未命名人物')}</div>${p.info?`<div class="rg-node-info">${esc(p.info)}</div>`:''}</div>`;}).join('');
   canvas.querySelectorAll('.rg-node').forEach(el=>{el.addEventListener('click',()=>{
     if(Date.now()<rgState.suppressNodeClickUntil)return;
@@ -15775,7 +15779,7 @@ function renderRelationGraph(people,relations){
   updateGraphHighlights();
   drawGraphLines(relations);
   const filter=document.getElementById('rgFilter');
-  filter.innerHTML=types.map(t=>`<button type="button" class="on" data-type="${t.id}" onclick="toggleGraphType('${t.id}',this)">${esc(t.lbl)}</button>`).join('');
+  filter.innerHTML=types.map(t=>`<button type="button" class="on" data-type="${esc(String(t.id))}" data-record-id="${esc(String(t.id))}" onclick="toggleGraphType(this.dataset.recordId,this)">${esc(t.lbl)}</button>`).join('');
   renderGraphLegend(relations);
 }
 function renderGraphLegend(relations){
@@ -15909,10 +15913,10 @@ function updateGraphHighlights(){
   document.querySelectorAll('#rgCanvas .rg-node').forEach(el=>{const id=el.dataset.person;el.classList.toggle('center',id===rgState.centerId);el.classList.toggle('selected',id===rgState.selectedId&&id!==rgState.centerId);el.classList.toggle('direct',!!near&&near.has(id)&&id!==rgState.selectedId);el.classList.toggle('dim',!!near&&!near.has(id));});
 }
 function graphPersonRelationOptions(item,selected){
-  return relationTypes(item).map(t=>`<option value="${t.id}"${t.id===selected?' selected':''}>${esc(t.lbl)}</option>`).join('');
+  return relationTypes(item).map(t=>`<option value="${esc(String(t.id))}"${t.id===selected?' selected':''}>${esc(t.lbl)}</option>`).join('');
 }
 function renderGraphCustomCategories(item){
-  return customRelTypes(item).map(t=>`<label class="rg-pc-type"><input type="color" value="${t.color}" aria-label="${esc(t.lbl)}的颜色" onchange="changeGraphCustomRelationColor('${t.id}',this.value)"><span>${esc(t.lbl)}</span></label>`).join('');
+  return customRelTypes(item).map(t=>`<label class="rg-pc-type"><input type="color" value="${t.color}" aria-label="${esc(t.lbl)}的颜色" data-record-id="${esc(String(t.id))}" onchange="changeGraphCustomRelationColor(this.dataset.recordId,this.value)"><span>${esc(t.lbl)}</span></label>`).join('');
 }
 function renderGraphPersonRelationEditor(id,people,relations,item){
   const linked=relations.filter(r=>r.a===id||r.b===id);
@@ -15924,9 +15928,9 @@ function renderGraphPersonRelationEditor(id,people,relations,item){
       <div class="rg-pc-category-form"><input type="text" id="rgCustomType" maxlength="24" placeholder="类别名称" aria-label="自定义关系类别名称" onkeydown="if(event.key==='Enter'){event.preventDefault();addGraphCustomRelationType()}"><input type="color" id="rgCustomColor" value="${CUSTOM_REL_COLORS[customRelTypes(item).length%CUSTOM_REL_COLORS.length]}" aria-label="选择关系颜色"><button type="button" class="rg-pc-btn rg-pc-category-btn" onclick="addGraphCustomRelationType()">添加类别</button></div>
       <div class="rg-pc-types">${renderGraphCustomCategories(item)}</div></div>
     ${linked.length?linked.map(r=>`<div class="rg-pc-edit-row"><span>${esc(byId.get(r.a===id?r.b:r.a)?.name||'未命名人物')}</span>
-      <select aria-label="关系类别" onchange="changeGraphPersonRelation('${r.id}',this.value)">${graphPersonRelationOptions(item,r.type)}</select>
-      <button type="button" class="rg-pc-remove" aria-label="删除关系" onclick="removeGraphPersonRelation('${r.id}')">×</button></div>`).join(''):'<div class="rg-pc-scope">还没有关系</div>'}
-    <div class="rg-pc-add"><div class="rg-pc-scope">添加关系</div><div class="rg-pc-add-fields"><select id="rgPersonRelOther" aria-label="关联人物" onchange="toggleGraphNewPerson(this.value)">${available.map(p=>`<option value="${p.id}">${esc(p.name||'未命名人物')}${inGraph.has(p.id)?'':'（加入此图）'}</option>`).join('')}<option value="__new__"${available.length?'':' selected'}>＋ 新建人物</option></select>
+      <select aria-label="关系类别" data-record-id="${esc(String(r.id))}" onchange="changeGraphPersonRelation(this.dataset.recordId,this.value)">${graphPersonRelationOptions(item,r.type)}</select>
+      <button type="button" class="rg-pc-remove" aria-label="删除关系" data-record-id="${esc(String(r.id))}" onclick="removeGraphPersonRelation(this.dataset.recordId)">×</button></div>`).join(''):'<div class="rg-pc-scope">还没有关系</div>'}
+    <div class="rg-pc-add"><div class="rg-pc-scope">添加关系</div><div class="rg-pc-add-fields"><select id="rgPersonRelOther" aria-label="关联人物" onchange="toggleGraphNewPerson(this.value)">${available.map(p=>`<option value="${esc(String(p.id))}">${esc(p.name||'未命名人物')}${inGraph.has(p.id)?'':'（加入此图）'}</option>`).join('')}<option value="__new__"${available.length?'':' selected'}>＋ 新建人物</option></select>
       <select id="rgPersonRelType" aria-label="新关系类别">${graphPersonRelationOptions(item,relationTypes(item).find(t=>!linked.some(r=>relKey(r.a,r.b)===relKey(id,available[0]?.id)&&r.type===t.id))?.id||'family')}</select></div>
       <input id="rgPersonRelName" type="text" placeholder="新人物姓名" aria-label="新人物姓名" maxlength="80" style="${available.length?'display:none':''}">
       <button type="button" class="rg-pc-btn rg-pc-add-btn" onclick="addGraphPersonRelation()">＋ 添加关系</button></div></div>`;
@@ -15941,7 +15945,7 @@ function addGraphCustomRelationType(){
   item.relationshipTypes=[...types,type];
   rgState.filters.add(type.id);
   touchRec(item);persist();
-  document.getElementById('rgFilter')?.insertAdjacentHTML('beforeend',`<button type="button" class="on" data-type="${type.id}" onclick="toggleGraphType('${type.id}',this)">${esc(type.lbl)}</button>`);
+  document.getElementById('rgFilter')?.insertAdjacentHTML('beforeend',`<button type="button" class="on" data-type="${esc(String(type.id))}" data-record-id="${esc(String(type.id))}" onclick="toggleGraphType(this.dataset.recordId,this)">${esc(type.lbl)}</button>`);
   selectGraphPerson(rgState.selectedId,true);
   const picker=document.getElementById('rgPersonRelType');if(picker)picker.value=type.id;
   toast('关系类别已添加');
@@ -17542,8 +17546,8 @@ function renderTrashList(){
         <div class="trash-name">${esc(trashTitle(t))}</div>
         <div class="trash-meta">${esc(trashKindLabel(t))} · ${trashAgo(t.deletedAt)}删除 · ${trashLeft(t.deletedAt)}</div>
       </div>
-      <button type="button" class="trash-btn trash-restore" onclick="restoreTrash('${t.tid}')">恢复</button>
-      <button type="button" class="trash-btn trash-drop" onclick="dropTrash('${t.tid}')" aria-label="彻底删除">彻底删除</button>
+      <button type="button" class="trash-btn trash-restore" data-record-id="${esc(String(t.tid))}" onclick="restoreTrash(this.dataset.recordId)">恢复</button>
+      <button type="button" class="trash-btn trash-drop" data-record-id="${esc(String(t.tid))}" onclick="dropTrash(this.dataset.recordId)" aria-label="彻底删除">彻底删除</button>
     </div>`).join('');
   }
   const clr=document.getElementById('trashClearBtn');
@@ -17713,36 +17717,43 @@ function exportJSON(){
   const b=new Blob([JSON.stringify(portableBackup(),null,2)],{type:'application/json'});
   dl(b,'我的清单_'+today()+'.json'); toast('已导出完整 JSON（明文）');
 }
-function exportCSV(){
-  const hdr=['名称','分类','作品年份','开始时间','结束时间','导演/作者','评分','状态','标签','备注','人物','添加日期'];
-  const rows=data.map(d=>[
-    d.name,getCat(d.type).name,d.year||'',d.startDate||'',d.watchDate||'',d.creator||'',
-    d.score||'',SMAP[d.status]?.lbl||'',(d.tags||[]).join('|'),d.note||'',peopleText(d.people).replace(/\n/g,' | '),d.date||''
-  ]);
-  const csv=[hdr,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
-  const b=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
-  dl(b,'我的清单_'+today()+'.csv'); toast('已导出 CSV');
-}
 async function importJSON(e){
   const file=e.target.files[0];if(!file)return;
   e.target.value='';
-  let backup;
+  let parsed;
   try{
-    const parsed=JSON.parse(await file.text());
-    backup=Array.isArray(parsed)?{data:parsed}:parsed;
+    parsed=JSON.parse(await file.text());
+  }catch{
+    toast('导入失败：请选择有效的 My List JSON 备份。本次导入未写入数据。');
+    return;
+  }
+  const backup=Array.isArray(parsed)?{data:parsed}:parsed;
+  try{
     const isObject=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
-    const isRecord=value=>isObject(value)&&
-      ((typeof value.id==='string'&&value.id.length>0)||Number.isFinite(value.id));
-    const isRecordList=value=>Array.isArray(value)&&value.every(isRecord)&&
-      new Set(value.map(record=>String(record.id))).size===value.length;
-    if(!isObject(backup)||!isRecordList(backup.data))throw new Error('书影数据无效');
-    for(const key of ['categories','notes']){
-      if(Object.hasOwn(backup,key)&&!isRecordList(backup[key]))throw new Error('分类或笔记数据无效');
+    function checkRecords(records,label,key='id'){
+      if(!Array.isArray(records))throw new Error(label+'必须是列表');
+      const positions=new Map();
+      for(const [index,record] of records.entries()){
+        const position=index+1;
+        const entry=label+'第 '+position+' 条记录';
+        if(!isObject(record))throw new Error(entry+'格式无效');
+        const id=record[key];
+        if(id==null||(typeof id==='string'&&!id.trim()))throw new Error(entry+'的 ID 为空');
+        if(typeof id!=='string'&&(key==='tid'||!Number.isFinite(id))){
+          throw new Error(entry+'的 ID 类型无效');
+        }
+        const value=String(id);
+        if(positions.has(value)){
+          throw new Error(entry+'的 ID 与第 '+positions.get(value)+' 条重复');
+        }
+        positions.set(value,position);
+      }
     }
-    if(Object.hasOwn(backup,'trash')&&(!Array.isArray(backup.trash)||
-      !backup.trash.every(value=>isObject(value)&&typeof value.tid==='string'))){
-      throw new Error('回收站数据无效');
-    }
+    if(!isObject(backup))throw new Error('请选择有效的 My List JSON 备份');
+    checkRecords(backup.data,'书影音列表');
+    if(Object.hasOwn(backup,'categories'))checkRecords(backup.categories,'书影音分类');
+    if(Object.hasOwn(backup,'notes'))checkRecords(backup.notes,'笔记列表');
+    if(Object.hasOwn(backup,'trash'))checkRecords(backup.trash,'回收站','tid');
     if(Object.hasOwn(backup,'noteSubs')&&
       (!Array.isArray(backup.noteSubs)||!backup.noteSubs.every(value=>typeof value==='string'))){
       throw new Error('笔记分类无效');
@@ -17760,7 +17771,7 @@ async function importJSON(e){
       if(Object.hasOwn(backup,key)&&backup[key]!==null&&!isObject(backup[key]))throw new Error('设置数据无效');
     }
   }catch(err){
-    toast('导入失败：请选择有效的 My List JSON 备份');
+    toast('导入失败：'+err.message+'。本次导入未写入数据。');
     return;
   }
 
@@ -20327,12 +20338,12 @@ function renderNotesContent(){
         : renderRich(n.body||'',{preserveBlankLines:true});
       const hasCardMenu=n.subCat==='日记'||n.subCat==='收集';
       const diaryMenu=hasCardMenu?' data-diary-menu="1"':'';
-      const diaryMore=hasCardMenu?`<button type="button" class="diary-more-btn" aria-label="${esc(n.subCat)}更多操作" aria-haspopup="menu" aria-expanded="false" aria-controls="diaryActionMenu" onclick="openDiaryCardMenu(event,this,'${n.id}')">${ICON_MORE}</button>`:'';
+      const diaryMore=hasCardMenu?`<button type="button" class="diary-more-btn" aria-label="${esc(n.subCat)}更多操作" aria-haspopup="menu" aria-expanded="false" aria-controls="diaryActionMenu" ${recordIdAttrs(n.id)} onclick="openDiaryCardMenu(event,this,readRecordId(this))">${ICON_MORE}</button>`:'';
       const dateTitle=monthMode?noteDateInputValue(n.title):'';
       const titleLine=monthMode&&(!n.title||dateTitle)?'':
         `<div class="note-title${titleCls}">${n.title?hl(n.title):esc(title)}</div>`;
-      const actions=hasCardMenu?'':`<button class="note-edit" onclick="event.stopPropagation();openNoteEdit('${n.id}')" title="编辑" type="button">编辑</button>
-        <button class="note-act" onclick="event.stopPropagation();askDelNoteById('${n.id}')" title="删除">删除</button>`;
+      const actions=hasCardMenu?'':`<button class="note-edit" ${recordIdAttrs(n.id)} onclick="event.stopPropagation();openNoteEdit(readRecordId(this))" title="编辑" type="button">编辑</button>
+        <button class="note-act" ${recordIdAttrs(n.id)} onclick="event.stopPropagation();askDelNoteById(readRecordId(this))" title="删除">删除</button>`;
       const recordDate=monthMode?noteRecordDateISO(n):'';
       const dateHeading=recordDate?`<time class="note-record-date" datetime="${recordDate}">${recordDate} ${noteRecordWeekday(recordDate)}</time>`:'';
       const head=desktopMonth?`<div class="note-head">${dateHeading}${titleLine}</div>`:
@@ -20343,7 +20354,7 @@ function renderNotesContent(){
       const cardMonth=noteMonthKey(n);
       const monthHeading=yearView&&cardMonth!==previousRecordMonth?`<h2 class="note-year-section">${Number(cardMonth.slice(5))}月</h2>`:'';
       previousRecordMonth=cardMonth;
-      return `${monthHeading}<div class="note-card collect expanded${monthMode&&!desktopMonth?' note-record-card':''}" data-nid="${n.id}"${diaryMenu} onclick="toggleCollectCard('${n.id}', event)">
+      return `${monthHeading}<div class="note-card collect expanded${monthMode&&!desktopMonth?' note-record-card':''}" data-nid="${esc(String(n.id))}"${diaryMenu} ${recordIdAttrs(n.id)} onclick="toggleCollectCard(readRecordId(this), event)">
         ${diaryMore}${head}
         <div class="note-preview${fullBody?'':' empty'}">${fullBody||'（无内容）'}</div>
         <div class="note-foot">${foot}</div>
@@ -20354,9 +20365,9 @@ function renderNotesContent(){
     const preview=isBook?bookNotePreview(n.body):notePreviewInline(n.body);
     const prevCls=n.body?(isBook?' book':''):' empty';
     const tlBtn=isBook
-      ? `<button class="tl-btn" onclick="event.stopPropagation();openTimeline('${n.id}')" title="查看时间线" type="button">📖 时间线</button>`
+      ? `<button class="tl-btn" ${recordIdAttrs(n.id)} onclick="event.stopPropagation();openTimeline(readRecordId(this))" title="查看时间线" type="button">📖 时间线</button>`
       : '';
-    return `<div class="note-card" data-nid="${n.id}" onclick="openNoteEdit('${n.id}')">
+    return `<div class="note-card" data-nid="${esc(String(n.id))}" ${recordIdAttrs(n.id)} onclick="openNoteEdit(readRecordId(this))">
       <div class="note-head">
         <div class="note-title${titleCls}">${n.title?hl(n.title):esc(title)}</div>
         <div class="note-date">${fmtNoteDate(n.updatedAt)}</div>
@@ -20366,7 +20377,7 @@ function renderNotesContent(){
         <span class="note-subcat">${esc(n.subCat||'灵感')}</span>
         ${(n.tags||[]).slice(0,3).map(t=>`<span class="ctag">${hl(t)}</span>`).join('')}
         ${tlBtn}
-        <button class="note-act" onclick="event.stopPropagation();askDelNoteById('${n.id}')" title="删除">删除</button>
+        <button class="note-act" ${recordIdAttrs(n.id)} onclick="event.stopPropagation();askDelNoteById(readRecordId(this))" title="删除">删除</button>
       </div>
     </div>`;
   }).join('');
@@ -21876,9 +21887,9 @@ function renderMemoFieldContent(noteId,f){
   const valueHtml=`<div class="memo-field-value ${valueCls}">${displayValue}</div>`;
   const copyLabel=esc('复制'+f.label);
   const revealButton=f.isPassword
-    ? `<button class="memo-btn" onclick="event.stopPropagation();toggleMemoReveal('${sk}')" title="${revealed?'隐藏密码':'显示密码'}" aria-label="${revealed?'隐藏密码':'显示密码'}" aria-pressed="${!!revealed}" type="button">${revealed?MEMO_ICON.eyeOff:MEMO_ICON.eye}</button>`
+    ? `<button class="memo-btn" data-state-key="${esc(sk)}" onclick="event.stopPropagation();toggleMemoReveal(this.dataset.stateKey)" title="${revealed?'隐藏密码':'显示密码'}" aria-label="${revealed?'隐藏密码':'显示密码'}" aria-pressed="${!!revealed}" type="button">${revealed?MEMO_ICON.eyeOff:MEMO_ICON.eye}</button>`
     : '';
-  return `<div class="memo-field-content">${valueHtml}${revealButton}<button class="memo-btn" onclick="event.stopPropagation();memoCopy(event,'${noteId}','${f.key}')" title="${copyLabel}" aria-label="${copyLabel}" type="button">${MEMO_ICON.copy}</button></div>`;
+  return `<div class="memo-field-content">${valueHtml}${revealButton}<button class="memo-btn" ${recordIdAttrs(noteId)} data-field-key="${esc(String(f.key))}" onclick="event.stopPropagation();memoCopy(event,readRecordId(this),this.dataset.fieldKey)" title="${copyLabel}" aria-label="${copyLabel}" type="button">${MEMO_ICON.copy}</button></div>`;
 }
 
 function renderMemoFieldRow(noteId,fields){
@@ -22001,12 +22012,12 @@ function renderMemoCard(n){
   const title=n.title||'（无标题）';
   const titleCls=n.title?'':' empty';
   const expanded=memoExpandedState.has(n.id);
-  return `<div class="note-card memo-card" data-nid="${n.id}">
-    <div class="memo-head" onclick="event.stopPropagation();toggleMemoExpanded('${n.id}')">
-      <button class="memo-title memo-toggle${titleCls}" type="button" onclick="event.stopPropagation();toggleMemoExpanded('${n.id}')" aria-expanded="${expanded}" aria-controls="memo-details-${n.id}" aria-label="${expanded?'收起':'展开'}备忘">${n.title?hl(n.title):esc(title)}</button>
+  return `<div class="note-card memo-card" data-nid="${esc(String(n.id))}">
+    <div class="memo-head" ${recordIdAttrs(n.id)} onclick="event.stopPropagation();toggleMemoExpanded(readRecordId(this))">
+      <button class="memo-title memo-toggle${titleCls}" type="button" ${recordIdAttrs(n.id)} onclick="event.stopPropagation();toggleMemoExpanded(readRecordId(this))" aria-expanded="${expanded}" aria-controls="memo-details-${esc(String(n.id))}" aria-label="${expanded?'收起':'展开'}备忘">${n.title?hl(n.title):esc(title)}</button>
       <div class="memo-tag-pills">${renderMemoTagPills(n)}</div>
     </div>
-    <div id="memo-details-${n.id}" class="memo-details${expanded?' is-expanded':''}">
+    <div id="memo-details-${esc(String(n.id))}" class="memo-details${expanded?' is-expanded':''}">
       <div class="memo-details-clip">${renderMemoDetails(n)}</div>
     </div>
   </div>`;
@@ -22068,7 +22079,7 @@ function renderMemoCard(n){
 
 function renderMemoTagPills(n){
   const tags=n.tags&&n.tags.length?n.tags:['未分类'];
-  return tags.map(tag=>`<button class="memo-tag-pill" onclick="event.stopPropagation();openMemoTagMenu(event,'${n.id}')" aria-haspopup="dialog" title="选择标签" type="button"><span>${esc(tag)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m7 10 5 5 5-5"/></svg></button>`).join('');
+  return tags.map(tag=>`<button class="memo-tag-pill" ${recordIdAttrs(n.id)} onclick="event.stopPropagation();openMemoTagMenu(event,readRecordId(this))" aria-haspopup="dialog" title="选择标签" type="button"><span>${esc(tag)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m7 10 5 5 5-5"/></svg></button>`).join('');
 }
 function closeMemoTagMenu(){
   const menu=document.getElementById('memoTagMenu');
