@@ -3450,7 +3450,9 @@ mark.shl{
     background:var(--chapter-selection-bg);
   }
   .desktop-chapter-heading>.tl-section-btn:not([hidden]){
-    flex:1;align-self:stretch;height:auto;padding:var(--sp-4) var(--sp-10);
+    flex:1;align-self:stretch;height:auto;
+    padding-block:var(--sp-4);padding-inline:var(--sp-12) var(--sp-10);
+    line-height:var(--lh-normal);
     gap:var(--sp-8);background:transparent;border:0;border-radius:var(--r);
   }
   .desktop-chapter-heading>.tl-section-btn[aria-expanded="false"] .tl-chapter-group-arrow{
@@ -3462,7 +3464,6 @@ mark.shl{
     padding:var(--sp-8) var(--sp-12);overflow-wrap:anywhere;
     -webkit-user-select:text;user-select:text;
   }
-  .desktop-chapter-section>.desktop-chapter-reader{padding:var(--sp-12) var(--sp-12) var(--sp-8);}
   .desktop-section-footer{display:flex;justify-content:flex-end;margin-top:var(--sp-8);}
 
   .desktop-chapter-section,
