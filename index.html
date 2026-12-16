@@ -3441,7 +3441,7 @@ mark.shl{
     /* 标题底色铺到描边下方，遮住滚经顶边的文字。 */
     position:sticky;inset-block-start:0;z-index:3;
   }
-  .desktop-chapter-layout :is(.tl-chapter-single[open]>.tl-head,.tl-chapter-group:not(.collapsed)>.tl-chapter-group-head,.desktop-chapter-heading:has(>.tl-section-btn[aria-expanded="true"])){
+  .desktop-chapter-layout :is(.tl-chapter-single[open]>.tl-head,.tl-chapter-group:not(.collapsed):not(:has(.tl-section-btn[aria-expanded="true"]:not([hidden])))>.tl-chapter-group-head,.desktop-chapter-heading:has(>.tl-section-btn[aria-expanded="true"])){
     background:var(--chapter-selection-bg,var(--accent-light));border-radius:var(--r);
     >.desktop-hover-layer{border-radius:inherit;}
   }
