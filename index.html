@@ -3336,23 +3336,17 @@ mark.shl{
     margin-block:calc(var(--desktop-detail-top-inset) + var(--bd)) var(--bd);
     margin-inline:calc(var(--desktop-media-detail-gutter) + var(--bd)) var(--bd);
     padding:0;
-    background:var(--surface);
-    border-radius:var(--rlg);
-    /* 描边画在滚动区域外，防止缩放后的裁切边缘叠出一条内线。 */
-    box-shadow:0 0 0 var(--bd) var(--border);
     scrollbar-gutter:auto;scrollbar-width:none;
   }
   body.detail-open .app:not(.desktop-sidebar-collapsed)>.main>.content>.vhdr{
     display:none;
   }
-  body.detail-open .app:not(.desktop-sidebar-collapsed)>.main>.content>#twrap{
-    border:0;border-radius:0;box-shadow:none;
+  body.detail-open .main>.content :is(#twrap,.media-month-card){
+    background:transparent;border:0;border-radius:0;box-shadow:none;
   }
-  body.detail-open .app:not(.desktop-sidebar-collapsed)>.main>.content .media-month-card{
-    border-inline:0;border-radius:0;
-  }
+  body.detail-open #mlist .mrow:not([aria-current="true"],.desktop-hover-host){background:transparent;}
+  body.detail-open #mlist .mrow::after{right:var(--row-inset);}
   body.detail-open .content .media-month-title{font-size:var(--fs-caption);}
-  /* 行背景铺满整行，外侧圆角由列表卡片统一裁切。 */
   body.detail-open #mlist .mrow[aria-current="true"]{
     background:var(--accent-light);
     content-visibility:visible;
