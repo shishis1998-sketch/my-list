@@ -3329,6 +3329,11 @@ mark.shl{
   }
   body.detail-open .content>.sbar{display:none;}
   body.detail-open .main>.content>.vhdr{display:flex;flex-wrap:wrap;}
+  body.detail-open .app.desktop-sidebar-collapsed>.main>.content{padding-block-start:0;}
+  body.detail-open .app.desktop-sidebar-collapsed>.main>.content>.vhdr{
+    position:sticky;inset-block-start:0;z-index:20;background:var(--bg);
+    margin-block-end:0;padding-block:var(--desktop-media-detail-gutter) var(--sp-12);
+  }
   body.detail-open .app:not(.desktop-sidebar-collapsed)>.main>.content{
     /* 短列表随内容收尾，长列表在可用高度内滚动。 */
     align-self:start;
@@ -3344,6 +3349,8 @@ mark.shl{
   body.detail-open .main>.content :is(#twrap,.media-month-card){
     background:transparent;border:0;border-radius:0;box-shadow:none;
   }
+  body.detail-open #mlist .mrow{border-radius:var(--r);}
+  body.detail-open #mlist .mrow>.desktop-hover-layer{border-radius:inherit;}
   body.detail-open #mlist .mrow:not([aria-current="true"],.desktop-hover-host){background:transparent;}
   body.detail-open #mlist .mrow::after{right:var(--row-inset);}
   body.detail-open .content .media-month-title{font-size:var(--fs-caption);}
