@@ -3330,7 +3330,9 @@ mark.shl{
   body.detail-open .content>.sbar{display:none;}
   body.detail-open .main>.content>.vhdr{display:flex;flex-wrap:wrap;}
   body.detail-open .app:not(.desktop-sidebar-collapsed)>.main>.content{
-    /* 圆角边框属于滚动视口，标题和条目一起在框内滚动。 */
+    /* 短列表随内容收尾，长列表在可用高度内滚动。 */
+    align-self:start;
+    max-block-size:calc(100% - var(--desktop-detail-top-inset) - 2 * var(--bd));
     margin-block:calc(var(--desktop-detail-top-inset) + var(--bd)) var(--bd);
     margin-inline:calc(var(--desktop-media-detail-gutter) + var(--bd)) var(--bd);
     padding:0;
