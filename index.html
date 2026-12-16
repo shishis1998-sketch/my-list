@@ -3398,8 +3398,17 @@ mark.shl{
   }
   .desktop-timeline-top-edge.chapter-action-selected{--timeline-edge-color:var(--accent);}
   #detailBookNoteCard.desktop-chapter-layout{border:0;background:none;padding:0;box-shadow:none;}
+  .dt-body:has(> .dt-sec > .desktop-chapter-layout) > .dt-top:not(.dt-top-book)::after,
+  #detailBookNoteCard.desktop-chapter-layout>.desktop-timeline-top-edge::before,
+  #detailBookNoteCard.desktop-chapter-layout>.desktop-timeline-top-edge::after{content:none;}
   #detailBookNoteCard.desktop-chapter-layout>.tl{
-    grid-template-columns:minmax(0,1fr);margin-inline:0;
+    grid-template-columns:minmax(0,1fr);gap:0;margin-inline:0;
+  }
+  .desktop-chapter-layout>.tl>:is(.tl-chapter-single,.tl-chapter-group){
+    background:transparent;border:0;border-radius:0;
+  }
+  .desktop-chapter-layout>.tl>:not([hidden])~:not([hidden]){
+    border-block-start:1px solid var(--border-soft);
   }
   .desktop-chapter-layout .tl-chapter-single{cursor:default;}
   .desktop-chapter-layout .tl-chapter-single>.tl-head{align-items:center;gap:var(--sp-8);}
