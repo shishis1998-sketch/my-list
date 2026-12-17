@@ -2377,7 +2377,8 @@ body.cal-open .content{display:none!important;}
 /* 章节卡片本体：与时间线外面的笔记卡片同款描边（1px var(--ink)），无阴影 */
 .tl-item{background:var(--surface);border:var(--bd) solid var(--ink);border-radius:var(--rlg);
   transition:border-color .18s,transform .1s;cursor:pointer;}
-.tl-item:active{transform:scale(.99);}
+/* 桌面章节内含阅读区和编辑框，点击正文时整张卡片保持原尺寸。 */
+.tl-item:not(details.tl-chapter-single):active{transform:scale(.99);}
 .tl-item.open{border-color:var(--accent);}
 
 /* 章节标题区：紧凑高度，四周统一 12px。 */
