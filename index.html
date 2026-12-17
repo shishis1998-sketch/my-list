@@ -15321,13 +15321,13 @@ function editChapterAction(){
     :chapter?[index]:[];
   if(!indexes.length)return;
   chapterNamesDraft={id:item.id,source,indexes};
-  const field=(label,value,name)=>`<label>${label}<input name="${name}" class="chapter-title-input" value="${esc(value)}" required></label>`;
+  const field=(label,value,name,optional=false)=>`<label>${label}${optional?'（可选）':''}<input name="${name}" class="chapter-title-input" value="${esc(value)}"${optional?'':' required'}></label>`;
   const name=target.group??(section?null:chapter.title);
   document.getElementById('chapterNamesFields').innerHTML=
     (name==null?'':field('章节名称',name,'chapter'))+
     indexes.map((i,n)=>{
       const part=timelineSectionTitle(chapters[i].title);
-      return part?field(target.group==null?'小节名称':('小节名称 '+(n+1)),part.section,'section-'+i):'';
+      return part?field(target.group==null?'小节名称':('小节名称 '+(n+1)),part.section,'section-'+i,indexes.length===1):'';
     }).join('');
   const sheet=document.getElementById('chapterNamesSheet');
   document.getElementById('chapterNamesFields').scrollTop=0;
@@ -15350,7 +15350,7 @@ function saveChapterNames(form){
   const item=data.find(d=>d.id===id);
   if(!item||detailId!==id||(item.bookNote||'')!==source){toast('章节已更新，请取消后重新打开');return;}
   const values=new FormData(form);
-  if([...values.values()].some(value=>!value.trim())){toast('请填写名称');return;}
+  if([...form.querySelectorAll('input[required]')].some(input=>!input.value.trim())){toast('请填写名称');return;}
   const chapters=parseChapters(source);
   const titles=chapters.map(c=>c.title);
   let next=source;
