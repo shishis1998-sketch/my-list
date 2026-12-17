@@ -6753,19 +6753,6 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 }
 @media(prefers-reduced-motion:reduce){.vhdr>.bb-actions.note-floating-actions>.bb-sbox,.vhdr>.bb-actions.note-floating-actions>.bb-sortbtn{transition:none!important;}}
 
-/* 备忘悬浮操作组件与底部导航共用手势显隐状态。 */
-@media(max-width:900px), (pointer:coarse){
- body.notes-mode:has(#nlist[data-memo-view]) .content>.vhdr>.bb-actions.note-floating-actions{
-  transition:transform .25s ease,opacity .25s ease;
- }
- body.notes-mode.tabs-hidden:not(.kb-open):not(.vv-track):has(#nlist[data-memo-view]) .content>.vhdr>.bb-actions.note-floating-actions:not(.note-search-open){
-  transform:translateY(calc(150px + env(safe-area-inset-bottom)));opacity:0;
- }
-}
-@media(prefers-reduced-motion:reduce){
- body.notes-mode:has(#nlist[data-memo-view]) .content>.vhdr>.bb-actions.note-floating-actions{transition:none;}
-}
-
 /* 搜索共用外层胶囊描边，输入框自身不再画第二圈。 */
 @media(max-width:900px), (pointer:coarse){
  body.notes-mode .content>.vhdr>.bb-actions.note-floating-actions.note-search-open{
@@ -6937,9 +6924,17 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     position:relative;
     clip-path:inset(0 0 var(--dock-cut) round var(--rlg));
   }
+  /* 书影裁切时只画一圈边框，避免原卡片的 overflow 裁掉补绘的两侧。 */
+  :is(.media-month-card,.twrap).dock-cut{
+    overflow:visible;border-color:transparent;
+  }
   .dock-cut:not([data-diary-menu],.note-month-row)::before{
     content:"";position:absolute;inset:-1px -1px calc(var(--dock-cut) - 1px);
     border:1px solid var(--border);border-radius:var(--rlg);pointer-events:none;z-index:5;
+  }
+  /* 隔开紧贴底边的行分隔线，避免在圆角处形成双线。 */
+  :is(.media-month-card,.twrap).dock-cut::before{
+    background:linear-gradient(var(--surface),var(--surface)) bottom / 100% 4px no-repeat padding-box;
   }
   body{--mobile-dock-shadow:0 0 6px rgba(0,0,0,.07);}
   #bottombar,
@@ -20429,7 +20424,7 @@ function renderNotesContent(){
   document.getElementById('vtitle').textContent=curNoteSub;
   let L=filteredNotes();
   const monthMode=noteUsesRecordDates(curNoteSub);
-  if(monthMode)document.body.classList.remove('tabs-hidden');
+  if(monthMode||curNoteSub==='备忘')document.body.classList.remove('tabs-hidden');
   const groups=monthMode?groupNotesByMonth(L):{};
   const months=Object.keys(groups).sort((a,b)=>curSort==='n-date-asc'?a.localeCompare(b):b.localeCompare(a));
   // 数据变化后若当前月份已经没有记录，自动退回月份总览。
@@ -23348,7 +23343,7 @@ document.addEventListener('touchstart', function(){}, {passive:true});
   // 只监听正文区域，分类栏横滑、底部操作、弹窗和其他页面不参与。
   let noteTouch=null;
   function noteGestureEnabled(){
-    return isMobileLayout()&&isNoteMode()&&!noteUsesRecordDates(curNoteSub)&&
+    return isMobileLayout()&&isNoteMode()&&curNoteSub!=='备忘'&&!noteUsesRecordDates(curNoteSub)&&
       !['cal-open','detail-open','sb-open','modal-open','kb-open'].some(c=>document.body.classList.contains(c));
   }
   document.addEventListener('touchstart',e=>{
