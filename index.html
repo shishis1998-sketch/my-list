@@ -6410,18 +6410,23 @@ body.cal-view-period #pvEditFab{display:grid;}
   .tlsheet-head,.mfsheet-head,.pv-sheet>.pv-sheet-head,.pv-sheet>.pv-tag-head{
     cursor:default;touch-action:auto;
   }
-  :is(#tlSheet,#chapterNamesSheet,#noteSheet) .tlsheet-head,
-  #noteModal .mhdr{padding-block:var(--sp-14);}
+  /* 桌面弹窗统一由标题栏提供上下留白，避免与外壳叠加。 */
+  :is(.mbox,.tlsheet,.search-drawer,#mfSheet) :is(.tlsheet-head,.mhdr,.mfsheet-head),
+  .pv-sheet>:is(.pv-sheet-head,.pv-tag-head),
+  #calViewPeriod .year-picker-title{
+    margin-block:0;padding-block:var(--sp-14);flex-shrink:0;
+  }
+  .pv-sheet{padding-top:0;}
   .mfsheet{padding-bottom:var(--sp-16);}
   #pvSheet{
     width:min(680px,calc(100vw - 48px));max-width:680px;
-    height:min(70vh,620px);max-height:min(70vh,620px);padding-block:var(--sp-4) var(--sp-16);
+    height:min(70vh,620px);max-height:min(70vh,620px);padding-bottom:var(--sp-16);
   }
   #pvCardsSheet,#pvTagSheet{height:auto;max-height:min(70vh,580px);}
 
   #calViewPeriod .year-picker-overlay{align-items:center;justify-content:center;padding:var(--sp-24);}
   #calViewPeriod .year-picker-sheet{
-    width:min(480px,100%);padding:var(--sp-16) 0;border:1px solid var(--border);
+    width:min(480px,100%);padding:0 0 var(--sp-16);border:1px solid var(--border);
     border-radius:var(--rxl);overflow:hidden;
   }
 }
