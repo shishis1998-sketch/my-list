@@ -735,6 +735,7 @@ body.pe-dragging{user-select:none;-webkit-user-select:none;}
 @media(max-width:900px), (pointer:coarse){.media-month-title{padding-left:var(--sp-14);padding-right:var(--sp-14);}}
 
 /* Desktop book catalog and its compact detail sidebar. */
+:root{--book-nav-height:44px;}
 .book-list{
   --book-columns:minmax(0,2.4fr) minmax(0,1.35fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,.75fr) minmax(0,1.2fr);
 }
@@ -754,7 +755,15 @@ body.pe-dragging{user-select:none;-webkit-user-select:none;}
 .book-list-row:last-child::after{display:none;}
 body.detail-open .book-list-head,
 body.detail-open .book-list-row>[role="cell"]:nth-child(n+3){display:none;}
-body.detail-open .book-list .book-list-row{grid-template-columns:minmax(0,1fr);gap:0;}
+/* 与书籍详情导航等高，书名优先，作者只占剩余空间。 */
+body.detail-open .book-list .book-list-row{
+  display:flex;height:calc(var(--book-nav-height) + 1px);padding-block:0;gap:0;
+}
+body.detail-open .book-list-row>[role="cell"]:first-child{flex:none;max-width:100%;}
+body.detail-open .book-list-row>[role="cell"]:nth-child(2){
+  margin-left:auto;text-indent:var(--sp-10);
+}
+body.detail-open .book-list-row>[role="cell"]:nth-child(2)[title=""]{display:none;}
 
 /* ===== MODAL ===== */
 .moverlay{display:none;position:fixed;inset:0;background:rgba(10,8,6,.55);z-index:100;align-items:center;justify-content:center;padding:var(--sp-20);}
@@ -6613,7 +6622,7 @@ body.kb-open .search-drawer .media-search-box{margin-bottom:var(--sp-8);}
   .dt-top-book .dt-tabs{padding:0 44px 0 0;}
   .dt-top-book .dt-tabs .cal-vtoggle{display:flex;width:100%;padding:0;background:transparent;border:0;border-bottom:1px solid var(--border-soft);border-radius:0;box-shadow:none;}
   .dt-top-book .dt-tabs .cvt-thumb{display:none;}
-  .dt-top-book .dt-tabs .cal-vtoggle .cvt{flex:1;min-height:44px;padding:var(--sp-8);border-radius:0;background:transparent;color:var(--text-secondary);font-weight:400;transition:none;}
+  .dt-top-book .dt-tabs .cal-vtoggle .cvt{flex:1;min-height:var(--book-nav-height);padding:var(--sp-8);border-radius:0;background:transparent;color:var(--text-secondary);font-weight:400;transition:none;}
   .dt-top-book .dt-tabs .cal-vtoggle .cvt.on{color:var(--accent);font-weight:700;}
   .dt-top-book .dt-tabs .cvt.on::after{content:'';position:absolute;bottom:0;left:var(--sp-8);right:var(--sp-8);height:3px;border-radius:3px;background:var(--accent);}
 }
