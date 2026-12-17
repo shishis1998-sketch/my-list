@@ -6124,7 +6124,7 @@ body.cal-view-period #pvEditFab{display:grid;}
     position:relative;overflow:visible;border-color:transparent;transition-property:background-color;
     clip-path:inset(var(--note-scroll-cut) 0 0 round var(--rlg));
   }
-  body.notes-mode #nlist .note-scroll-cut::before{
+  body.notes-mode #nlist .note-scroll-cut:not([data-diary-menu])::before{
     content:"";position:absolute;inset:calc(var(--note-scroll-cut) - 1px) -1px -1px;
     border:1px solid var(--border);border-radius:var(--rlg);
     pointer-events:none;z-index:5;
@@ -6915,6 +6915,10 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 @media(prefers-reduced-motion:reduce){#syncModal .sync-switch-track,#syncModal .sync-switch-track::after{transition:none;}}
 
 
+/* 收集和日记保留圆角底色，滚动到上下边界时也不补描边。 */
+#nlist .note-card[data-diary-menu],
+#nlist[data-month-view] .note-month-row{border-color:transparent;}
+
 /* 手机主导航复用现有操作胶囊的 58px 外框 / 48px 按钮。 */
 @media(max-width:900px), (pointer:coarse){
   body{
@@ -6933,7 +6937,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     position:relative;
     clip-path:inset(0 0 var(--dock-cut) round var(--rlg));
   }
-  .dock-cut::before{
+  .dock-cut:not([data-diary-menu],.note-month-row)::before{
     content:"";position:absolute;inset:-1px -1px calc(var(--dock-cut) - 1px);
     border:1px solid var(--border);border-radius:var(--rlg);pointer-events:none;z-index:5;
   }
@@ -23538,7 +23542,8 @@ document.addEventListener('touchstart', function(){}, {passive:true});
     if(mobile.matches && bar.offsetHeight && !body.classList.contains('kb-open')){
       const edge=window.innerHeight-parseFloat(getComputedStyle(body,'::after').height);
       const selector=body.classList.contains('sb-open')?'#appSidebar .ncard':
-        body.matches('.notes-mode:not(.cal-open,.detail-open)')?'#nlist :is(.note-card,.note-month-row)':'';
+        body.matches('.notes-mode:not(.cal-open,.detail-open)')?'#nlist :is(.note-card,.note-month-row)':
+        body.matches(':not(.notes-mode,.cal-open,.detail-open)')?'#twrap:not(.media-monthly), #mlist .media-month-card':'';
       // 长卡片连续滚动时只量当前卡片。设置分组由 CSS 排序，不能假定 DOM 顺序。
       if(selector && previous?.matches(selector)){
         const rect=previous.getBoundingClientRect();
@@ -23573,7 +23578,7 @@ document.addEventListener('touchstart', function(){}, {passive:true});
   window.addEventListener('resize',schedule);
   new MutationObserver(schedule).observe(body,{attributes:true,attributeFilter:['class']});
   const observer=new ResizeObserver(schedule);
-  for(const el of [bar,body,document.getElementById('nlist')]) observer.observe(el);
+  for(const el of [bar,body,document.getElementById('nlist'),document.getElementById('mlist')]) observer.observe(el);
   schedule();
 })();
 // 只在卡片穿过笔记滚动区顶部时补齐卡片自身的圆角描边。
