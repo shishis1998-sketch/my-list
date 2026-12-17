@@ -6924,10 +6924,27 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     position:relative;
     clip-path:inset(0 0 var(--dock-cut) round var(--rlg));
   }
-  .dock-cut:not([data-diary-menu],.note-month-row)::before{
+  .dock-cut::before{
     content:"";position:absolute;inset:-1px -1px calc(var(--dock-cut) - 1px);
     border:1px solid var(--border);border-radius:var(--rlg);pointer-events:none;z-index:5;
   }
+  /* 笔记用底部内边距承载吸附圆角，不改变卡片高度。 */
+  body.notes-mode:not(.kb-open) #nlist .swipe-wrap{overflow:clip;}
+  body.notes-mode:not(.kb-open) #nlist .note-card{
+    --note-bottom-pad:var(--sp-12);
+    padding-bottom:var(--note-bottom-pad);
+  }
+  body.notes-mode:not(.kb-open) #nlist .note-record-card{--note-bottom-pad:var(--sp-14);}
+  body.notes-mode:not(.kb-open) #nlist .note-card::after{
+    content:"";display:block;position:sticky;bottom:var(--mobile-dock-reserve);
+    height:calc(var(--note-bottom-pad) + 1px);
+    margin-inline:calc(-1px - var(--note-card-inset,var(--sp-14)));
+    margin-bottom:calc(-1px - var(--note-bottom-pad));
+    pointer-events:none;z-index:6;
+    border:1px solid var(--border);border-top:0;border-radius:0 0 var(--rlg) var(--rlg);
+    box-shadow:0 0 0 var(--rlg) var(--bg);clip-path:inset(0);
+  }
+  body.notes-mode:not(.kb-open) #nlist .note-card[data-diary-menu]::after{border-color:transparent;}
   /* 书影底边由浏览器吸附在底栏上方，随所属卡片的末尾自然离开。 */
   /* 将描边放在滑动行上层，避免行背景盖住上圆角和两侧。 */
   body:not(.detail-open,.kb-open) :is(#twrap:not(.media-monthly),#mlist .media-month-card){
@@ -23534,7 +23551,7 @@ document.addEventListener('touchstart', function(){}, {passive:true});
 })();
 </script>
 <script>
-// 手机单列卡片滑到底栏上方时，沿可见部分补齐圆角和底边。
+// 手机设置卡片滑到底栏上方时，沿可见部分补齐圆角和底边。
 (function(){
   const mobile=matchMedia('(max-width:900px), (pointer:coarse)');
   const bar=document.getElementById('bottombar');
@@ -23543,10 +23560,9 @@ document.addEventListener('touchstart', function(){}, {passive:true});
   function update(){
     frame=0;
     let current=null, cut=0;
-    if(mobile.matches && bar.offsetHeight && !body.classList.contains('kb-open')){
+    if(mobile.matches && body.classList.contains('sb-open') && bar.offsetHeight && !body.classList.contains('kb-open')){
       const edge=window.innerHeight-parseFloat(getComputedStyle(body,'::after').height);
-      const selector=body.classList.contains('sb-open')?'#appSidebar .ncard':
-        body.matches('.notes-mode:not(.cal-open,.detail-open)')?'#nlist :is(.note-card,.note-month-row)':'';
+      const selector='#appSidebar .ncard';
       // 长卡片连续滚动时只量当前卡片。设置分组由 CSS 排序，不能假定 DOM 顺序。
       if(selector && previous?.matches(selector)){
         const rect=previous.getBoundingClientRect();
@@ -23581,7 +23597,7 @@ document.addEventListener('touchstart', function(){}, {passive:true});
   window.addEventListener('resize',schedule);
   new MutationObserver(schedule).observe(body,{attributes:true,attributeFilter:['class']});
   const observer=new ResizeObserver(schedule);
-  for(const el of [bar,body,document.getElementById('nlist'),document.getElementById('mlist')]) observer.observe(el);
+  for(const el of [bar,body]) observer.observe(el);
   schedule();
 })();
 // 只在卡片穿过笔记滚动区顶部时补齐卡片自身的圆角描边。
