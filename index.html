@@ -6929,9 +6929,13 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     border:1px solid var(--border);border-radius:var(--rlg);pointer-events:none;z-index:5;
   }
   /* 书影底边由浏览器吸附在底栏上方，随所属卡片的末尾自然离开。 */
-  body:not(.detail-open,.kb-open) :is(#twrap,#mlist .media-month-card){
-    overflow:clip;
-    overflow-clip-margin:1px;
+  /* 将描边放在滑动行上层，避免行背景盖住上圆角和两侧。 */
+  body:not(.detail-open,.kb-open) :is(#twrap:not(.media-monthly),#mlist .media-month-card){
+    position:relative;overflow:clip;border:0;padding:1px;
+  }
+  body:not(.detail-open,.kb-open) :is(#twrap:not(.media-monthly),#mlist .media-month-card)::before{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
+    border:1px solid var(--border);border-radius:inherit;
   }
   body:not(.detail-open,.kb-open) :is(#twrap:not(.media-monthly),#mlist .media-month-card)::after{
     content:"";display:block;position:sticky;bottom:var(--mobile-dock-reserve);
