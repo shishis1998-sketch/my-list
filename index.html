@@ -6924,17 +6924,22 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     position:relative;
     clip-path:inset(0 0 var(--dock-cut) round var(--rlg));
   }
-  /* 书影裁切时只画一圈边框，避免原卡片的 overflow 裁掉补绘的两侧。 */
-  :is(.media-month-card,.twrap).dock-cut{
-    overflow:visible;border-color:transparent;
-  }
   .dock-cut:not([data-diary-menu],.note-month-row)::before{
     content:"";position:absolute;inset:-1px -1px calc(var(--dock-cut) - 1px);
     border:1px solid var(--border);border-radius:var(--rlg);pointer-events:none;z-index:5;
   }
-  /* 隔开紧贴底边的行分隔线，避免在圆角处形成双线。 */
-  :is(.media-month-card,.twrap).dock-cut::before{
+  /* 书影底边由浏览器吸附在底栏上方，随所属卡片的末尾自然离开。 */
+  body:not(.detail-open,.kb-open) :is(#twrap,#mlist .media-month-card){
+    overflow:clip;
+    overflow-clip-margin:1px;
+  }
+  body:not(.detail-open,.kb-open) :is(#twrap:not(.media-monthly),#mlist .media-month-card)::after{
+    content:"";display:block;position:sticky;bottom:var(--mobile-dock-reserve);
+    height:var(--rlg);margin:calc(1px - var(--rlg)) -1px -1px;
+    pointer-events:none;z-index:5;
+    border:1px solid var(--border);border-top:0;border-radius:0 0 var(--rlg) var(--rlg);
     background:linear-gradient(var(--surface),var(--surface)) bottom / 100% 4px no-repeat padding-box;
+    box-shadow:0 0 0 var(--rlg) var(--bg);clip-path:inset(0);
   }
   body{--mobile-dock-shadow:0 0 6px rgba(0,0,0,.07);}
   #bottombar,
@@ -23537,8 +23542,7 @@ document.addEventListener('touchstart', function(){}, {passive:true});
     if(mobile.matches && bar.offsetHeight && !body.classList.contains('kb-open')){
       const edge=window.innerHeight-parseFloat(getComputedStyle(body,'::after').height);
       const selector=body.classList.contains('sb-open')?'#appSidebar .ncard':
-        body.matches('.notes-mode:not(.cal-open,.detail-open)')?'#nlist :is(.note-card,.note-month-row)':
-        body.matches(':not(.notes-mode,.cal-open,.detail-open)')?'#twrap:not(.media-monthly), #mlist .media-month-card':'';
+        body.matches('.notes-mode:not(.cal-open,.detail-open)')?'#nlist :is(.note-card,.note-month-row)':'';
       // 长卡片连续滚动时只量当前卡片。设置分组由 CSS 排序，不能假定 DOM 顺序。
       if(selector && previous?.matches(selector)){
         const rect=previous.getBoundingClientRect();
