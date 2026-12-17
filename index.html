@@ -735,7 +735,7 @@ body.pe-dragging{user-select:none;-webkit-user-select:none;}
 @media(max-width:900px), (pointer:coarse){.media-month-title{padding-left:var(--sp-14);padding-right:var(--sp-14);}}
 
 /* Desktop book catalog and its compact detail sidebar. */
-:root{--book-nav-height:44px;}
+:root{--book-nav-height:44px;--book-row-height:calc(var(--book-nav-height) + 1px);}
 .book-list{
   --book-columns:minmax(0,2.4fr) minmax(0,1.35fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,.75fr) minmax(0,1.2fr);
 }
@@ -757,7 +757,7 @@ body.detail-open .book-list-head,
 body.detail-open .book-list-row>[role="cell"]:nth-child(n+3){display:none;}
 /* 与书籍详情导航等高，书名优先，作者只占剩余空间。 */
 body.detail-open .book-list .book-list-row{
-  display:flex;height:calc(var(--book-nav-height) + 1px);padding-block:0;gap:0;
+  display:flex;height:var(--book-row-height);padding-block:0;gap:0;
 }
 body.detail-open .book-list-row>[role="cell"]:first-child{flex:none;max-width:100%;}
 body.detail-open .book-list-row>[role="cell"]:nth-child(2){
@@ -3448,8 +3448,8 @@ mark.shl{
   .desktop-chapter-layout :is(.tl-chapter-group-head,.tl-chapter-single>.tl-head)>.desktop-hover-layer{
     border-radius:calc(var(--rlg) - var(--bd));
   }
-  .desktop-chapter-layout :is(.tl-chapter-group-head,.tl-chapter-single>.tl-head){
-    min-height:48px;box-sizing:border-box;
+  #detailBookNoteCard.desktop-chapter-layout :is(.tl-chapter-group-head,.tl-chapter-single>.tl-head){
+    min-height:var(--book-row-height);padding-block:var(--sp-8);box-sizing:border-box;
   }
   .desktop-chapter-layout .tl-section-grid{gap:0;margin-top:0;}
   .desktop-chapter-reader .tl-pbody{font-size:calc(15px * var(--fs-scale));font-weight:400;}
