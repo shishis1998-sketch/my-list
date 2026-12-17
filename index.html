@@ -3316,17 +3316,26 @@ mark.shl{
 }
 .snum{color:var(--text-primary);}
 
+#detailListResize{display:none;}
 /* —— 列表容器：圆角 + 描边（电脑端双栏）—— */
 @media(width > 900px) and (pointer:fine){
   .twrap{border:none;border-radius:var(--rlg);box-shadow:var(--pop-sm);background:var(--surface);}
   body.detail-open .main{
     --desktop-media-detail-gutter:var(--sp-14);
     /* 列表保留左侧留白，右侧留白由详情栏提供。 */
-    --desktop-media-list-width:calc(136px + 12 * var(--fs-caption) - var(--desktop-media-detail-gutter));
+    --default-list-width:calc(136px + 12 * var(--fs-caption) - var(--desktop-media-detail-gutter));
+    --desktop-media-list-width:clamp(200px,var(--preferred-list-width,var(--default-list-width)),min(480px,100% - 400px));
     display:grid;grid-template-columns:var(--desktop-media-list-width) minmax(0, 1fr);
     grid-template-rows:var(--sidebar-header-height) minmax(0, 1fr);height:100dvh;
   }
   body.detail-open .main>.content{background:var(--bg);}
+  body.detail-open #detailListResize{
+    display:grid;grid-area:2 / 1;justify-self:end;align-self:stretch;
+    width:12px;transform:translateX(100%);z-index:21;cursor:col-resize;
+    touch-action:none;user-select:none;outline:none;
+  }
+  #detailListResize::before{content:"";width:2px;justify-self:center;}
+  #detailListResize:is(:hover,:active,:focus-visible)::before{background:var(--accent);}
   body.detail-open .main>.topbar{
     display:flex!important;grid-column:1 / -1;grid-row:1;
     padding-inline:var(--desktop-media-detail-gutter) var(--sp-24);
@@ -7207,6 +7216,8 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   </section>
 
   <!-- ===== DETAIL VIEW：点列表某一行进来，同样与 .content 平级 ===== -->
+  <div id="detailListResize" role="separator" aria-orientation="vertical" aria-label="调整列表宽度"
+       aria-controls="mlist" aria-valuemin="200" tabindex="0" title="拖动调整列表宽度，双击恢复默认"></div>
   <div class="detail-view" id="detailRoot">
     <div class="dt-body" id="dtBody"></div>
   </div>
@@ -13293,6 +13304,67 @@ function mediaMonthGroups(items,sort){
   }));
 }
 
+// 第二栏的偏好宽度独立于窗口临时施加的上限。
+(()=>{
+  const bar=document.getElementById('detailListResize'), main=bar.parentElement;
+  const key='desktopMediaListWidth';
+  let drag=null;
+  const limit=()=>Math.max(200,Math.min(480,main.clientWidth-400));
+  const width=()=>Math.round(parseFloat(getComputedStyle(main).gridTemplateColumns));
+  function apply(value){
+    if(value==null)main.style.removeProperty('--preferred-list-width');
+    else main.style.setProperty('--preferred-list-width',value+'px');
+  }
+  function save(value){
+    apply(value);
+    try{
+      if(value==null)localStorage.removeItem(key);
+      else localStorage.setItem(key,String(value));
+    }catch{}
+  }
+  try{
+    const saved=Number(localStorage.getItem(key));
+    if(saved>=200&&saved<=480)apply(saved);
+  }catch{}
+  const observer=new ResizeObserver(()=>{
+    if(!bar.offsetWidth)return;
+    bar.setAttribute('aria-valuemax',limit());
+    bar.setAttribute('aria-valuenow',width());
+  });
+  observer.observe(main);
+  observer.observe(main.querySelector('.content'));
+  observer.observe(bar);
+  bar.addEventListener('pointerdown',e=>{
+    if(e.button!==0||drag)return;
+    bar.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,start:width(),previous:main.style.getPropertyValue('--preferred-list-width')};
+  });
+  bar.addEventListener('pointermove',e=>{
+    if(drag?.id!==e.pointerId)return;
+    const dx=e.clientX-drag.x;
+    if(!drag.value&&Math.abs(dx)<2)return;
+    drag.value=Math.round(Math.max(200,Math.min(limit(),drag.start+dx)));
+    apply(drag.value);
+  });
+  function finish(e){
+    if(drag?.id!==e.pointerId)return;
+    if(drag.value){
+      if(e.type==='pointerup')save(drag.value);
+      else main.style.setProperty('--preferred-list-width',drag.previous);
+    }
+    drag=null;
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])bar.addEventListener(type,finish);
+  bar.addEventListener('dblclick',()=>save(null));
+  bar.addEventListener('keydown',e=>{
+    if(e.key==='Enter')save(null);
+    else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      save(Math.max(200,Math.min(limit(),width()+(e.key==='ArrowLeft'?-10:10))));
+    }else return;
+    e.preventDefault();
+    e.stopPropagation();
+  });
+})();
 const desktopBookLayout=matchMedia('(width > 900px) and (pointer:fine)');
 desktopBookLayout.addEventListener('change',()=>{if(curCat==='book')render();});
 
