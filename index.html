@@ -6910,7 +6910,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 @media(max-width:900px), (pointer:coarse){
   body{
     --mobile-dock-bottom:calc(9px + env(safe-area-inset-bottom));
-    --mobile-dock-reserve:calc(var(--mobile-dock-bottom) + 58px + 10px);
+    --mobile-dock-reserve:calc(var(--mobile-dock-bottom) + 58px + var(--list-edge-gap));
     padding-bottom:calc(80px + env(safe-area-inset-bottom) + var(--kb,0px));
   }
   /* 四个主页面共用底栏背景，滚动内容止于按钮上方 10px。 */
@@ -6928,6 +6928,36 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     content:"";position:absolute;inset:-1px -1px calc(var(--dock-cut) - 1px);
     border:1px solid var(--border);border-radius:var(--rlg);pointer-events:none;z-index:5;
   }
+  /* 顶栏下的留白遮住滚动内容，圆角跟随各自卡片。 */
+  body{--list-edge-gap:10px;}
+  body:not(.notes-mode,.detail-open,.cal-open,.sb-open) .main>.content{padding-top:var(--list-edge-gap);}
+  body.notes-mode:not(.detail-open,.cal-open,.sb-open) .content>.vhdr{margin-bottom:var(--list-edge-gap);}
+  body:not(.notes-mode,.detail-open,.cal-open,.sb-open) #catfrow,
+  body.notes-mode:not(.detail-open,.cal-open,.sb-open) .content>.vhdr{
+    box-shadow:0 var(--list-edge-gap) var(--bg);
+  }
+
+  body:not(.detail-open,.cal-open,.sb-open) .media-top-edge,
+  body:not(.detail-open,.cal-open,.sb-open) #twrap:not(.media-monthly) #mlist::before,
+  body.notes-mode #nlist .note-card:not(:has(.memo-toggle[aria-expanded="true"]))::before{
+    content:"";display:block;position:sticky;z-index:5;pointer-events:none;
+    top:calc(var(--media-search-top) + var(--list-edge-gap));
+    box-sizing:border-box;height:var(--rlg);margin:-1px -1px calc(1px - var(--rlg));
+    background:linear-gradient(var(--surface),var(--surface)) top / 100% 4px no-repeat padding-box;
+    border:1px solid var(--note-edge-color,var(--border));border-bottom:0;border-radius:var(--rlg) var(--rlg) 0 0;
+    box-shadow:0 0 0 var(--rlg) var(--bg);clip-path:inset(0);
+  }
+  body.notes-mode #nlist .note-card:not(:has(.memo-toggle[aria-expanded="true"]))::before{
+    top:var(--memo-sticky-top);
+    margin-inline:calc(-1px - var(--note-card-inset,var(--sp-14)));
+    margin-top:calc(-1px - var(--sp-12));
+    margin-bottom:calc(1px + var(--sp-12) - var(--rlg));
+  }
+  body.notes-mode #nlist .memo-card:not(:has(.memo-toggle[aria-expanded="true"]))::before{
+    margin-top:calc(-1px - var(--sp-6));
+    margin-bottom:calc(1px + var(--sp-6) - var(--rlg));
+  }
+  #nlist .note-card[data-diary-menu]{--note-edge-color:transparent;}
   /* 笔记用底部内边距承载吸附圆角，不改变卡片高度。 */
   body.notes-mode:not(.kb-open) #nlist .swipe-wrap{overflow:clip;}
   body.notes-mode:not(.kb-open) #nlist .note-card{
@@ -6941,10 +6971,10 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     margin-inline:calc(-1px - var(--note-card-inset,var(--sp-14)));
     margin-bottom:calc(-1px - var(--note-bottom-pad));
     pointer-events:none;z-index:6;
-    border:1px solid var(--border);border-top:0;border-radius:0 0 var(--rlg) var(--rlg);
+    border:1px solid var(--note-edge-color,var(--border));border-top:0;border-radius:0 0 var(--rlg) var(--rlg);
     box-shadow:0 0 0 var(--rlg) var(--bg);clip-path:inset(0);
   }
-  body.notes-mode:not(.kb-open) #nlist .note-card[data-diary-menu]::after{border-color:transparent;}
+
   /* 书影底边由浏览器吸附在底栏上方，随所属卡片的末尾自然离开。 */
   /* 将描边放在滑动行上层，避免行背景盖住上圆角和两侧。 */
   body:not(.detail-open,.kb-open) :is(#twrap:not(.media-monthly),#mlist .media-month-card){
@@ -13486,7 +13516,7 @@ function render(){
   document.getElementById('twrap').classList.toggle('media-monthly',!!monthGroups&&L.length>0);
   list.innerHTML=bookTable?renderDesktopBooks(L,sort):monthGroups?monthGroups.map(group=>
     '<section class="media-month-group"><h2 class="media-month-title">'+esc(group.label)+'</h2>'+
-    '<div class="media-month-card">'+group.items.map(renderRow).join('')+'</div></section>'
+    '<div class="media-month-card"><span class="media-top-edge" aria-hidden="true" hidden></span>'+group.items.map(renderRow).join('')+'</div></section>'
   ).join(''):L.map(renderRow).join('');
   if(!bookTable)enhanceMediaSwipe(list);
   syncDetailListSelection();
@@ -23641,7 +23671,7 @@ document.addEventListener('touchstart', function(){}, {passive:true});
     frame=0;
     const sticky=getComputedStyle(header).position==='sticky';
     list.style.setProperty('--memo-sticky-top',
-      (sticky?header.getBoundingClientRect().height:0)+'px');
+      sticky?'calc('+header.getBoundingClientRect().height+'px + var(--list-edge-gap, 0px))':'0px');
     list.querySelectorAll('.memo-card').forEach(card=>{
       const head=card.querySelector('.memo-head');
       const expanded=card.querySelector('.memo-toggle')?.getAttribute('aria-expanded')==='true';
