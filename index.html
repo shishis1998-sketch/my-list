@@ -9374,22 +9374,14 @@ window.PV = (function(){
     let symEditFocus = false;
     let symptomPickerOpen = false;
     let symptomPickerQuery = '';
-    let symRows = [];          // 这一次打开要列出的症状（打开时定好，之后不再重排）
-
-    // 这一屏列哪 5 条症状：已记的一定露出来，其余按最近 60 天用得多少补齐。
-    // 只在打开抽屉/新建标签时算一次——勾一下就重排的话，取消勾选会让那一行
-    // 从手指底下跑掉，下一次点就点到别人了。
-    function pickSymRows(y, m, d) {
+    // 打开选择器时固定常用分组，避免点选后标签换位。
+    let frequentSymptoms = [];
+    function pickFrequentSymptoms() {
       const use = symUseCount();
-      const ranked = SYMPTOMS_LIB.slice()
-        .sort((a, b) => (use[b] || 0) - (use[a] || 0));   // sort 稳定：同频次保持库内原序
-      const sel = getSym(y, m, d);
-      const out = ranked.filter(n => sel.includes(n));
-      for (const n of ranked) {
-        if (out.length >= SYM_ROW_MAX) break;
-        if (!out.includes(n)) out.push(n);
-      }
-      return out;
+      return [...new Set(SYMPTOMS_LIB)]
+        .filter(name => use[name] > 0)
+        .sort((a, b) => use[b] - use[a])
+        .slice(0, SYM_ROW_MAX);
     }
 
     // 这天的一句话状态只讲实际记录；排卵/易孕推算不放进编辑弹窗。
@@ -9578,6 +9570,7 @@ window.PV = (function(){
 
     function openSymptomPicker() {
       if (!selectedView) return;
+      frequentSymptoms = pickFrequentSymptoms();
       symptomPickerOpen = true;
       symptomPickerQuery = '';
       symAddOpen = false;
@@ -9614,8 +9607,11 @@ window.PV = (function(){
         row.hidden = !match;
         if (match) count++;
       });
-      const list = body.querySelector('[data-picker-list]');
-      if (list) list.hidden = count === 0;
+      body.querySelectorAll('[data-picker-list]').forEach(list => {
+        const empty = !list.querySelector('[data-sym]:not([hidden]),[data-sym-editor]:not([hidden])');
+        list.hidden = empty;
+        list.previousElementSibling.hidden = empty && !!query;
+      });
       setSearchResultFeedback(input, query, count);
     }
     function renderSymptomPicker() {
@@ -9624,10 +9620,14 @@ window.PV = (function(){
       const { y, m, d } = selectedView;
       const sel = getSym(y, m, d);
       const rows = [...new Set([...SYMPTOMS_LIB, ...sel])];
-      let html = '<div class="pv-ghd">已选 ' + sel.length + ' 项</div>' +
+      const mine = rows.filter(name => !frequentSymptoms.includes(name));
+      const group = (title, names) =>
+        '<div class="pv-ghd">' + title + '</div>' +
         '<div class="pv-picker-tags" data-picker-list>' +
-        rows.map(name => symRow(name, sel.includes(name), true)).join('') +
-        '</div>' +
+        names.map(name => symRow(name, sel.includes(name), true)).join('') +
+        '</div>';
+      let html = (frequentSymptoms.length ? group('常用症状', frequentSymptoms) : '') +
+        group('我的症状', mine) +
         '<div class="pv-group pv-picker-add"><button type="button" class="pv-row link" data-act="add"><span class="pv-row-l">＋ 新建症状</span></button>';
       if (symAddOpen) html += '<div class="pv-inprow"><input type="text" class="pv-inp" id="pvNewSym" placeholder="输入症状名称" maxlength="20"><button type="button" class="pv-inp-btn" data-act="addok">添加</button></div>';
       body.innerHTML = html + '</div>';
@@ -9703,7 +9703,6 @@ window.PV = (function(){
       refreshDayCard();
       flowOpen = false; symAllOpen = false; symAddOpen = false; symAddFocus = false;
       symEditName = ''; symEditFocus = false;
-      symRows = pickSymRows(y, m, d);
       sheet.style.removeProperty('--pv-editor-height');
       renderDaySheetBody();
       updateSelectedHighlight();
@@ -10101,7 +10100,7 @@ window.PV = (function(){
     // 每个标签在最近 60 天里记过多少天 → 供抽屉里的症状列表按近期常用度排序。
     // 只看近期而不是全部历史：早年高频、如今不再记的标签不该一直占着前几行。
     const SYM_RECENT_DAYS = 60;
-    const SYM_ROW_MAX = 5;   // 抽屉里直接列出的症状条数，其余收进「全部症状」
+    const SYM_ROW_MAX = 5;   // 常用症状上限
     function symUseCount() {
       const now = new Date();
       const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -10148,8 +10147,6 @@ window.PV = (function(){
         cur.push(name);
         setSym(y, m, d, cur);
       }
-      // 新建的直接列进这一屏(不受 5 条上限约束)，否则刚建的标签会掉进「全部症状」里
-      if (!symRows.includes(name)) symRows.push(name);
       input.value = '';
       // 输入行保持展开：连着记两三个症状是常态，重画后把焦点送回输入框
       symAddFocus = true;
@@ -10186,7 +10183,7 @@ window.PV = (function(){
         // 去重兜底：历史数据异常时，改名也不会让同一天出现两份同名标签。
         SYMPTOMS_DATA[key] = [...new Set(SYMPTOMS_DATA[key].map(n => n === oldName ? name : n))];
       });
-      symRows = [...new Set(symRows.map(n => n === oldName ? name : n))];
+      frequentSymptoms = [...new Set(frequentSymptoms.map(n => n === oldName ? name : n))];
       symEditName = '';
       markUnsaved();
       renderDaySheetBody();
@@ -10209,7 +10206,7 @@ window.PV = (function(){
       });
       markUnsaved();
       symEditName = '';
-      symRows = symRows.filter(n => n !== name);   // 这一屏也别再留着那一行
+      frequentSymptoms = frequentSymptoms.filter(n => n !== name);   // 这一屏也别再留着那一行
       renderDaySheetBody();
       // 整月重画一下,刷新所有小圆点
       rerenderZoomedMonth();
