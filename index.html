@@ -6964,10 +6964,16 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     margin-top:calc(-1px - var(--sp-6));
     margin-bottom:calc(1px + var(--sp-6) - var(--rlg));
   }
-  #nlist .note-card[data-diary-menu]{--note-edge-color:transparent;}
-  /* 透明描边也要被卡片底色覆盖，避免滚动时露出一线正文。 */
+  /* 收集和日记的上下缓冲覆盖透明边框，独立于圆角半径。 */
+  #nlist .note-card[data-diary-menu]{
+    --note-edge-color:transparent;
+    --note-buffer:linear-gradient(var(--surface),var(--surface)) 0 / 100% 10px no-repeat border-box;
+  }
   body.notes-mode #nlist .note-card[data-diary-menu]:not(:has(.memo-toggle[aria-expanded="true"]))::before{
-    background:var(--surface);
+    background:var(--note-buffer);background-position:top;
+  }
+  body.notes-mode:not(.kb-open) #nlist .note-card[data-diary-menu]::after{
+    background:var(--note-buffer);background-position:bottom;
   }
   /* 笔记用底部内边距承载吸附圆角，不改变卡片高度。 */
   body.notes-mode:not(.kb-open) #nlist .swipe-wrap{overflow:clip;}
