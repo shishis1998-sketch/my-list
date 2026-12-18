@@ -865,12 +865,15 @@ body.detail-open .book-list-row>[role="cell"]:nth-child(2)[title=""]{display:non
 .tinput{-webkit-appearance:none;appearance:none;border:none;outline:none;background:none;font-size:var(--fs-caption);font-family:var(--zh);color:var(--text-primary);flex:1;min-width:70px;padding:var(--sp-2) var(--sp-4);height:28px;}
 .tadd-btn{background:var(--accent-light);color:var(--accent);border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;font-weight:700;font-family:var(--en);}
 .tadd-btn:active{transform:scale(.95);}
-/* 常用标签区 */
+/* 常用标签区。经期视图会重定义间距和字号，在根节点取书影标签的尺寸。 */
+:root{--tag-pill-padding:var(--sp-4) var(--sp-10);--tag-pill-size:var(--fs-caption);--tag-pill-gap:var(--sp-6);}
+.tsugg,.pv-picker-tag{display:inline-flex;align-items:center;border-radius:999px;
+  padding:var(--tag-pill-padding);font-family:var(--zh);font-size:var(--tag-pill-size);font-weight:500;cursor:pointer;}
 .tsugg-wrap{margin-top:var(--sp-8);}
 .tsugg-lbl{font-size:var(--fs-foot);color:var(--text-muted);margin-bottom:var(--sp-6);display:flex;align-items:center;gap:var(--sp-6);}
 .tsugg-lbl::before{content:'';display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--text-muted);}
 .tsugg-list{display:flex;flex-wrap:wrap;gap:var(--sp-6);}
-.tsugg{display:inline-flex;align-items:center;gap:var(--sp-4);background:var(--bg);color:var(--text-secondary);border:1px solid var(--border);border-radius:999px;padding:var(--sp-4) var(--sp-10);font-size:var(--fs-caption);font-weight:500;cursor:pointer;transition:all .15s;font-family:var(--zh);}
+.tsugg{gap:var(--sp-4);background:var(--bg);color:var(--text-secondary);border:1px solid var(--border);transition:all .15s;}
 .tsugg.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
 .tsugg:active{transform:scale(.95);}
 .tsugg-more{background:none;border:none;cursor:pointer;color:var(--accent-mid);font-size:var(--fs-foot);font-family:var(--zh);font-weight:600;padding:var(--sp-4) var(--sp-6);}
@@ -4646,11 +4649,11 @@ body.cal-view-period #pvEditFab{display:grid;}
 .pv-sym-summary{align-items:center;}
 .pv-sym-chips{display:flex;flex-wrap:wrap;gap:8px;min-width:0;}
 .pv-sym-chips{flex:1;}
-.pv-picker-tags{display:flex;flex-wrap:wrap;gap:8px;padding:4px;}
+.pv-picker-tags{display:flex;flex-wrap:wrap;gap:var(--tag-pill-gap);padding:4px;}
 .pv-picker-tags .pv-inprow{flex:1 0 100%;min-width:0;box-sizing:border-box;}
-.pv-picker-tag{max-width:100%;min-height:40px;padding:8px 16px;border:0;border-radius:999px;
-  background:rgba(118,118,128,.14);color:var(--text-primary);font:inherit;
-  overflow-wrap:anywhere;cursor:pointer;touch-action:manipulation;}
+.pv-picker-tag{max-width:100%;border:1px solid transparent;
+  background:rgba(118,118,128,.14);color:var(--text-primary);
+  overflow-wrap:anywhere;touch-action:manipulation;}
 .pv-picker-tag[aria-pressed="true"]{background:var(--brand);color:#fff;}
 .pv-picker-add{margin-top:16px;}
 
@@ -9506,6 +9509,7 @@ window.PV = (function(){
         el.onclick = (ev) => {
           ev.stopPropagation();
           if (longPressed) { longPressed = false; return; }
+          haptic('tap');
           toggleSym(el.dataset.sym);
         };
       });
@@ -17559,6 +17563,7 @@ function addTagFromInput(){
   inp.focus();
 }
 function pickSuggTag(t){
+  haptic('tap');
   const index=curTags.indexOf(t);
   if(index<0)curTags.push(t);else curTags.splice(index,1);
   renderChips();
