@@ -4644,11 +4644,14 @@ body.cal-view-period #pvEditFab{display:grid;}
 #pvSymptomSheet .cal-sfield input{min-width:0;}
 #pvSymptomSheet [hidden]{display:none!important;}
 .pv-sym-summary{align-items:center;}
-.pv-sym-chips,.pv-picker-selected{display:flex;flex-wrap:wrap;gap:8px;min-width:0;}
+.pv-sym-chips{display:flex;flex-wrap:wrap;gap:8px;min-width:0;}
 .pv-sym-chips{flex:1;}
-.pv-selected-chip{display:inline-flex;align-items:center;border:0;border-radius:999px;
-  padding:5px 10px;background:var(--brand-soft);color:var(--brand);font:inherit;font-size:13px;}
-.pv-picker-selected{padding:0 4px;}
+.pv-picker-tags{display:flex;flex-wrap:wrap;gap:8px;padding:4px;}
+.pv-picker-tags .pv-inprow{flex:1 0 100%;min-width:0;box-sizing:border-box;}
+.pv-picker-tag{max-width:100%;min-height:40px;padding:8px 16px;border:0;border-radius:999px;
+  background:rgba(118,118,128,.14);color:var(--text-primary);font:inherit;
+  overflow-wrap:anywhere;cursor:pointer;touch-action:manipulation;}
+.pv-picker-tag[aria-pressed="true"]{background:var(--brand);color:#fff;}
 .pv-picker-add{margin-top:16px;}
 
 /* ── 抽屉内容 = 分组列表：一行一件事，左名称右状态 ──
@@ -9397,13 +9400,16 @@ window.PV = (function(){
       return '';
     }
 
-    function symRow(name, on) {
+    function symRow(name, on, asTag = false) {
       if (symEditName === name) {
         return `<div class="pv-inprow" data-sym-editor="${escapeAttr(name)}">` +
                  `<input type="text" class="pv-inp" id="pvEditSym" value="${escapeAttr(name)}" maxlength="20" aria-label="编辑症状名称">` +
                  `<button type="button" class="pv-inp-btn pv-inp-del" data-sym-delete="${escapeAttr(name)}">删除</button>` +
                  `<button type="button" class="pv-inp-btn" data-sym-save="${escapeAttr(name)}">保存</button>` +
                `</div>`;
+      }
+      if (asTag) {
+        return `<button type="button" class="pv-picker-tag" data-sym="${escapeAttr(name)}" aria-pressed="${on}">${escapeHtml(name)}</button>`;
       }
       return `<button type="button" class="pv-row${on ? ' on' : ''}" data-sym="${escapeAttr(name)}" ` +
                `aria-pressed="${on}">` +
@@ -9617,21 +9623,15 @@ window.PV = (function(){
       const body = document.getElementById('pvSymptomBody');
       const { y, m, d } = selectedView;
       const sel = getSym(y, m, d);
-      const rows = [...new Set(SYMPTOMS_LIB)].filter(name => !sel.includes(name));
+      const rows = [...new Set([...SYMPTOMS_LIB, ...sel])];
       let html = '<div class="pv-ghd">已选 ' + sel.length + ' 项</div>' +
-        '<div class="pv-picker-selected">' +
-        (sel.length ? sel.map(name => '<button type="button" class="pv-selected-chip" data-remove-sym="' +
-          escapeAttr(name) + '">' + escapeHtml(name) + ' ×</button>').join('') : '<span class="pv-row-v">暂未选择症状</span>') +
-        '</div><div class="pv-ghd">全部症状</div><div class="pv-group" data-picker-list>' +
-        rows.map(name => symRow(name, false)).join('') +
+        '<div class="pv-picker-tags" data-picker-list>' +
+        rows.map(name => symRow(name, sel.includes(name), true)).join('') +
         '</div>' +
         '<div class="pv-group pv-picker-add"><button type="button" class="pv-row link" data-act="add"><span class="pv-row-l">＋ 新建症状</span></button>';
       if (symAddOpen) html += '<div class="pv-inprow"><input type="text" class="pv-inp" id="pvNewSym" placeholder="输入症状名称" maxlength="20"><button type="button" class="pv-inp-btn" data-act="addok">添加</button></div>';
       body.innerHTML = html + '</div>';
       bindDaySheetRows(body);
-      body.querySelectorAll('[data-remove-sym]').forEach(button => {
-        button.onclick = () => toggleSym(button.dataset.removeSym);
-      });
       filterSymptomPicker();
     }
 
