@@ -6990,9 +6990,14 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   /* 收集和日记的上下缓冲覆盖透明边框，独立于圆角半径。 */
   #nlist .note-card[data-diary-menu]{
     --note-edge-color:transparent;
-    --note-buffer:linear-gradient(var(--surface),var(--surface)) 0 / 100% 10px no-repeat border-box;
+    --note-buffer-color:var(--surface);
+    --note-buffer:linear-gradient(var(--note-buffer-color),var(--note-buffer-color)) 0 / 100% 10px no-repeat border-box;
   }
-  /* 吸附圆角与长按选中的卡片共用描边颜色。 */
+  /* 长按时让卡片和上下缓冲区共用不透明底色，避免重复叠加半透明色。 */
+  #nlist .note-card[data-diary-menu].diary-action-selected{
+    --note-buffer-color:color-mix(in srgb,var(--accent) 8%,var(--bg));
+    background-color:var(--note-buffer-color);
+  }
   #nlist .note-card.diary-action-selected{--note-edge-color:var(--accent);}
   body.notes-mode #nlist .note-card[data-diary-menu]:not(:has(.memo-toggle[aria-expanded="true"]))::before{
     background:var(--note-buffer);background-position:top;
