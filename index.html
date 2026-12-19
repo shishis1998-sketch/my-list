@@ -13403,6 +13403,15 @@ function renderMobileCatMgr(){
 function isCalEvent(n){return ('_ics' in n)||(n.tags||[]).includes('日历导入');}
 // 已搬进媒体记录的读书笔记不再露面（数据还留着，见 migrateBookNotes）
 function userNotes(){return notes.filter(n=>n.calendarId!=='food'&&!isCalEvent(n)&&!n.movedToMedia);}
+function noteNavOrder(){
+  const order=noteSubs.slice();
+  const index=order.indexOf('收集');
+  if(index>=0&&order.includes('备忘')){
+    order.splice(index,1);
+    order.splice(order.indexOf('备忘')+1,0,'收集');
+  }
+  return order;
+}
 function renderNotesSidebar(){
   const icons=new Map([
     ['收集','M5 4h14v17l-7-4-7 4z'],
@@ -13414,7 +13423,7 @@ function renderNotesSidebar(){
   noteSubs.forEach(s=>subCnt[s]=0);
   userNotes().forEach(n=>{if(subCnt[n.subCat]!==undefined)subCnt[n.subCat]++;});
   const items=[];
-  noteSubs.forEach(s=>{
+  noteNavOrder().forEach(s=>{
     items.push(`<button class="nitem ${!document.body.classList.contains('cal-open')&&curCat==='notes:'+s?'on':''}" onclick="filterCat('notes:${esc(s).replace(/'/g,"\\'")}')">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons.get(s) ?? noteIcon}"/></svg>${esc(s)}
     </button>`);
@@ -17266,7 +17275,7 @@ function onNoteTabTap(){
     ['日记','<path d="M4 4h7l1 2 1-2h7v15h-7l-1 2-1-2H4zM12 6v15"/>']
   ]);
   const options=document.getElementById('noteViewOptions');
-  options.innerHTML=noteSubs.map(sub=>{
+  options.innerHTML=noteNavOrder().map(sub=>{
     const on=sub===curNoteSub;
     const icon=icons.get(sub)||'<path d="M4 5h16M4 12h16M4 19h16"/>';
     return `<button type="button" class="bb-sortopt cal-viewopt${on?' on':''}" data-note-sub="${esc(sub)}" aria-pressed="${on}" onclick="pickNoteCategory(this.dataset.noteSub)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><span>${esc(sub)}</span></button>`;
