@@ -4537,6 +4537,7 @@ body.cal-view-period #pvEditFab{display:grid;}
 #pvEditFab[hidden]{display:none !important;}
 #pvEditFab:active{transform:scale(.92);}
 #pvEditFab svg{width:20px;height:20px;}
+.vhdr.memo-dock{display:contents;}
 .note-search-toggle{display:none;}
 @media(max-width:900px), (pointer:coarse){
   /* 手机收集、日历记录的月份菜单只显示年月文字。 */
@@ -6718,7 +6719,7 @@ svg.novu-chevron.open{transform:rotate(0deg);}
 svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;stroke-width:1.8!important;stroke-linecap:round;stroke-linejoin:round;}
 /* 日记、收集、备忘：复用底部操作胶囊。 */
 @media(max-width:900px), (pointer:coarse){
- body.notes-mode .content>.vhdr>.bb-actions.note-floating-actions{
+ body.notes-mode :is(.content>.vhdr,.memo-dock)>.bb-actions.note-floating-actions{
   position:fixed;top:auto;right:var(--mobile-list-gutter);bottom:calc(73px + env(safe-area-inset-bottom));z-index:80;
   display:flex;align-items:center;gap:8px;width:auto;height:58px;min-height:58px;max-height:58px;
   box-sizing:border-box;padding:4px;margin:0;border:1px solid var(--border);border-radius:999px;background:var(--surface);
@@ -6749,7 +6750,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 
 .note-tools-toggle{display:none;}
 @media(max-width:900px), (pointer:coarse){
- body.notes-mode .content>.vhdr>.bb-actions.note-floating-actions{gap:0;}
+ body.notes-mode :is(.content>.vhdr,.memo-dock)>.bb-actions.note-floating-actions{gap:0;}
  .vhdr>.bb-actions.note-floating-actions .note-tools-toggle{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text-secondary);cursor:pointer;}
  .note-tools-toggle svg{width:20px;height:20px;}
  .vhdr>.bb-actions.note-floating-actions .bb-addbtn{margin-left:8px;}
@@ -6760,6 +6761,11 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
  }
  .vhdr>.bb-actions.note-floating-actions.note-more-open:not(.note-search-open)>.bb-sbox,
  .vhdr>.bb-actions.note-floating-actions.note-more-open:not(.note-search-open)>.bb-sortbtn{max-width:44px;margin-right:8px;opacity:1;visibility:visible;}
+ .vhdr.memo-dock>.bb-actions.note-floating-actions:not(.note-search-open)>.bb-sbox{
+  order:1;flex:0 0 48px;max-width:48px;width:48px;height:48px;margin:0 0 0 8px;opacity:1;visibility:visible;
+ }
+ .memo-dock>.bb-actions.note-floating-actions .note-search-toggle{width:48px;height:48px;border-radius:50%;background:var(--surface-2);}
+ .memo-dock>.bb-actions.note-floating-actions:not(.note-more-open)>.bb-addbtn{display:none;}
  .vhdr>.bb-actions.note-floating-actions.note-search-open>.note-tools-toggle{display:none;}
  .vhdr>.bb-actions.note-floating-actions .note-tools-toggle:active{transform:scale(.92);}
 }
@@ -6767,7 +6773,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 
 /* 搜索共用外层胶囊描边，输入框自身不再画第二圈。 */
 @media(max-width:900px), (pointer:coarse){
- body.notes-mode .content>.vhdr>.bb-actions.note-floating-actions.note-search-open{
+ body.notes-mode :is(.content>.vhdr,.memo-dock)>.bb-actions.note-floating-actions.note-search-open{
   width:calc(100vw - 32px);right:16px;border-color:var(--accent-mid);
  }
  body .media-tools.search-open{border-color:var(--accent-mid)!important;}
@@ -6776,7 +6782,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
  .media-tools.search-open .media-search-box input{
   border:0!important;outline:none!important;box-shadow:none!important;background:transparent!important;
  }
- body.notes-mode .content>.vhdr>.bb-actions.note-floating-actions.note-search-open:has(input.no-result),
+ body.notes-mode :is(.content>.vhdr,.memo-dock)>.bb-actions.note-floating-actions.note-search-open:has(input.no-result),
  body .media-tools.search-open:has(input.no-result){border-color:var(--danger)!important;}
 }
 
@@ -7044,7 +7050,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   body:not(.notes-mode):not(.cal-open):not(.sb-open):not(.detail-open) .media-tools:not(#heatTools,#calTools),
   body.cal-open:not(.cal-view-period):not(.cal-view-heat):not(.sb-open):not(.detail-open) #calTools,
   body.cal-open.cal-view-heat:not(.sb-open):not(.detail-open) #heatTools,
-  body.notes-mode .content>.vhdr>.bb-actions.note-floating-actions{
+  body.notes-mode :is(.content>.vhdr,.memo-dock)>.bb-actions.note-floating-actions{
     bottom:var(--mobile-dock-bottom);box-shadow:var(--mobile-dock-shadow);
   }
   .dt-fab,#pvEditFab,.vhdr>.bb-actions:not(.note-floating-actions) .bb-addbtn{bottom:calc(14px + env(safe-area-inset-bottom));}
@@ -7732,6 +7738,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 <div class="bb-sortsheet" id="heatFilterSheet" onclick="if(event.target===this)PV.closeHeatFilter(true)"></div>
 
 <!-- ===== 手机端底部栏（仅 ≤900px 显示）===== -->
+<div class="vhdr memo-dock"></div>
 <div class="bottombar" id="bottombar">
   <!-- 操作行：搜索 + 排序 + 添加 -->
   <div class="bb-actions">
@@ -17173,9 +17180,10 @@ function syncNoteHeaderActions(){
   if(!actions||!header||!bottom)return;
   const atTop=isMobileLayout()&&isNoteMode();
   actions.classList.toggle('note-floating-actions',atTop&&['日记','收集','备忘'].includes(curNoteSub));
-  const target=atTop?header:bottom;
+  const target=atTop?(curNoteSub==='备忘'?document.querySelector('.memo-dock'):header):bottom;
   if(actions.parentElement!==target){
-    if(atTop)header.append(actions);else bottom.prepend(actions);
+    actions.classList.remove('note-more-open');
+    if(atTop)target.append(actions);else bottom.prepend(actions);
   }
   actions.querySelector('.bb-addbtn')?.setAttribute('aria-label','添加');
   syncNoteToolsState();
@@ -17186,7 +17194,8 @@ function syncNoteToolsState(){
   const expanded=actions.classList.contains('note-more-open');
   const hidden=actions.classList.contains('note-floating-actions')&&!expanded&&!actions.classList.contains('note-search-open');
   actions.querySelector('.note-tools-toggle')?.setAttribute('aria-expanded',String(expanded));
-  actions.querySelectorAll(':scope>.bb-sbox,:scope>.bb-sortbtn').forEach(el=>{el.inert=hidden;});
+  actions.querySelector('.bb-sbox').inert=hidden&&!actions.closest('.memo-dock');
+  actions.querySelectorAll(':scope>.bb-sortbtn').forEach(el=>{el.inert=hidden;});
 }
 function toggleNoteTools(){
   document.querySelector('.bb-actions').classList.toggle('note-more-open');
