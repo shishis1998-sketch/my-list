@@ -6918,8 +6918,8 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 @media(prefers-reduced-motion:reduce){#syncModal .sync-switch-track,#syncModal .sync-switch-track::after{transition:none;}}
 
 
-/* 收集和日记保留圆角底色，滚动到上下边界时也不补描边。 */
-#nlist .note-card[data-diary-menu],
+/* 未选中的收集和日记保留圆角底色，滚动到上下边界时也不补描边。 */
+#nlist .note-card[data-diary-menu]:not(.diary-action-selected),
 #nlist[data-month-view] .note-month-row{border-color:transparent;}
 
 /* 手机主导航复用现有操作胶囊的 58px 外框 / 48px 按钮。 */
