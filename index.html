@@ -6029,7 +6029,6 @@ body.cal-view-period #pvEditFab{display:grid;}
 #seriesDialog .mbody{flex:1 1 auto;}
 #seriesDialog .dt-seclbl-row{justify-content:flex-end;}
 #seriesDialog .series-edit-episodes:not(:empty)+.dt-tl-empty{display:none;}
-#seriesDialog .series-save{width:100%;margin-top:var(--sp-12);padding:10px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;cursor:pointer;}
 .series-editor-episode{margin-bottom:var(--sp-8);padding:var(--sp-8) var(--sp-12);
   background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);}
 .series-editor-episode>summary{cursor:pointer;padding:var(--sp-6) 0;}
@@ -14818,7 +14817,6 @@ function openSeriesEditor(trigger){
     ${section==='episodes'?`<section>
       <div class="series-edit-episodes">${originalEpisodes.map(seriesEpisodeFields).join('')}</div>
       <div class="dt-tl-empty">点击右上角「添加」记录单集</div>
-      <button type="submit" class="series-save" hidden>保存</button>
     </section>`:''}`;
   body.scrollTop=0;
   let invalidField=null;
@@ -14830,20 +14828,26 @@ function openSeriesEditor(trigger){
   const rewatchesList=editor.querySelector('.series-edit-rewatches');
   const addRewatch=editor.querySelector('.series-add-rewatch');
   const action=document.getElementById('seriesDialogAction');
-  action.type=list?'button':'submit';
-  action.textContent=list?'添加':'完成';
-  action.onclick=null;
-  const addEpisode=list?action:null;
-  const saveEpisodes=editor.querySelector('.series-save');
+  function syncSeriesAction(){
+    const editing=list && (list.querySelector('[data-remove-series-draft]') ||
+      Array.from(list.querySelectorAll('input,textarea')).some(field=>field.value!==field.defaultValue));
+    const adding=list&&!editing;
+    action.type=adding?'button':'submit';
+    action.textContent=adding?'添加':list?'保存':'完成';
+    action.onclick=adding?addEpisode:null;
+  }
+  syncSeriesAction();
   editor.oninput=()=>{
     clearSeriesError();
-    if(saveEpisodes)saveEpisodes.hidden=false;
+    if(list)syncSeriesAction();
   };
   if(addRewatch)addRewatch.onclick=()=>{
     rewatchesList.insertAdjacentHTML('beforeend',seriesRewatchFields(null,nextRewatch++,book));
     rewatchesList.lastElementChild.querySelector('[name="date"]').focus();
   };
-  if(addEpisode)addEpisode.onclick=()=>{
+  function addEpisode(event){
+    // 同一次点击会把按钮改为 submit，阻止浏览器立即提交新建的草稿。
+    event.preventDefault();
     const current=data.find(d=>d.id===item.id);
     if(!current)return;
     const total=seriesCount(current.series?.total);
@@ -14851,16 +14855,16 @@ function openSeriesEditor(trigger){
     const suggested=numbers.reduce((latest,number)=>Math.max(latest,number),seriesCount(current.series?.watched))+1;
     const number=Number.isSafeInteger(suggested)&&(!total||suggested<=total)?suggested:0;
     list.insertAdjacentHTML('beforeend',seriesEpisodeFields({number,date:today(),draft:true},nextEpisode++));
-    saveEpisodes.hidden=false;
+    syncSeriesAction();
     list.lastElementChild.querySelector('[name="number"]').focus();
-  };
+  }
   editor.onclick=event=>{
     const remove=event.target.closest('[data-remove-series-draft]');
     if(!remove)return;
     clearSeriesError();
     remove.closest('.series-editor-episode').remove();
-    if(saveEpisodes&&!list.children.length)saveEpisodes.hidden=true;
-    (addEpisode||addRewatch).focus({preventScroll:true});
+    if(list)syncSeriesAction();
+    (list?action:addRewatch).focus({preventScroll:true});
   };
   editor.onsubmit=event=>{
     event.preventDefault();
