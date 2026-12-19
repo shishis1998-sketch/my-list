@@ -6948,6 +6948,9 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   }
   /* 顶栏下的留白遮住滚动内容，圆角跟随各自卡片。 */
   body{--list-edge-gap:10px;}
+  /* 备忘标题上下等距，卡片吸顶时也不追加间距。 */
+  body.notes-mode .content:has(#nlist[data-memo-view])>.vhdr,
+  body.notes-mode #nlist[data-memo-view]{--list-edge-gap:0px;}
   body:not(.notes-mode,.detail-open,.cal-open,.sb-open) .main>.content{padding-top:var(--list-edge-gap);}
   body.notes-mode:not(.detail-open,.cal-open,.sb-open) .content>.vhdr{margin-bottom:var(--list-edge-gap);}
   /* 年月文字下方直接接 10px 间距，点击范围仍向上下延伸。 */
