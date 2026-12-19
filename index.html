@@ -3235,13 +3235,11 @@ textarea.mfsheet-input{min-height:110px;resize:none;white-space:pre-wrap;}
 .local-toggle-desc{font-size:var(--fs-caption);color:var(--text-secondary);line-height:var(--lh-normal);}
 
 /* ── 弹窗打开时锁定背景滚动（iOS/Android 通用）─────────────────── */
-body.modal-open{
-  position:fixed;
-  left:0;
-  right:0;
-  width:100%;
+html.overlay-scroll-lock{
   overflow:hidden;
+  overscroll-behavior:none;
 }
+body.modal-open :is(.mbody,.pv-sheet-body,.tlsheet-body){overscroll-behavior-y:contain;}
 
 /* ═══════════════════════════════════════════════════════════
    圆润复古风 · 视觉覆盖层（2026-05 合并）
@@ -9606,7 +9604,7 @@ window.PV = (function(){
       document.getElementById('pvSymptomScrim').classList.add('open');
       document.getElementById('pvSymptomSheet').classList.add('open');
       document.getElementById('pvSymptomBody').scrollTop = 0;
-      document.querySelector('#pvSymptomSheet .pv-head-cancel').focus();
+      document.querySelector('#pvSymptomSheet .pv-head-cancel').focus({preventScroll:true});
     }
     function closeSymptomPicker() {
       const wasOpen = symptomPickerOpen;
@@ -9617,7 +9615,7 @@ window.PV = (function(){
       document.getElementById('pvSymptomScrim')?.classList.remove('open');
       document.getElementById('pvSheet')?.removeAttribute('inert');
       setSearchResultFeedback('pvPickerSearch', '', 0);
-      if (wasOpen) document.querySelector('#pvSheet [data-act="symptoms"]')?.focus();
+      if (wasOpen) document.querySelector('#pvSheet [data-act="symptoms"]')?.focus({preventScroll:true});
     }
     function filterSymptomPicker() {
       const input = document.getElementById('pvPickerSearch');
@@ -20403,13 +20401,14 @@ function placeNoteMonthPanel(){
   const picker=document.getElementById('noteMonthPicker');
   const panel=document.getElementById('noteMonthPanel');
   const rect=picker.getBoundingClientRect();
-  const below=window.innerHeight-rect.bottom-16;
-  const above=rect.top-16;
+  const bounds=panel.parentElement.getBoundingClientRect();
+  const below=bounds.bottom-rect.bottom-16;
+  const above=rect.top-bounds.top-16;
   const openAbove=below<Math.min(panel.scrollHeight,240)&&above>below;
   panel.style.maxHeight=Math.max(0,Math.min(460,openAbove?above:below))+'px';
-  panel.style.top=openAbove?'auto':(rect.bottom+8)+'px';
-  panel.style.bottom=openAbove?(window.innerHeight-rect.top+8)+'px':'auto';
-  panel.style.left=Math.max(8,Math.min(rect.left,window.innerWidth-panel.offsetWidth-8))+'px';
+  panel.style.top=openAbove?'auto':(rect.bottom-bounds.top+8)+'px';
+  panel.style.bottom=openAbove?(bounds.bottom-rect.top+8)+'px':'auto';
+  panel.style.left=Math.max(8,Math.min(rect.left-bounds.left,bounds.width-panel.offsetWidth-8))+'px';
 }
 
 function openNoteMonthSheet(){
@@ -23646,32 +23645,16 @@ document.addEventListener('touchstart', function(){}, {passive:true});
   document.getElementById('vaultLockError').textContent='无法打开本机密文：'+(e.message||String(e));
 });
 // ── 弹窗背景滚动锁（iOS/Android 通用）──────────────────────────
-// 思路：监听所有弹窗 overlay 的 open class 变化，自动锁/解锁 body
-// 锁定：记录 scrollY → body 加 position:fixed top:-scrollY → 防穿透
-// 解锁：还原 body → 滚回原位置
+// 保持文档在原位。叠层切换时按最终状态判断，避免先解锁再锁定。
 (function(){
-  let lockedScrollY = 0;
-  let openCount = 0;  // 多弹窗叠加保护（如时间线套在编辑里）
-
-  function lockBg(){
-    if(openCount === 0){
-      lockedScrollY = window.scrollY || window.pageYOffset || 0;
-      document.body.style.top = '-' + lockedScrollY + 'px';
-      document.body.classList.add('modal-open');
-    }
-    openCount++;
+  const overlays = document.querySelectorAll('.moverlay, .pv-sheet-scrim');
+  function syncOverlayLock(){
+    const locked = Array.from(overlays).some(el =>
+      el.classList.contains('open') && !el.closest('#mediaSearchAddLayer'));
+    document.documentElement.classList.toggle('overlay-scroll-lock', locked);
+    document.body.classList.toggle('modal-open', locked);
   }
 
-  function unlockBg(){
-    openCount = Math.max(0, openCount - 1);
-    if(openCount === 0){
-      document.body.classList.remove('modal-open');
-      document.body.style.top = '';
-      window.scrollTo(0, lockedScrollY);
-    }
-  }
-
-  // 用 MutationObserver 监听 class 变化,任何弹窗 open/close 都自动触发
   // 底栏菜单保持页面原位，避免 iOS 切换 fixed body 时收放浏览器工具栏。
   const tabMenus = document.querySelectorAll('.bb-sortsheet');
   function guardTabMenuScroll(e) {
@@ -23687,22 +23670,9 @@ document.addEventListener('touchstart', function(){}, {passive:true});
     el.addEventListener('wheel', guardTabMenuScroll, {passive:false});
   }
 
-  function watchOverlay(el){
-    // 搜索抽屉已锁定页面，原生添加对话框只需阻止与下层交互。
-    const needsBodyLock=()=>el.classList.contains('open')&&!el.closest('#mediaSearchAddLayer');
-    let wasOpen = needsBodyLock();
-    new MutationObserver(()=>{
-      const isOpen = needsBodyLock();
-      if(isOpen && !wasOpen) lockBg();
-      else if(!isOpen && wasOpen) unlockBg();
-      wasOpen = isOpen;
-    }).observe(el, {attributes:true, attributeFilter:['class']});
-  }
-
-  // 注册所有现有弹窗（日历是不透明整页、非浮层，不锁背景，以保留原生下拉刷新）
-  // 经期记录抽屉的遮罩也在内：它是浮在日历页之上的浮层，不锁的话抽屉开着
-  // 也能把背后的日历滑走。
-  document.querySelectorAll('.moverlay, .pv-sheet-scrim').forEach(watchOverlay);
+  const observer = new MutationObserver(syncOverlayLock);
+  overlays.forEach(el => observer.observe(el, {attributes:true, attributeFilter:['class']}));
+  syncOverlayLock();
 
   // 触摸穿透兜底:只有触摸点在弹窗"内容盒子"(.mbox/.cal-modal)内才放行
   // 触摸点在暗色遮罩上 → 拦截,避免穿透到背景
