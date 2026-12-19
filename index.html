@@ -4596,7 +4596,7 @@ body.cal-view-period #pvEditFab{display:grid;}
 #pvSheet{height:auto;max-height:calc(100dvh - 184px);min-height:0;
   padding-top:0;padding-left:24px;padding-right:24px;}
 @media(max-width:900px), (pointer:coarse){
-  #pvSheet{height:var(--pv-editor-height,auto);max-height:92dvh;}
+  #pvSheet{top:clamp(8dvh,var(--pv-editor-top,16dvh),60dvh);height:auto;max-height:none;}
 }
 .pv-sheet-grab{position:relative;width:72px;height:20px;margin:0 auto;
   flex:0 0 auto;background:transparent;cursor:grab;touch-action:none;
@@ -9398,9 +9398,9 @@ window.PV = (function(){
     // 这天的一句话状态只讲实际记录；排卵/易孕推算不放进编辑弹窗。
     function daySheetStatusText(y, m, d) {
       const st = getDayStatus(y, m, d);
-      if (st.kind === 'period')   return `经期 · 第 ${st.dayNo} 天`;
+      if (st.kind === 'period')   return `第 ${st.dayNo} 天`;
       if (st.kind === 'spotting') return '点滴 · 不计入经期';
-      return '';
+      return '未记录';
     }
 
     function symRow(name, on, asTag = false) {
@@ -9432,13 +9432,11 @@ window.PV = (function(){
       const sel = getSym(y, m, d);
       const status = daySheetStatusText(y, m, d);
 
-      // ── 组一：日期 + 经血量 ──
-      // 日期这行只报「在改哪天」，不可点：本来就是点日历上的某一天才走到这儿的，
-      // 再给一个日期选择器等于同一件事有两个入口。
+      // 经期天数随流量记录更新。
       let g1 =
         `<div class="pv-row static">` +
-          `<span class="pv-row-l">日期</span>` +
-          `<span class="pv-row-v">${y} 年 ${m} 月 ${d} 日 · ${WEEKDAY_CN[new Date(y, m - 1, d).getDay()]}</span>` +
+          `<span class="pv-row-l">经期</span>` +
+          `<span class="pv-row-v">${escapeHtml(status)}</span>` +
         `</div>`;
       const p = PALETTE[lv] || {};
       g1 +=
@@ -9478,7 +9476,6 @@ window.PV = (function(){
 
       body.innerHTML =
         `<div class="pv-group">${g1}</div>` +
-        (status ? `<div class="pv-gfoot">${escapeHtml(status)}</div>` : '') +
         `<div class="pv-ghd">症状</div>` +
         `<div class="pv-group">${g2}</div>`;
 
@@ -9732,27 +9729,32 @@ window.PV = (function(){
       refreshDayCard();
       flowOpen = false; symAllOpen = false; symAddOpen = false; symAddFocus = false;
       symEditName = ''; symEditFocus = false;
-      sheet.style.removeProperty('--pv-editor-height');
       renderDaySheetBody();
       updateSelectedHighlight();
       document.body.classList.add('pv-sheet-open');
       scrim.classList.add('open');
       requestAnimationFrame(() => {
-        if (window.matchMedia('(max-width:900px), (pointer:coarse)').matches) {
-          const title = document.getElementById('pvDayRecordTitle');
-          if (title) {
-            const viewportHeight = window.innerHeight;
-            const top = title.getBoundingClientRect().bottom + 8;
-            const height = Math.min(viewportHeight * .92,
-              Math.max(sheet.offsetHeight, viewportHeight - top));
-            sheet.style.setProperty('--pv-editor-height', height + 'px');
-          }
-        }
+        if (!dayEditSnapshot) return;
+        alignPeriodEditor();
+        window.addEventListener('resize', alignPeriodEditor);
         sheet.classList.add('open');
       });
     }
 
+    function alignPeriodEditor() {
+      const sheet = document.getElementById('pvSheet');
+      const weekdays = document.querySelector('#calViewPeriod .calendar-container.month-view .month .weekdays');
+      const firstDay = weekdays?.parentElement.querySelector('.days .day');
+      if (!weekdays?.offsetHeight || !firstDay?.offsetHeight) {
+        sheet.style.removeProperty('--pv-editor-top');
+        return;
+      }
+      const top = (weekdays.getBoundingClientRect().bottom + firstDay.getBoundingClientRect().top) / 2;
+      sheet.style.setProperty('--pv-editor-top', Math.round(Math.max(0, top)) + 'px');
+    }
+
     function closeDaySheet(commit) {
+      window.removeEventListener('resize', alignPeriodEditor);
       closeSymptomPicker();
       const sheet = document.getElementById('pvSheet');
       const scrim = document.getElementById('pvSheetScrim');
