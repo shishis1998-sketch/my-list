@@ -6997,6 +6997,14 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   #nlist .note-card[data-diary-menu].diary-action-selected{
     --note-buffer-color:color-mix(in srgb,var(--accent) 8%,var(--bg));
     background-color:var(--note-buffer-color);
+    border-color:transparent;
+    --note-edge-color:transparent;
+    transition:none;
+  }
+  /* 选中时一次绘制可见区域的整圈边框，避免吸附圆角与两侧分别取整。 */
+  body.notes-mode #nlist .note-card[data-diary-menu].diary-action-selected>.selection-frame{
+    position:absolute;inset:calc(var(--selection-top,0px) - 1px) -1px calc(var(--selection-bottom,0px) - 1px);
+    pointer-events:none;box-shadow:0 0 0 var(--rlg) var(--bg);clip-path:inset(0);z-index:7;border:1px solid var(--accent);border-radius:inherit;
   }
   #nlist .note-card.diary-action-selected{--note-edge-color:var(--accent);}
   body.notes-mode #nlist .note-card[data-diary-menu]:not(:has(.memo-toggle[aria-expanded="true"]))::before{
@@ -20833,10 +20841,21 @@ function openDiaryCardMenu(event,button,id){
 function openDiaryActionMenu(card,id,button){
   const menu=document.getElementById('diaryActionMenu');
   if(!menu||!card)return;
-  if(diaryActionCard&&diaryActionCard!==card)diaryActionCard.classList.remove('diary-action-selected');
+  if(diaryActionCard)closeDiaryActionMenu();
   diaryActionId=id;
   diaryActionCard=card;
   card.classList.add('diary-action-selected');
+  if(card.hasAttribute('data-diary-menu')&&isMobileLayout()){
+    const frame=document.createElement('span');
+    frame.className='selection-frame';
+    frame.setAttribute('aria-hidden','true');
+    const bounds=card.getBoundingClientRect();
+    const top=parseFloat(getComputedStyle(card,'::before').top)||0;
+    const bottom=parseFloat(getComputedStyle(card,'::after').bottom)||0;
+    frame.style.setProperty('--selection-top',Math.max(0,top-bounds.top)+'px');
+    frame.style.setProperty('--selection-bottom',Math.max(0,bounds.bottom+bottom-window.innerHeight)+'px');
+    card.append(frame);
+  }
   const note=notes.find(n=>n.id===id);
   menu.querySelector('[role="menu"]').setAttribute('aria-label',`${note?.subCat||'笔记'}操作`);
   const pinned=!!(note&&Number(note.diaryPinnedAt));
@@ -20861,6 +20880,7 @@ function closeDiaryActionMenu(){
   const menu=document.getElementById('diaryActionMenu');
   if(menu){menu.classList.remove('open');menu.setAttribute('aria-hidden','true');}
   if(diaryActionCard){
+    diaryActionCard.querySelector(':scope > .selection-frame')?.remove();
     diaryActionCard.classList.remove('diary-action-selected');
     diaryActionCard.querySelector('.diary-more-btn')?.setAttribute('aria-expanded','false');
   }
