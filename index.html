@@ -1528,7 +1528,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;}
   /* 全屏遮罩延伸到底部，导航胶囊保持原色且可点击。 */
   #calViewSheet,#noteViewSheet{z-index:112;}
   body:has(#noteViewSheet.open) .bottombar{z-index:115;}
-  #calViewPanel,#noteViewPanel{overscroll-behavior-y:contain;}
+  .bb-sortsheet .bb-sortpanel,#noteViewOptions{overscroll-behavior-y:contain;}
   #noteViewPanel{max-height:none;}
   #noteViewOptions{max-height:calc(min(62vh,460px) - 2 * var(--sp-6) - 2px);overflow-y:auto;scrollbar-width:none;}
   #noteViewOptions::-webkit-scrollbar{display:none;}
@@ -6990,6 +6990,8 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     --note-edge-color:transparent;
     --note-buffer:linear-gradient(var(--surface),var(--surface)) 0 / 100% 10px no-repeat border-box;
   }
+  /* 吸附圆角与长按选中的卡片共用描边颜色。 */
+  #nlist .note-card.diary-action-selected{--note-edge-color:var(--accent);}
   body.notes-mode #nlist .note-card[data-diary-menu]:not(:has(.memo-toggle[aria-expanded="true"]))::before{
     background:var(--note-buffer);background-position:top;
   }
@@ -17326,18 +17328,20 @@ function placeBBPanel(panelId,btn){
   if(!r.width) return;          // 底栏没显示（宽屏用顶部下拉），位置交给 CSS
   const floatingNote=!!btn.closest('.note-floating-actions');
   const atTop=!!btn.closest('.vhdr')&&!floatingNote;
+  const bounds=panel.parentElement.getBoundingClientRect();
   panel.style.top=atTop?(r.bottom+8)+'px':'auto';
-  panel.style.bottom=atTop?'auto':(window.innerHeight-(floatingNote?r.bottom:r.top)+ (floatingNote?0:8))+'px';
-  panel.style.maxHeight=Math.max(120,atTop?window.innerHeight-r.bottom-24:r.top-16)+'px';
-  panel.style.right=Math.max(8,window.innerWidth-r.right)+'px';
+  panel.style.bottom=atTop?'auto':(bounds.bottom-(floatingNote?r.bottom:r.top)+ (floatingNote?0:8))+'px';
+  panel.style.maxHeight=Math.max(120,atTop?bounds.bottom-r.bottom-24:r.top-16)+'px';
+  panel.style.right=Math.max(8,bounds.right-r.right)+'px';
 }
 function placeFloatingBBPanel(panelId,anchor){
   const panel=document.getElementById(panelId);
   const r=anchor.getBoundingClientRect();
+  const bounds=panel.parentElement.getBoundingClientRect();
   panel.style.top='auto';
-  panel.style.bottom=Math.max(8,window.innerHeight-r.bottom)+'px';
+  panel.style.bottom=Math.max(8,bounds.bottom-r.bottom)+'px';
   panel.style.maxHeight=Math.max(120,r.bottom-16)+'px';
-  panel.style.right=Math.max(8,window.innerWidth-r.right)+'px';
+  panel.style.right=Math.max(8,bounds.right-r.right)+'px';
 }
 function placeSortPanel(){ placeBBPanel('bbSortPanel',document.getElementById('bbSortBtn')); }
 function placeTagPanel(){ placeBBPanel('bbTagPanel',document.getElementById('bbTagBtn')); }
@@ -23669,11 +23673,11 @@ document.addEventListener('touchstart', function(){}, {passive:true});
 
   // 用 MutationObserver 监听 class 变化,任何弹窗 open/close 都自动触发
   // 底栏菜单保持页面原位，避免 iOS 切换 fixed body 时收放浏览器工具栏。
-  const tabMenus = document.querySelectorAll('#calViewSheet, #noteViewSheet');
+  const tabMenus = document.querySelectorAll('.bb-sortsheet');
   function guardTabMenuScroll(e) {
     if (!e.cancelable || e.ctrlKey || e.touches?.length > 1) return;
     if (e.currentTarget === tabBar && !Array.from(tabMenus).some(menu => menu.classList.contains('open'))) return;
-    const panel = e.target.closest('.bb-sortpanel');
+    const panel = e.target.closest('.bb-sortpanel, #noteViewOptions');
     if (!panel || panel.scrollHeight <= panel.clientHeight) e.preventDefault();
   }
   const tabBar = document.querySelector('.bottombar');
@@ -23684,7 +23688,6 @@ document.addEventListener('touchstart', function(){}, {passive:true});
   }
 
   function watchOverlay(el){
-    if (el.matches('#calViewSheet, #noteViewSheet')) return;
     // 搜索抽屉已锁定页面，原生添加对话框只需阻止与下层交互。
     const needsBodyLock=()=>el.classList.contains('open')&&!el.closest('#mediaSearchAddLayer');
     let wasOpen = needsBodyLock();
@@ -23699,7 +23702,7 @@ document.addEventListener('touchstart', function(){}, {passive:true});
   // 注册所有现有弹窗（日历是不透明整页、非浮层，不锁背景，以保留原生下拉刷新）
   // 经期记录抽屉的遮罩也在内：它是浮在日历页之上的浮层，不锁的话抽屉开着
   // 也能把背后的日历滑走。
-  document.querySelectorAll('.moverlay, .bb-sortsheet, .pv-sheet-scrim').forEach(watchOverlay);
+  document.querySelectorAll('.moverlay, .pv-sheet-scrim').forEach(watchOverlay);
 
   // 触摸穿透兜底:只有触摸点在弹窗"内容盒子"(.mbox/.cal-modal)内才放行
   // 触摸点在暗色遮罩上 → 拦截,避免穿透到背景
