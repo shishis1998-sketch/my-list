@@ -4101,13 +4101,13 @@ body.cal-view-period #calViewPeriod .home-header{
 #calViewPeriod .home-filter-btn:active {transform: scale(.9);}
 #calViewPeriod .home-filter-btn:not(.act):active, #calViewPeriod .home-filter-btn:not(.act).open {background: var(--line-soft);}
 #calViewPeriod .home-filter-btn.act {background: var(--brand); border-color: var(--brand); color: #FFFFFF;}
-#calViewPeriod .home-filter-menu {position: absolute; top: calc(100% + 8px); right: 0; z-index: 60;
+:is(#calViewPeriod,#pvTools) .home-filter-menu {position: absolute; top: calc(100% + 8px); right: 0; z-index: 60;
       
       width: max-content; min-width: 108px; max-width: min(72vw, 240px);
       background: #FFFFFF; border: 1px solid var(--line); border-radius: var(--r-md);
       padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.10);
       max-height: 60vh; overflow-y: auto; display: none;}
-#calViewPeriod .home-filter-item {overflow: hidden; text-overflow: ellipsis;}
+:is(#calViewPeriod,#pvTools) .home-filter-item {overflow: hidden; text-overflow: ellipsis;}
 .pv-sym-search{display:none;--brand:#C71F37;--brand-soft:#FCE7EB;}
 body.cal-open:has(#calViewPeriod.pv-sym-searching) .pv-sym-search{display:block;}
 #calViewPeriod.pv-sym-searching>:is(.home-header,.pv-cardwrap,#pvExtras,#pvTrend,.pv-arrangebar,#pvHiddenBox,#bottomLegend){display:none!important;}
@@ -4118,11 +4118,11 @@ body:has(#calViewPeriod.pv-sym-searching) #pvEditFab{display:none!important;}
 .pv-sym-search .pv-sym-result{border:0;border-radius:999px;padding:8px 12px;background:var(--brand-soft);color:var(--brand);font:inherit;font-size:var(--fs-caption);cursor:pointer;}
 .pv-sym-search .pv-sym-empty{color:var(--text-muted);font-size:var(--fs-caption);}
 
-#calViewPeriod .home-filter-menu.show {display: block;}
-#calViewPeriod .home-filter-menu::-webkit-scrollbar {display: none;}
-#calViewPeriod .home-filter-item {padding: 9px 12px; border-radius: 8px; font-size: var(--fs-caption);
+:is(#calViewPeriod,#pvTools) .home-filter-menu.show {display: block;}
+:is(#calViewPeriod,#pvTools) .home-filter-menu::-webkit-scrollbar {display: none;}
+:is(#calViewPeriod,#pvTools) .home-filter-item {padding: 9px 12px; border-radius: 8px; font-size: var(--fs-caption);
       color: var(--ink-2); white-space: nowrap; cursor: pointer;}
-#calViewPeriod .home-filter-item.on {background: var(--brand-soft); color: var(--brand); font-weight: 700;}
+:is(#calViewPeriod,#pvTools) .home-filter-item.on {background: var(--brand-soft); color: var(--brand); font-weight: 700;}
 #calViewPeriod .year-switcher {display: flex; align-items: center; justify-content: center;
       gap: 16px; margin: 4px 0 8px;}
 #calViewPeriod .year-btn {background: none; border: none; font-size: var(--fs-subhead);
@@ -5547,7 +5547,7 @@ body.cal-view-period #pvEditFab{display:grid;}
 }
 /* 经期视图里写死的白底卡片/控件，统一换成 surface */
 :root[data-mode="dark"] #calViewPeriod .home-filter-btn,
-:root[data-mode="dark"] #calViewPeriod .home-filter-menu,
+:root[data-mode="dark"] :is(#calViewPeriod,#pvTools) .home-filter-menu,
 :root[data-mode="dark"] #calViewPeriod .year-picker-sheet,
 :root[data-mode="dark"] #calViewPeriod .stats-modal,
 :root[data-mode="dark"] #calViewPeriod .cyc-nav,
@@ -5963,7 +5963,7 @@ body.cal-view-period #pvEditFab{display:grid;}
   --menu-item-height:40px;
 }
 :is(.bb-sortpanel,.people-more-menu,.cal-filterpop,.chapter-action-panel,
-    #diaryActionMenu .chapter-action-panel,#calViewPeriod .home-filter-menu,
+    #diaryActionMenu .chapter-action-panel,:is(#calViewPeriod,#pvTools) .home-filter-menu,
     :is(#calViewHeat,#heatTools) .hm-filter-menu,.rg-filter){
   padding:6px;
   border:1px solid var(--border);
@@ -5973,7 +5973,7 @@ body.cal-view-period #pvEditFab{display:grid;}
 }
 .pv-sym-popover{box-shadow:none;}
 :is(.bb-sortopt,.people-more-item,.cal-filter-row,.chapter-action-item,
-    #diaryActionMenu .chapter-action-item,#calViewPeriod .home-filter-item,
+    #diaryActionMenu .chapter-action-item,:is(#calViewPeriod,#pvTools) .home-filter-item,
     :is(#calViewHeat,#heatTools) .hm-filter-item){
   box-sizing:border-box;
   min-height:var(--menu-item-height);
@@ -6000,13 +6000,13 @@ body.cal-view-period #pvEditFab{display:grid;}
   letter-spacing:0;
   text-transform:none;
 }
-:is(.bb-sortopt.on,#calViewPeriod .home-filter-item.on,
+:is(.bb-sortopt.on,:is(#calViewPeriod,#pvTools) .home-filter-item.on,
     :is(#calViewHeat,#heatTools) .hm-filter-item.on){font-weight:600;}
 
 /* 菜单按下反馈：松开即恢复原背景，选中态继续由 .on 控制。 */
 /* :not(:disabled) 同时排除原生禁用项与 aria-disabled 项。 */
 :is(.bb-sortopt,.people-more-item,.cal-filter-row,.food-action-delete,.chapter-action-item,
-    #diaryActionMenu .chapter-action-item,#calViewPeriod .home-filter-item,
+    #diaryActionMenu .chapter-action-item,:is(#calViewPeriod,#pvTools) .home-filter-item,
     :is(#calViewHeat,#heatTools) .hm-filter-item,.rg-filter button,.chapter-heading-option,
     #pvCardsSheet .pv-row[role="switch"]):not(:disabled):not([aria-disabled="true"]):active{
   background:var(--menu-press-bg,var(--press));
@@ -6015,7 +6015,7 @@ body.cal-view-period #pvEditFab{display:grid;}
 .people-more-item:is(:disabled,[aria-disabled="true"]):active{background:transparent;}
 
 /* 手机端用显式按压状态兜底 :active；离开选项或滑动时立即取消。 */
-:is(.bb-sortopt,.people-more-item,.cal-filter-row,.food-action-delete,.chapter-action-item,#diaryActionMenu .chapter-action-item,#calViewPeriod .home-filter-item,:is(#calViewHeat,#heatTools) .hm-filter-item,.rg-filter button,.chapter-heading-option,#pvCardsSheet .pv-row[role="switch"]):not(:disabled):not([aria-disabled="true"]).menu-pressed{
+:is(.bb-sortopt,.people-more-item,.cal-filter-row,.food-action-delete,.chapter-action-item,#diaryActionMenu .chapter-action-item,:is(#calViewPeriod,#pvTools) .home-filter-item,:is(#calViewHeat,#heatTools) .hm-filter-item,.rg-filter button,.chapter-heading-option,#pvCardsSheet .pv-row[role="switch"]):not(:disabled):not([aria-disabled="true"]).menu-pressed{
   background:var(--menu-press-bg,var(--press));
 }
 .people-more-item.menu-action-pending{pointer-events:none;}
@@ -6501,15 +6501,15 @@ body.notes-mode[data-note-font] :is(.content,.note-month-pane,#noteModal,#noteMo
 
 /* 手机书影：浮动更多菜单与日历同款添加按钮。 */
 .media-tools{display:none;}
-:is(#mediaMore,#heatMore,#calMore){
+:is(#mediaMore,#heatMore,#calMore,#pvMore){
  display:flex;gap:4px;max-width:0;margin-right:-8px;overflow:hidden;opacity:0;visibility:hidden;
  transition:max-width .24s ease,margin-right .24s ease,opacity .24s ease,visibility .24s;
 }
-.media-tools.more-open :is(#mediaMore,#heatMore,#calMore){max-width:92px;margin-right:0;opacity:1;visibility:visible;}
-.media-tools.search-open :is(#mediaMore,#heatMore,#calMore){display:none;}
-:is(#mediaMore,#heatMore,#calMore) button{flex:0 0 44px;}
-@media(prefers-reduced-motion:reduce){:is(#mediaMore,#heatMore,#calMore){transition:none;}}
-:is(#mediaMore,#heatMore,#calMore) button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;}
+.media-tools.more-open :is(#mediaMore,#heatMore,#calMore,#pvMore){max-width:92px;margin-right:0;opacity:1;visibility:visible;}
+.media-tools.search-open :is(#mediaMore,#heatMore,#calMore,#pvMore){display:none;}
+:is(#mediaMore,#heatMore,#calMore,#pvMore) button{flex:0 0 44px;}
+@media(prefers-reduced-motion:reduce){:is(#mediaMore,#heatMore,#calMore,#pvMore){transition:none;}}
+:is(#mediaMore,#heatMore,#calMore,#pvMore) button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;}
 .media-search-box{display:none;}
 html:has(.search-drawer[open]){overflow:hidden;}
 :is(.search-drawer,#mediaSearchAddLayer){
@@ -6600,14 +6600,15 @@ body.kb-open .search-drawer .media-search-box{margin-bottom:var(--sp-8);}
 #calSearchDrawer .tlsheet-action:active{background:var(--press);}
 #calSearchDrawer .media-search-box>svg{color:var(--text-secondary);}
 .media-tools .media-search-box button{width:44px;height:44px;flex:none;}
-:is(#mediaMore,#heatMore,#calMore) button:active{background:var(--accent-light);}
+:is(#mediaMore,#heatMore,#calMore,#pvMore) button:active{background:var(--accent-light);}
 
 @media(max-width:900px), (pointer:coarse){
  body:not(.notes-mode) #bottombar>.bb-actions{display:none;}
 
- body:not(.notes-mode):not(.cal-open):not(.sb-open):not(.detail-open) .media-tools:not(#heatTools,#calTools),
+ body:not(.notes-mode):not(.cal-open):not(.sb-open):not(.detail-open) .media-tools:not(#heatTools,#calTools,#pvTools),
  body.cal-open:not(.cal-view-period):not(.cal-view-heat):not(.sb-open):not(.detail-open) #calTools,
- body.cal-open.cal-view-heat:not(.sb-open):not(.detail-open) #heatTools{display:flex;align-items:center;gap:8px;position:fixed;right:var(--mobile-list-gutter);bottom:calc(var(--sp-16) + 64px + env(safe-area-inset-bottom) - 7px);z-index:80;box-sizing:border-box;height:58px;min-height:58px;max-height:58px;padding:4px;border:1px solid var(--border);border-radius:999px;background:var(--surface);}
+ body.cal-open.cal-view-period:not(.sb-open):not(.detail-open) #pvTools,
+  body.cal-open.cal-view-heat:not(.sb-open):not(.detail-open) #heatTools{display:flex;align-items:center;gap:8px;position:fixed;right:var(--mobile-list-gutter);bottom:calc(var(--sp-16) + 64px + env(safe-area-inset-bottom) - 7px);z-index:80;box-sizing:border-box;height:58px;min-height:58px;max-height:58px;padding:4px;border:1px solid var(--border);border-radius:999px;background:var(--surface);}
  .media-tools button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;color:var(--text-secondary);background:transparent;cursor:pointer;}
  .media-tools .media-add{color:var(--text-secondary);background:var(--surface-2);}
  .media-tools button:active{transform:scale(.92);}
@@ -6627,6 +6628,22 @@ body.kb-open .search-drawer .media-search-box{margin-bottom:var(--sp-8);}
  #calTools .cal-filter-btn.on{color:var(--accent);background:var(--accent-light);}
  .cal-filter-scrim.cal-floating-filter{position:fixed;z-index:79;}
  body.cal-open #calViewCalendar{padding-bottom:72px;}
+ /* iPhone 聚焦小字号输入框时会自动缩放。 */
+ #pvSymSearchInput,#pvPickerSearch{font-size:max(16px,var(--fs-body));}
+ body:has(#calViewPeriod.pv-sym-searching) #pvTools{display:none!important;}
+ #pvTools #pvEditFab{position:static;color:var(--text-secondary);background:var(--surface-2);}
+ #pvTools #homeFilter{flex:none;}
+ #pvTools #homeFilterLabel{display:none;}
+ #pvTools #homeFilterBtn svg{width:20px;height:20px;}
+ #pvTools:has(.home-filter-btn.act) #pvMoreToggle,#pvTools #homeFilterBtn:is(.act,.open){
+   background:var(--accent-light);color:var(--accent);
+ }
+ #pvTools #homeFilterMenu{
+   top:auto;bottom:calc(100% + 8px);right:0;max-height:min(60dvh,360px);
+   overscroll-behavior:contain;--brand:var(--accent);--brand-soft:var(--accent-light);
+   --ink-2:var(--text-secondary);--line:var(--border);--r-md:var(--rlg);
+ }
+ #pvTools #homeFilterMenu .home-filter-item{min-height:44px;display:flex;align-items:center;}
  #heatTools #hmSearchBtn svg{width:20px;height:20px;}
  body.cal-open.cal-view-heat #hmContent{padding-bottom:72px;}
 }
@@ -7068,8 +7085,9 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   #bottombar .bb-tab .bb-icon-outline{display:block;stroke-width:1.8;}
   #bottombar .bb-tab.on .bb-icon-outline{display:none;}
   #bottombar .bb-tab.on .bb-icon-filled{display:block;fill:var(--accent);stroke:none;}
-  body:not(.notes-mode):not(.cal-open):not(.sb-open):not(.detail-open) .media-tools:not(#heatTools,#calTools),
+  body:not(.notes-mode):not(.cal-open):not(.sb-open):not(.detail-open) .media-tools:not(#heatTools,#calTools,#pvTools),
   body.cal-open:not(.cal-view-period):not(.cal-view-heat):not(.sb-open):not(.detail-open) #calTools,
+  body.cal-open.cal-view-period:not(.sb-open):not(.detail-open) #pvTools,
   body.cal-open.cal-view-heat:not(.sb-open):not(.detail-open) #heatTools,
   body.notes-mode :is(.content>.vhdr,.memo-dock)>.bb-actions.note-floating-actions{
     bottom:var(--mobile-dock-bottom);box-shadow:var(--mobile-dock-shadow);
@@ -7749,6 +7767,11 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   </div>
   <button type="button" id="calMoreToggle" onclick="toggleCalMore()" aria-controls="calMore" aria-expanded="false" aria-label="更多操作" title="更多操作"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
   <button type="button" class="media-add" aria-haspopup="dialog" aria-controls="calSearchDrawer" onclick="openCalSearch()" aria-label="搜索" title="搜索"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
+</div>
+
+<div class="media-tools" id="pvTools" aria-label="经期操作">
+  <div id="pvMore" inert></div>
+  <button type="button" id="pvMoreToggle" aria-controls="pvMore" aria-expanded="false" aria-label="更多操作" title="更多操作"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
 </div>
 
 <div class="media-tools" id="heatTools" aria-label="统计操作">
@@ -8589,7 +8612,7 @@ window.PV = (function(){
         label.textContent = active ? homeSymFilter : '';
         label.hidden = !active;
       }
-      const description = active ? '当前筛选：' + homeSymFilter : '筛选标签或食记';
+      const description = active ? '当前筛选：' + homeSymFilter : '筛选症状';
       btn.setAttribute('aria-label', description);
       btn.setAttribute('title', description);
     }
@@ -8614,7 +8637,48 @@ window.PV = (function(){
       if (f && !f.contains(e.target)) closeHomeFilter();
     });
 
+    const periodTools = document.getElementById('pvTools');
+    const periodMore = document.getElementById('pvMore');
+    const periodToggle = document.getElementById('pvMoreToggle');
+    const periodMobile = matchMedia('(max-width: 900px), (pointer: coarse)');
+    const periodFab = document.getElementById('pvEditFab');
+    const fabHome = periodFab.nextElementSibling;
+    function setPeriodMore(open) {
+      if (!open) closeHomeFilter();
+      periodTools.classList.toggle('more-open', open);
+      periodMore.inert = !open;
+      periodToggle.setAttribute('aria-expanded', String(open));
+    }
+    function placePeriodTools() {
+      setPeriodMore(false);
+      const search = document.getElementById('pvSymSearchBtn');
+      const filter = document.getElementById('homeFilter');
+      const menu = document.getElementById('homeFilterMenu');
+      if (periodMobile.matches) {
+        periodMore.append(search, filter);
+        periodTools.append(periodFab, menu);
+      } else {
+        document.querySelector('#calViewPeriod .home-header-right').prepend(search, filter);
+        filter.append(menu);
+        fabHome.before(periodFab);
+      }
+    }
+    periodToggle.onclick = () => setPeriodMore(periodMore.inert);
+    periodMobile.addEventListener('change', placePeriodTools);
+    placePeriodTools();
+    document.addEventListener('click', e => {
+      if (!periodMore.inert && !periodMore.contains(e.target) && !periodToggle.contains(e.target))
+        setPeriodMore(false);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !periodMore.inert) {
+        setPeriodMore(false);
+        periodToggle.focus({preventScroll:true});
+        e.stopPropagation();
+      }
+    }, true);
     function openSymSearch() {
+      setPeriodMore(false);
       closeHomeFilter();
       const host = document.getElementById('calViewPeriod');
       const input = document.getElementById('pvSymSearchInput');
@@ -8626,6 +8690,7 @@ window.PV = (function(){
       input.focus();
     }
     function closeSymSearch() {
+      setPeriodMore(false);
       document.getElementById('pvSymSearchInput')?.blur();
       document.getElementById('calViewPeriod')?.classList.remove('pv-sym-searching');
       setSearchResultFeedback('pvSymSearchInput', '', 0);
@@ -14532,7 +14597,7 @@ function peopleMenuAction(action,button,event){
 
 // 菜单触摸反馈不依赖浏览器是否触发 :active；事件委托覆盖动态生成的选项。
 (function(){
-  const selector=".bb-sortopt,.people-more-item,.cal-filter-row,.food-action-delete,.chapter-action-item,#diaryActionMenu .chapter-action-item,#calViewPeriod .home-filter-item,:is(#calViewHeat,#heatTools) .hm-filter-item,.rg-filter button,.chapter-heading-option,#pvCardsSheet .pv-row[role=\"switch\"]";
+  const selector=".bb-sortopt,.people-more-item,.cal-filter-row,.food-action-delete,.chapter-action-item,#diaryActionMenu .chapter-action-item,:is(#calViewPeriod,#pvTools) .home-filter-item,:is(#calViewHeat,#heatTools) .hm-filter-item,.rg-filter button,.chapter-heading-option,#pvCardsSheet .pv-row[role=\"switch\"]";
   let press=null;
   function clear(){
     if(press&&!press.el.classList.contains('menu-action-pending'))press.el.classList.remove('menu-pressed');
