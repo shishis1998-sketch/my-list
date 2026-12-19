@@ -4593,10 +4593,10 @@ body.cal-view-period #pvEditFab{display:grid;}
   font-family:var(--zh);}
 .pv-sheet.open{transform:translateY(0);}
 /* 编辑经期不再接近全屏；超出的症状留在抽屉内部滚动。 */
-#pvSheet{height:auto;max-height:calc(100dvh - 184px);min-height:0;
-  padding-top:0;padding-left:24px;padding-right:24px;}
+#pvSheet,#pvSymptomSheet{height:auto;max-height:calc(100dvh - 184px);min-height:0;
+  padding-top:0;padding-inline:var(--sp-24);}
 @media(max-width:900px), (pointer:coarse){
-  #pvSheet{top:clamp(8dvh,var(--pv-editor-top,16dvh),60dvh);height:auto;max-height:none;}
+  #pvSheet,#pvSymptomSheet{top:clamp(8dvh,var(--pv-editor-top,16dvh),60dvh);height:auto;max-height:none;}
 }
 .pv-sheet-grab{position:relative;width:72px;height:20px;margin:0 auto;
   flex:0 0 auto;background:transparent;cursor:grab;touch-action:none;
@@ -4637,7 +4637,7 @@ body.cal-view-period #pvEditFab{display:grid;}
   -webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;}
 .pv-sheet-body::-webkit-scrollbar{display:none;}
 #pvSymptomScrim{z-index:202;}
-#pvSymptomSheet{z-index:203;height:min(78dvh,680px);}
+#pvSymptomSheet{z-index:203;}
 #pvSymptomSheet .pv-picker-search{flex:none;padding:12px 0;}
 :root{--symptom-search-outline:var(--accent-mid);}
 #pvSymptomSheet .cal-sfield{gap:8px;padding:6px 6px 6px 12px;border-color:var(--symptom-search-outline);}
@@ -6449,7 +6449,7 @@ body.cal-view-period #pvEditFab{display:grid;}
   }
   .pv-sheet{padding-top:0;}
   .mfsheet{padding-bottom:var(--sp-16);}
-  #pvSheet{
+  #pvSheet,#pvSymptomSheet{
     width:min(680px,calc(100vw - 48px));max-width:680px;
     height:min(70vh,620px);max-height:min(70vh,620px);padding-bottom:var(--sp-16);
   }
@@ -9741,15 +9741,16 @@ window.PV = (function(){
     }
 
     function alignPeriodEditor() {
-      const sheet = document.getElementById('pvSheet');
+      // 两层抽屉从共同父元素继承同一顶边位置。
+      const container = document.getElementById('pvSheet').parentElement;
       const weekdays = document.querySelector('#calViewPeriod .calendar-container.month-view .month .weekdays');
       const firstDay = weekdays?.parentElement.querySelector('.days .day');
       if (!weekdays?.offsetHeight || !firstDay?.offsetHeight) {
-        sheet.style.removeProperty('--pv-editor-top');
+        container.style.removeProperty('--pv-editor-top');
         return;
       }
       const top = (weekdays.getBoundingClientRect().bottom + firstDay.getBoundingClientRect().top) / 2;
-      sheet.style.setProperty('--pv-editor-top', Math.round(Math.max(0, top)) + 'px');
+      container.style.setProperty('--pv-editor-top', Math.round(Math.max(0, top)) + 'px');
     }
 
     function closeDaySheet(commit) {
