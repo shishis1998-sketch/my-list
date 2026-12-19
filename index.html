@@ -9434,6 +9434,10 @@ window.PV = (function(){
       // 经期天数随流量记录更新。
       let g1 =
         `<div class="pv-row static">` +
+          `<span class="pv-row-l">日期</span>` +
+          `<span class="pv-row-v">${y} 年 ${m} 月 ${d} 日 · ${WEEKDAY_CN[new Date(y, m - 1, d).getDay()]}</span>` +
+        `</div>` +
+        `<div class="pv-row static">` +
           `<span class="pv-row-l">经期</span>` +
           `<span class="pv-row-v">${escapeHtml(status)}</span>` +
         `</div>`;
