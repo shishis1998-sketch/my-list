@@ -1529,6 +1529,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;}
      手指看得见自己刚点的那个 tab，小三角也才有个不发暗的落点。卡片本身贴在底栏
      上沿之上，不与它重叠，压低层级不影响显示。 */
   #calViewSheet{z-index:112;}
+  #calViewPanel,#noteViewPanel{overscroll-behavior-y:contain;}
   #noteViewSheet{clip-path:inset(0 0 var(--note-tab-height,0px) 0);}
   #noteViewPanel{max-height:none;}
   #noteViewOptions{max-height:calc(min(62vh,460px) - 2 * var(--sp-6) - 2px);overflow-y:auto;scrollbar-width:none;}
@@ -11548,7 +11549,9 @@ function placeTabPanel(panelId,btnId){
   if(!panel||!btn)return;
   const r=btn.getBoundingClientRect();
   if(!r.width)return;                       // 底栏没显示（桌面用顶部四段条）
-  panel.style.bottom=(window.innerHeight-r.top+10)+'px';
+  // 菜单和按钮使用同一坐标系，避免 Safari 工具栏变化时混用视口高度。
+  const bounds=panel.parentElement.getBoundingClientRect();
+  panel.style.bottom=(bounds.bottom-r.top+10)+'px';
   const w=panel.offsetWidth, cx=r.left+r.width/2;
   const left=Math.max(8,Math.min(Math.round(cx-w/2),window.innerWidth-w-8));
   panel.style.left=left+'px';
@@ -23623,7 +23626,23 @@ document.addEventListener('touchstart', function(){}, {passive:true});
   }
 
   // 用 MutationObserver 监听 class 变化,任何弹窗 open/close 都自动触发
+  // 底栏菜单保持页面原位，避免 iOS 切换 fixed body 时收放浏览器工具栏。
+  const tabMenus = document.querySelectorAll('#calViewSheet, #noteViewSheet');
+  function guardTabMenuScroll(e) {
+    if (!e.cancelable || e.ctrlKey || e.touches?.length > 1) return;
+    if (e.currentTarget === tabBar && !Array.from(tabMenus).some(menu => menu.classList.contains('open'))) return;
+    const panel = e.target.closest('.bb-sortpanel');
+    if (!panel || panel.scrollHeight <= panel.clientHeight) e.preventDefault();
+  }
+  const tabBar = document.querySelector('.bottombar');
+  for (const el of [...tabMenus, tabBar]) {
+    if (!el) continue;
+    el.addEventListener('touchmove', guardTabMenuScroll, {passive:false});
+    el.addEventListener('wheel', guardTabMenuScroll, {passive:false});
+  }
+
   function watchOverlay(el){
+    if (el.matches('#calViewSheet, #noteViewSheet')) return;
     // 搜索抽屉已锁定页面，原生添加对话框只需阻止与下层交互。
     const needsBodyLock=()=>el.classList.contains('open')&&!el.closest('#mediaSearchAddLayer');
     let wasOpen = needsBodyLock();
