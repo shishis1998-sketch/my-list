@@ -4655,7 +4655,12 @@ body.cal-view-period #pvEditFab{display:grid;}
   background:rgba(118,118,128,.14);color:var(--text-primary);
   overflow-wrap:anywhere;touch-action:manipulation;}
 .pv-picker-tag[aria-pressed="true"]{background:var(--brand);color:#fff;}
-.pv-picker-add{margin-top:16px;}
+.pv-picker-heading{display:flex;align-items:center;justify-content:space-between;}
+.pv-picker-add{background:none;border:0;padding:6px 0;color:var(--brand);font:inherit;cursor:pointer;}
+.pv-picker-tags{align-items:flex-start;}
+.pv-tag-item{display:flex;flex-direction:column;align-items:center;gap:5px;max-width:100%;min-width:0;}
+.pv-severity{display:flex;gap:3px;}
+.pv-severity .pv-picker-tag{padding:4px 8px;font-size:var(--fs-foot);min-width:30px;justify-content:center;}
 
 /* ── 抽屉内容 = 分组列表：一行一件事，左名称右状态 ──
    间距写死在 4px 网格上（design.md 的 12 级阶梯），这里不能用 --sp-*：
@@ -8405,7 +8410,7 @@ window.PV = (function(){
   'use strict';
 
   // ── 注入的数据引用（指向 my-list 的 periodData，原地增删即可被同步捕获）──
-  let ALL_DATA = {}, SYMPTOMS_LIB = [], SYMPTOMS_DATA = {}, PALETTE = {};
+  let ALL_DATA = {}, SYMPTOMS_LIB = [], SYMPTOMS_DATA = {}, SYMPTOM_LEVELS = {}, PALETTE = {};
 
   // ── 首页视图状态 ──
   let year = new Date().getFullYear();
@@ -9403,12 +9408,20 @@ window.PV = (function(){
                  `<button type="button" class="pv-inp-btn" data-sym-save="${escapeAttr(name)}">保存</button>` +
                `</div>`;
       }
+      const level = on ? symptomLevel(name) : '';
       if (asTag) {
-        return `<button type="button" class="pv-picker-tag" data-sym="${escapeAttr(name)}" aria-pressed="${on}">${escapeHtml(name)}</button>`;
+        const choices = on ? `<div class="pv-severity" role="group" aria-label="${escapeAttr(name)}程度">` +
+          severityOptions.map(value =>
+            `<button type="button" class="pv-picker-tag" data-severity="${value}" aria-pressed="${level === value}">${value}</button>`
+          ).join('') + '</div>' : '';
+        return `<div class="pv-tag-item" data-sym-item="${escapeAttr(name)}">` +
+          `<button type="button" class="pv-picker-tag" data-sym="${escapeAttr(name)}" aria-pressed="${on}">${escapeHtml(name)}</button>` +
+          choices + '</div>';
       }
       return `<button type="button" class="pv-row${on ? ' on' : ''}" data-sym="${escapeAttr(name)}" ` +
                `aria-pressed="${on}">` +
                `<span class="pv-row-l">${escapeHtml(name)}</span>` +
+               (level ? `<span class="pv-row-v">${level}</span>` : '') +
                `<span class="pv-tick"></span>` +
              `</button>`;
     }
@@ -9605,16 +9618,17 @@ window.PV = (function(){
       symptomPickerQuery = input.value;
       const query = symptomPickerQuery.trim().toLocaleLowerCase();
       let count = 0;
-      body.querySelectorAll('[data-sym],[data-sym-editor]').forEach(row => {
-        const name = row.dataset.sym || row.dataset.symEditor || '';
+      body.querySelectorAll('[data-sym-item],[data-sym-editor]').forEach(row => {
+        const name = row.dataset.symItem || row.dataset.symEditor || '';
         const match = name.toLocaleLowerCase().includes(query);
         row.hidden = !match;
         if (match) count++;
       });
       body.querySelectorAll('[data-picker-list]').forEach(list => {
-        const empty = !list.querySelector('[data-sym]:not([hidden]),[data-sym-editor]:not([hidden])');
-        list.hidden = empty;
-        list.previousElementSibling.hidden = empty && !!query;
+        const empty = !list.querySelector('[data-sym-item]:not([hidden]),[data-sym-editor]:not([hidden])');
+        list.hidden = empty && !list.querySelector('#pvNewSym');
+        const heading = list.previousElementSibling;
+        heading.hidden = empty && !!query && !heading.querySelector('[data-act="add"]');
       });
       setSearchResultFeedback(input, query, count);
     }
@@ -9625,17 +9639,20 @@ window.PV = (function(){
       const sel = getSym(y, m, d);
       const rows = [...new Set([...SYMPTOMS_LIB, ...sel])];
       const mine = rows.filter(name => !frequentSymptoms.includes(name));
-      const group = (title, names) =>
-        '<div class="pv-ghd">' + title + '</div>' +
-        '<div class="pv-picker-tags" data-picker-list>' +
-        names.map(name => symRow(name, sel.includes(name), true)).join('') +
-        '</div>';
-      let html = (frequentSymptoms.length ? group('常用症状', frequentSymptoms) : '') +
-        group('我的症状', mine) +
-        '<div class="pv-group pv-picker-add"><button type="button" class="pv-row link" data-act="add"><span class="pv-row-l">＋ 新建症状</span></button>';
-      if (symAddOpen) html += '<div class="pv-inprow"><input type="text" class="pv-inp" id="pvNewSym" placeholder="输入症状名称" maxlength="20"><button type="button" class="pv-inp-btn" data-act="addok">添加</button></div>';
-      body.innerHTML = html + '</div>';
+      const group = (title, names, allowAdd = false) => {
+        const add = allowAdd ? `<button type="button" class="pv-picker-add" data-act="add" aria-expanded="${symAddOpen}">新建症状</button>` : '';
+        const editor = allowAdd && symAddOpen ? '<div class="pv-inprow"><input type="text" class="pv-inp" id="pvNewSym" placeholder="输入症状名称" maxlength="20"><button type="button" class="pv-inp-btn" data-act="addok">添加</button></div>' : '';
+        return '<div class="pv-ghd pv-picker-heading">' + title + add + '</div>' +
+          '<div class="pv-picker-tags" data-picker-list>' + editor +
+          names.map(name => symRow(name, sel.includes(name), true)).join('') +
+          '</div>';
+      };
+      body.innerHTML = (frequentSymptoms.length ? group('常用症状', frequentSymptoms) : '') +
+        group('我的症状', mine, true);
       bindDaySheetRows(body);
+      body.querySelectorAll('[data-severity]').forEach(button => {
+        button.onclick = () => toggleSymptomLevel(button.closest('[data-sym-item]').dataset.symItem, button.dataset.severity);
+      });
       filterSymptomPicker();
     }
 
@@ -9700,7 +9717,8 @@ window.PV = (function(){
       dayEditSnapshot = {
         allData: cloneJson(ALL_DATA),
         symptomsLib: SYMPTOMS_LIB.slice(),
-        symptomsData: cloneJson(SYMPTOMS_DATA)
+        symptomsData: cloneJson(SYMPTOMS_DATA),
+        symptomLevels: cloneJson(SYMPTOM_LEVELS)
       };
       selectedView = { y, m, d };
       cardDay = { y, m, d };    // 状态卡跟着点选走（selectedView 会被 closeDaySheet 清掉，这个不会）
@@ -9737,6 +9755,7 @@ window.PV = (function(){
         restoreObject(ALL_DATA, snapshot.allData);
         SYMPTOMS_LIB.splice(0, SYMPTOMS_LIB.length, ...snapshot.symptomsLib);
         restoreObject(SYMPTOMS_DATA, snapshot.symptomsData);
+        restoreObject(SYMPTOM_LEVELS, snapshot.symptomLevels);
         rerenderZoomedMonth();
       } else if (snapshot && commit) {
         persist();
@@ -10074,8 +10093,38 @@ window.PV = (function(){
       return SYMPTOMS_DATA[`${y}-${m}-${d}`] || [];
     }
 
+    const severityOptions = ['低', '中', '高'];
+    function symptomLevel(name) {
+      const { y, m, d } = selectedView;
+      const level = SYMPTOM_LEVELS[`${y}-${m}-${d}`]?.[name];
+      return severityOptions.includes(level) ? level : '';
+    }
+
+    function writeSymptomLevel(key, name, level) {
+      const levels = { ...SYMPTOM_LEVELS[key] };
+      if (level) SYMPTOM_LEVELS[key] = { ...levels, [name]: level };
+      else {
+        delete levels[name];
+        if (Object.keys(levels).length) SYMPTOM_LEVELS[key] = levels;
+        else delete SYMPTOM_LEVELS[key];
+      }
+    }
+
+    function toggleSymptomLevel(name, level) {
+      if (!selectedView || !severityOptions.includes(level)) return;
+      const { y, m, d } = selectedView;
+      if (!getSym(y, m, d).includes(name)) return;
+      haptic('tap');
+      writeSymptomLevel(`${y}-${m}-${d}`, name, symptomLevel(name) === level ? '' : level);
+      markUnsaved();
+      renderDaySheetBody();
+    }
+
     function setSym(y, m, d, list) {
       const key = `${y}-${m}-${d}`;
+      for (const name of Object.keys(SYMPTOM_LEVELS[key] || {})) {
+        if (!list?.includes(name)) writeSymptomLevel(key, name, '');
+      }
       if (!list || list.length === 0) delete SYMPTOMS_DATA[key];
       else SYMPTOMS_DATA[key] = list;
       markUnsaved();
@@ -10184,6 +10233,11 @@ window.PV = (function(){
       if (idx >= 0) SYMPTOMS_LIB[idx] = name;
       Object.keys(SYMPTOMS_DATA).forEach(key => {
         if (!(SYMPTOMS_DATA[key] || []).includes(oldName)) return;
+        const level = SYMPTOM_LEVELS[key]?.[oldName];
+        if (severityOptions.includes(level)) {
+          writeSymptomLevel(key, oldName, '');
+          writeSymptomLevel(key, name, level);
+        }
         // 去重兜底：历史数据异常时，改名也不会让同一天出现两份同名标签。
         SYMPTOMS_DATA[key] = [...new Set(SYMPTOMS_DATA[key].map(n => n === oldName ? name : n))];
       });
@@ -10203,6 +10257,7 @@ window.PV = (function(){
       // 找出受影响的日期(用于更新指示器)
       const affected = [];
       Object.keys(SYMPTOMS_DATA).forEach(key => {
+        if (SYMPTOM_LEVELS[key]) writeSymptomLevel(key, name, '');
         if (SYMPTOMS_DATA[key].includes(name)) affected.push(key);
         const filtered = SYMPTOMS_DATA[key].filter(n => n !== name);
         if (filtered.length === 0) delete SYMPTOMS_DATA[key];
@@ -10524,6 +10579,7 @@ window.PV = (function(){
     ALL_DATA      = store.ALL_DATA;
     SYMPTOMS_LIB  = store.SYMPTOMS_LIB;
     SYMPTOMS_DATA = store.SYMPTOMS_DATA;
+    SYMPTOM_LEVELS = store.SYMPTOM_LEVELS;
     PALETTE       = store.PALETTE;
     if (!_inited){
       _inited = true;
@@ -11348,6 +11404,7 @@ function _normPeriod(p){
   p.ALL_DATA=p.ALL_DATA||{};
   p.SYMPTOMS_LIB=p.SYMPTOMS_LIB||[];
   p.SYMPTOMS_DATA=p.SYMPTOMS_DATA||{};
+  p.SYMPTOM_LEVELS=p.SYMPTOM_LEVELS||{};
   p.PALETTE=p.PALETTE||JSON.parse(JSON.stringify(PERIOD_DEFAULT_PALETTE));
   if(typeof p.__rev!=='number')p.__rev=0;
   return p;
@@ -17984,6 +18041,7 @@ async function importJSON(e){
       const period=backup.period;
       if(!isObject(period)||!isObject(period.ALL_DATA)||
         (Object.hasOwn(period,'SYMPTOMS_LIB')&&!Array.isArray(period.SYMPTOMS_LIB))||
+        (Object.hasOwn(period,'SYMPTOM_LEVELS')&&!isObject(period.SYMPTOM_LEVELS))||
         (Object.hasOwn(period,'SYMPTOMS_DATA')&&!isObject(period.SYMPTOMS_DATA))||
         (Object.hasOwn(period,'PALETTE')&&!isObject(period.PALETTE))){
         throw new Error('经期数据无效');
