@@ -4658,9 +4658,9 @@ body.cal-view-period #pvEditFab{display:grid;}
 .pv-picker-heading{display:flex;align-items:center;justify-content:space-between;}
 .pv-picker-add{background:none;border:0;padding:6px 0;color:var(--brand);font:inherit;cursor:pointer;}
 .pv-picker-tags{align-items:flex-start;}
-.pv-tag-item{display:flex;flex-direction:column;align-items:center;gap:5px;max-width:100%;min-width:0;}
-.pv-severity{display:flex;gap:3px;}
-.pv-severity .pv-picker-tag{padding:4px 8px;font-size:var(--fs-foot);min-width:30px;justify-content:center;}
+.pv-severity{display:flex;align-items:center;gap:var(--tag-pill-gap);padding:5px 4px;}
+.pv-severity span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:var(--tag-pill-size);}
+.pv-severity .pv-picker-tag{min-width:44px;justify-content:center;}
 
 /* ── 抽屉内容 = 分组列表：一行一件事，左名称右状态 ──
    间距写死在 4px 网格上（design.md 的 12 级阶梯），这里不能用 --sp-*：
@@ -9408,16 +9408,10 @@ window.PV = (function(){
                  `<button type="button" class="pv-inp-btn" data-sym-save="${escapeAttr(name)}">保存</button>` +
                `</div>`;
       }
-      const level = on ? symptomLevel(name) : '';
       if (asTag) {
-        const choices = on ? `<div class="pv-severity" role="group" aria-label="${escapeAttr(name)}程度">` +
-          severityOptions.map(value =>
-            `<button type="button" class="pv-picker-tag" data-severity="${value}" aria-pressed="${level === value}">${value}</button>`
-          ).join('') + '</div>' : '';
-        return `<div class="pv-tag-item" data-sym-item="${escapeAttr(name)}">` +
-          `<button type="button" class="pv-picker-tag" data-sym="${escapeAttr(name)}" aria-pressed="${on}">${escapeHtml(name)}</button>` +
-          choices + '</div>';
+        return `<button type="button" class="pv-picker-tag" data-sym="${escapeAttr(name)}" aria-pressed="${on}">${escapeHtml(name)}</button>`;
       }
+      const level = on ? symptomLevel(name) : '';
       return `<button type="button" class="pv-row${on ? ' on' : ''}" data-sym="${escapeAttr(name)}" ` +
                `aria-pressed="${on}">` +
                `<span class="pv-row-l">${escapeHtml(name)}</span>` +
@@ -9618,20 +9612,29 @@ window.PV = (function(){
       symptomPickerQuery = input.value;
       const query = symptomPickerQuery.trim().toLocaleLowerCase();
       let count = 0;
-      body.querySelectorAll('[data-sym-item],[data-sym-editor]').forEach(row => {
-        const name = row.dataset.symItem || row.dataset.symEditor || '';
+      body.querySelectorAll('[data-sym],[data-sym-editor]').forEach(row => {
+        const name = row.dataset.sym || row.dataset.symEditor || '';
         const match = name.toLocaleLowerCase().includes(query);
         row.hidden = !match;
         if (match) count++;
       });
       body.querySelectorAll('[data-picker-list]').forEach(list => {
-        const empty = !list.querySelector('[data-sym-item]:not([hidden]),[data-sym-editor]:not([hidden])');
+        const empty = !list.querySelector('[data-sym]:not([hidden]),[data-sym-editor]:not([hidden])');
         list.hidden = empty && !list.querySelector('#pvNewSym');
         const heading = list.previousElementSibling;
         heading.hidden = empty && !!query && !heading.querySelector('[data-act="add"]');
       });
       setSearchResultFeedback(input, query, count);
     }
+    function severityRow(name) {
+      const level = symptomLevel(name);
+      const choices = severityOptions.map(value =>
+        `<button type="button" class="pv-picker-tag" data-severity="${value}" aria-pressed="${level === value}">${value}</button>`
+      ).join('');
+      return `<div class="pv-severity" role="group" data-level-for="${escapeAttr(name)}" aria-label="${escapeAttr(name)}程度">` +
+        `<span>${escapeHtml(name)}</span>${choices}</div>`;
+    }
+
     function renderSymptomPicker() {
       if (!selectedView) return;
       const body = document.getElementById('pvSymptomBody');
@@ -9648,10 +9651,11 @@ window.PV = (function(){
           '</div>';
       };
       body.innerHTML = (frequentSymptoms.length ? group('常用症状', frequentSymptoms) : '') +
-        group('我的症状', mine, true);
+        group('我的症状', mine, true) +
+        (sel.length ? '<div class="pv-ghd">程度</div>' + sel.map(severityRow).join('') : '');
       bindDaySheetRows(body);
       body.querySelectorAll('[data-severity]').forEach(button => {
-        button.onclick = () => toggleSymptomLevel(button.closest('[data-sym-item]').dataset.symItem, button.dataset.severity);
+        button.onclick = () => toggleSymptomLevel(button.closest('[data-level-for]').dataset.levelFor, button.dataset.severity);
       });
       filterSymptomPicker();
     }
