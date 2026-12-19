@@ -6028,6 +6028,8 @@ body.cal-view-period #pvEditFab{display:grid;}
 #seriesDialog .tlsheet-head{flex:none;padding-block:var(--sp-14);}
 #seriesDialog .mbody{flex:1 1 auto;}
 #seriesDialog .dt-seclbl-row{justify-content:flex-end;}
+#seriesDialog .series-edit-episodes:not(:empty)+.dt-tl-empty{display:none;}
+#seriesDialog .series-save{width:100%;margin-top:var(--sp-12);padding:10px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;cursor:pointer;}
 .series-editor-episode{margin-bottom:var(--sp-8);padding:var(--sp-8) var(--sp-12);
   background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);}
 .series-editor-episode>summary{cursor:pointer;padding:var(--sp-6) 0;}
@@ -8372,7 +8374,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <div class="tlsheet-headrow">
         <button type="button" class="tlsheet-action" onclick="closeSeriesEditor()">取消</button>
         <div class="tlsheet-title" id="seriesDialogTitle">编辑观看记录</div>
-        <button type="submit" class="tlsheet-action">完成</button>
+        <button id="seriesDialogAction" type="submit" class="tlsheet-action">完成</button>
       </div>
     </div>
     <div class="mbody"></div>
@@ -14812,8 +14814,9 @@ function openSeriesEditor(trigger){
       <div class="series-edit-rewatches">${originalHistory.length?originalHistory.map((entry,index)=>seriesRewatchFields(entry,index,book)).join(''):seriesRewatchFields(null,0,book,true)}</div>
     </section>`:''}
     ${section==='episodes'?`<section>
-      <div class="dt-seclbl-row"><button type="button" class="dt-lnk series-add-episode">＋ 记一集</button></div>
-      <div class="series-edit-episodes">${originalEpisodes.length?originalEpisodes.map(seriesEpisodeFields).join(''):seriesEpisodeFields({draft:true,blank:true},0)}</div>
+      <div class="series-edit-episodes">${originalEpisodes.map(seriesEpisodeFields).join('')}</div>
+      <div class="dt-tl-empty">点击右上角「添加」记录单集</div>
+      <button type="submit" class="series-save" hidden>保存</button>
     </section>`:''}`;
   body.scrollTop=0;
   let invalidField=null;
@@ -14821,11 +14824,19 @@ function openSeriesEditor(trigger){
     invalidField?.setCustomValidity('');
     invalidField=null;
   }
-  editor.oninput=clearSeriesError;
   const list=editor.querySelector('.series-edit-episodes');
   const rewatchesList=editor.querySelector('.series-edit-rewatches');
   const addRewatch=editor.querySelector('.series-add-rewatch');
-  const addEpisode=editor.querySelector('.series-add-episode');
+  const action=document.getElementById('seriesDialogAction');
+  action.type=list?'button':'submit';
+  action.textContent=list?'添加':'完成';
+  action.onclick=null;
+  const addEpisode=list?action:null;
+  const saveEpisodes=editor.querySelector('.series-save');
+  editor.oninput=()=>{
+    clearSeriesError();
+    if(saveEpisodes)saveEpisodes.hidden=false;
+  };
   if(addRewatch)addRewatch.onclick=()=>{
     rewatchesList.insertAdjacentHTML('beforeend',seriesRewatchFields(null,nextRewatch++,book));
     rewatchesList.lastElementChild.querySelector('[name="date"]').focus();
@@ -14838,6 +14849,7 @@ function openSeriesEditor(trigger){
     const suggested=numbers.reduce((latest,number)=>Math.max(latest,number),seriesCount(current.series?.watched))+1;
     const number=Number.isSafeInteger(suggested)&&(!total||suggested<=total)?suggested:0;
     list.insertAdjacentHTML('beforeend',seriesEpisodeFields({number,date:today(),draft:true},nextEpisode++));
+    saveEpisodes.hidden=false;
     list.lastElementChild.querySelector('[name="number"]').focus();
   };
   editor.onclick=event=>{
@@ -14845,6 +14857,7 @@ function openSeriesEditor(trigger){
     if(!remove)return;
     clearSeriesError();
     remove.closest('.series-editor-episode').remove();
+    if(saveEpisodes&&!list.children.length)saveEpisodes.hidden=true;
     (addEpisode||addRewatch).focus({preventScroll:true});
   };
   editor.onsubmit=event=>{
