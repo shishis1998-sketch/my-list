@@ -4109,7 +4109,10 @@ body.cal-view-period #calViewPeriod .home-header{
       max-height: 60vh; overflow-y: auto; display: none;}
 :is(#calViewPeriod,#pvTools) .home-filter-item {overflow: hidden; text-overflow: ellipsis;}
 @media(max-width:900px), (pointer:coarse){
- #pvSymSearchDrawer.search-drawer{top:calc(max(env(safe-area-inset-top),var(--status-tab-min-height) + 1px) + var(--sp-8));}
+ #pvSymSearchDrawer.search-drawer{top:clamp(8dvh,var(--pv-editor-top,16dvh),60dvh);}
+}
+@media(width > 900px) and (pointer:fine){
+ #pvSymSearchDrawer.search-drawer{height:min(70vh,620px);}
 }
 #pvSymSearchResults{display:flex;align-content:flex-start;flex-wrap:wrap;gap:var(--sp-8);padding:var(--sp-12) var(--sp-16);}
 #pvSymSearchResults .pv-sym-result{border:0;border-radius:999px;padding:8px 12px;background:var(--accent-light);color:var(--accent);font:inherit;cursor:pointer;}
@@ -8687,12 +8690,15 @@ window.PV = (function(){
       setPeriodMore(false);
       document.getElementById('pvSymSearchInput').value = '';
       runSymSearch();
+      alignPeriodSearch();
+      window.addEventListener('resize', alignPeriodSearch);
       showSearchDrawer(document.getElementById('pvSymSearchDrawer'), closeSymSearch);
     }
     function closeSymSearch() {
       setPeriodMore(false);
       const drawer = document.getElementById('pvSymSearchDrawer');
       if (!drawer.open) return;
+      window.removeEventListener('resize', alignPeriodSearch);
       document.getElementById('pvSymSearchInput').blur();
       closeSearchDrawer(drawer);
       setSearchResultFeedback('pvSymSearchInput', '', 0);
@@ -9840,8 +9846,12 @@ window.PV = (function(){
     }
 
     function alignPeriodEditor() {
-      // 两层抽屉从共同父元素继承同一顶边位置。
-      const container = document.getElementById('pvSheet').parentElement;
+      alignPeriodDrawer(document.getElementById('pvSheet').parentElement);
+    }
+    function alignPeriodSearch() {
+      alignPeriodDrawer(document.getElementById('pvSymSearchDrawer'));
+    }
+    function alignPeriodDrawer(container) {
       const weekdays = document.querySelector('#calViewPeriod .calendar-container.month-view .month .weekdays');
       const firstDay = weekdays?.parentElement.querySelector('.days .day');
       if (!weekdays?.offsetHeight || !firstDay?.offsetHeight) {
