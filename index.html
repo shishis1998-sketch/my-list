@@ -16973,17 +16973,27 @@ function closeSearchDrawer(drawer){
   if(drawer.open)drawer.close();
   drawer.classList.remove('open');
 }
-function openMediaSearch(){
+function openMediaSearch(scope='media'){
   const drawer=document.getElementById('mediaSearchDrawer');
   if(drawer.open)return;
   closeMediaMore();
   document.body.classList.remove('tabs-hidden');
-  document.getElementById('mediaSearch').value=curSearch;
+  drawer.dataset.scope=scope;
+  const input=document.getElementById('mediaSearch');
+  const label=scope==='memo'?'搜索备忘':'搜索书影';
+  input.placeholder=label+'…';
+  input.setAttribute('aria-label',label);
+  input.value=curSearch;
   syncMediaSearchTop();
   renderMediaSearch();
   showSearchDrawer(drawer,closeMediaSearch);
 }
 function openMediaSearchAdd(){
+  if(document.getElementById('mediaSearchDrawer').dataset.scope==='memo'){
+    closeMediaSearch(false);
+    openNoteNew();
+    return;
+  }
   const layer=document.getElementById('mediaSearchAddLayer');
   if(layer.open)return;
   layer.append(document.getElementById('modal'));
@@ -16994,7 +17004,16 @@ function openMediaSearchAdd(){
 function closeMediaSearch(restoreFocus=true){
   const drawer=document.getElementById('mediaSearchDrawer');
   if(!drawer.open)return;
+  const memo=drawer.dataset.scope==='memo';
   closeSearchDrawer(drawer);
+  if(memo){
+    document.getElementById('mediaSearch').value='';
+    renderMediaSearch();
+    const button=document.querySelector('.note-search-toggle');
+    button.setAttribute('aria-expanded','false');
+    if(restoreFocus)button.focus({preventScroll:true});
+    return;
+  }
   const notification=drawer.querySelector('#toast');
   if(notification)document.body.append(notification);
   if(restoreFocus){
@@ -17013,8 +17032,9 @@ function dismissSearchBackdrop(event,close){
 function renderMediaSearch(){
   const input=document.getElementById('mediaSearch');
   const query=input.value.trim();
-  const matches=query?filtered(query):[];
-  document.getElementById('mediaSearchTitle').textContent=query?'搜索结果':'搜索书影';
+  const memo=document.getElementById('mediaSearchDrawer').dataset.scope==='memo';
+  const matches=query?(memo?filteredNotes(query):filtered(query)):[];
+  document.getElementById('mediaSearchTitle').textContent=query?'搜索结果':memo?'搜索备忘':'搜索书影';
   const results=document.getElementById('mediaSearchResults');
   results.replaceChildren();
   for(const item of matches){
@@ -17025,21 +17045,26 @@ function renderMediaSearch(){
     button.type='button';
     button.className='mrow';
     title.className='cname';
-    title.innerHTML=hl(item.name,query);
+    title.innerHTML=hl(memo?(item.title||'（无标题）'):item.name,query);
     subtitle.className='csub';
-    subtitle.innerHTML=[esc(item.year),hl(item.creator,query)].filter(Boolean).join(' · ');
+    subtitle.innerHTML=memo?hl((item.tags||[]).join(' · ')||'未分类',query):[esc(item.year),hl(item.creator,query)].filter(Boolean).join(' · ');
     button.append(title,subtitle);
     button.addEventListener('click',()=>{
       closeMediaSearch(false);
-      openDetail(item.id);
+      if(memo){
+        if(!memoExpandedState.has(item.id))toggleMemoExpanded(item.id);
+        const card=document.getElementById('memo-details-'+item.id)?.closest('.memo-card');
+        card?.querySelector('.memo-toggle')?.focus({preventScroll:true});
+        card?.scrollIntoView({block:'center'});
+      }else openDetail(item.id);
     });
     row.append(button);
     results.append(row);
   }
   results.hidden=!matches.length;
   document.querySelector('#mediaSearchDrawer .media-search-empty').hidden=!!matches.length;
-  document.getElementById('mediaSearchMessage').textContent=query?'没有找到匹配的条目':'搜索条目';
-  document.getElementById('mediaSearchHint').textContent=query?'试试其他关键词，或检查当前筛选条件。':'输入名称或作者，查找已收录的条目。';
+  document.getElementById('mediaSearchMessage').textContent=memo?(query?'没有找到匹配的备忘':'搜索备忘'):query?'没有找到匹配的条目':'搜索条目';
+  document.getElementById('mediaSearchHint').textContent=query?'试试其他关键词，或检查当前筛选条件。':memo?'输入标题、标签或内容，查找备忘。':'输入名称或作者，查找已收录的条目。';
   document.getElementById('mediaSearchStatus').textContent=query?'找到 '+matches.length+' 条记录':'';
   setSearchResultFeedback(input,query,matches.length);
   results.parentElement.scrollTop=0;
@@ -17183,7 +17208,11 @@ function syncNoteHeaderActions(){
   if(!actions||!header||!bottom)return;
   const atTop=isMobileLayout()&&isNoteMode();
   actions.classList.toggle('note-floating-actions',atTop&&['日记','收集','备忘'].includes(curNoteSub));
-  const target=atTop?(curNoteSub==='备忘'?document.querySelector('.memo-dock'):header):bottom;
+  const memo=atTop&&curNoteSub==='备忘';
+  const trigger=actions.querySelector('.note-search-toggle');
+  trigger.setAttribute('aria-controls',memo?'mediaSearchDrawer':'bbSearch');
+  trigger.setAttribute('aria-label',memo?'搜索备忘':'搜索笔记');
+  const target=atTop?(memo?document.querySelector('.memo-dock'):header):bottom;
   if(actions.parentElement!==target){
     actions.classList.remove('note-more-open');
     if(atTop)target.append(actions);else bottom.prepend(actions);
@@ -17206,6 +17235,13 @@ function toggleNoteTools(){
 }
 function toggleNoteHeaderSearch(){
   const actions=document.querySelector('.bb-actions');
+  if(actions.closest('.memo-dock')){
+    actions.classList.remove('note-more-open');
+    syncNoteToolsState();
+    actions.querySelector('.note-search-toggle').setAttribute('aria-expanded','true');
+    openMediaSearch('memo');
+    return;
+  }
   const open=actions.classList.toggle('note-search-open');
   syncNoteToolsState();
   actions.querySelector('.note-search-toggle').setAttribute('aria-expanded',String(open));
@@ -20117,13 +20153,13 @@ function renderCalFoodCard(){
 // ── Notes (笔记功能) ─────────────────────────────────────────────
 function nuid(){return 'n_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 
-function filteredNotes(){
+function filteredNotes(search=curSearch){
   let L=userNotes();
   L=L.filter(n=>n.subCat===curNoteSub);
   if(curNoteSub==='备忘'&&memoUncategorizedOnly)L=L.filter(n=>!(n.tags||[]).length);
   if(curFilterTags.length) L=L.filter(n=>{const tg=n.tags||[];return curFilterTags.every(t=>tg.includes(t));});
-  if(curSearch){
-    const q=curSearch.toLowerCase();
+  if(search){
+    const q=search.toLowerCase();
     L=L.filter(n=>{
       if((n.title||'').toLowerCase().includes(q)) return true;
       if((n.body||'').toLowerCase().includes(q)) return true;
