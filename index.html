@@ -9643,7 +9643,8 @@ window.PV = (function(){
       const { y, m, d } = selectedView;
       const sel = getSym(y, m, d);
       const rows = [...new Set([...SYMPTOMS_LIB, ...sel])];
-      const mine = rows.filter(name => !frequentSymptoms.includes(name));
+      const byName = new Intl.Collator('zh-CN-u-co-pinyin', { numeric: true, sensitivity: 'base' });
+      const mine = rows.filter(name => !frequentSymptoms.includes(name)).sort(byName.compare);
       const group = (title, names, allowAdd = false) => {
         const add = allowAdd ? `<button type="button" class="pv-picker-add" data-act="add" aria-expanded="${symAddOpen}">新建症状</button>` : '';
         const editor = allowAdd && symAddOpen ? '<div class="pv-inprow"><input type="text" class="pv-inp" id="pvNewSym" placeholder="输入症状名称" maxlength="20"><button type="button" class="pv-inp-btn" data-act="addok">添加</button></div>' : '';
