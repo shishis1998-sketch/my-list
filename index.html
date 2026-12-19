@@ -6935,6 +6935,10 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     content:"";position:fixed;inset:auto 0 0;height:var(--mobile-dock-reserve);
     background:var(--bg);z-index:78;pointer-events:none;
   }
+  /* 收集和日记的悬浮按钮随吸顶标题栏一起绘制，需高于底栏背景。 */
+  body.notes-mode:not(.detail-open,.cal-open,.sb-open) .app>.main>.content>.vhdr:has(>.note-floating-actions){
+    z-index:79;
+  }
   body.sb-open .sidebar{padding-bottom:calc(var(--mobile-dock-reserve) + 4px);}
   .dock-cut{
     position:relative;
