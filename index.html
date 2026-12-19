@@ -1525,12 +1525,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;}
   /* ── 日历视图切换：顶部那条四段胶囊在手机端整条收起，改成贴着底栏「日历」tab
         弹出的小卡片。用的就是上面排序/筛选那张 .bb-sortpanel，只是居中对齐 tab、
         多一个指向 tab 的小三角，宽度只由最长那项（两个字）决定。 ── */
-  /* 比日历页的底栏（z-index:115）低一档：遮罩只压内容区，底栏保持原色且可点——
-     手指看得见自己刚点的那个 tab，小三角也才有个不发暗的落点。卡片本身贴在底栏
-     上沿之上，不与它重叠，压低层级不影响显示。 */
-  #calViewSheet{z-index:112;}
+  /* 全屏遮罩延伸到底部，导航胶囊保持原色且可点击。 */
+  #calViewSheet,#noteViewSheet{z-index:112;}
+  body:has(#noteViewSheet.open) .bottombar{z-index:115;}
   #calViewPanel,#noteViewPanel{overscroll-behavior-y:contain;}
-  #noteViewSheet{clip-path:inset(0 0 var(--note-tab-height,0px) 0);}
   #noteViewPanel{max-height:none;}
   #noteViewOptions{max-height:calc(min(62vh,460px) - 2 * var(--sp-6) - 2px);overflow-y:auto;scrollbar-width:none;}
   #noteViewOptions::-webkit-scrollbar{display:none;}
@@ -17281,9 +17279,6 @@ function onNoteTabTap(){
   haptic('tap');
 }
 function placeNoteViewPanel(){
-  const tab=document.getElementById('bbtab-notes');
-  const tabHeight=Math.max(0,window.innerHeight-tab.getBoundingClientRect().top);
-  document.getElementById('noteViewSheet').style.setProperty('--note-tab-height',tabHeight+'px');
   placeTabPanel('noteViewPanel','bbtab-notes');
 }
 function closeNoteViewSheet(){
