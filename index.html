@@ -6481,8 +6481,6 @@ body.cal-view-period #pvEditFab{display:grid;}
 .diary-block-title{flex:1;min-width:0;overflow-wrap:anywhere;}
 .diary-block-header>button{flex:none;white-space:nowrap;}
 .diary-read-block + .diary-read-block{margin-top:var(--sp-16);}
-#diary-food-preview{margin-bottom:var(--sp-16);}
-#diary-food-preview .diary-food-entry :is(.rt-p,.rt-ul,.rt-h1,.rt-h2,.rt-h3){margin:0;}
 .diary-read-heading{margin:0 0 var(--sp-4);}
 @media(max-width:900px), (pointer:coarse){
   .note-preview .diary-read-heading{color:var(--text-secondary);font-weight:700;}
@@ -8163,7 +8161,6 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <select id="nf-sub" aria-label="子分类" onchange="applyMemoEditorMode()"></select>
     </div>
     <div id="diary-block-editor" hidden>
-      <section id="diary-food-preview" class="diary-read-block" aria-label="今日美食"></section>
       <div id="diary-block-fields"></div>
       <button type="button" class="diary-block-add" onclick="addCustomDiaryBlock()">＋ 添加分块</button>
     </div>
@@ -20803,13 +20800,11 @@ function renderNotesContent(){
     // ── 「收集」「日记」子分类：卡片可展开/收起显示全文（默认展开），共用 collect 样式 ──
     if(n.subCat==='收集'||n.subCat==='日记'){
       const blocks=n.subCat==='日记'&&n.diaryMode!=='plain'?storedDiaryBlocks(n):null;
-      const food=blocks?diaryFoodBody(noteRecordDateISO(n)):'';
       const displayBlocks=blocks?diaryBlocksWithDefaults(n,blocks):null;
-      if(food)displayBlocks.unshift({title:'今日美食',food});
       const fullBody=displayBlocks
-        ? displayBlocks.map(({title,body,food})=>`<section class="diary-read-block">
+        ? displayBlocks.map(({title,body})=>`<section class="diary-read-block">
             ${title?`<h3 class="diary-read-heading">${hl(title)}</h3>`:''}
-            ${food||renderRich(body.trim()?body:'无',{preserveBlankLines:true})}
+            ${renderRich(body.trim()?body:'无',{preserveBlankLines:true})}
           </section>`).join('')
         : renderRich(n.body||'',{preserveBlankLines:true});
       const hasCardMenu=n.subCat==='日记'||n.subCat==='收集';
@@ -22807,22 +22802,6 @@ function orderDiaryBlocks(blocks){
   return blocks.slice().sort((a,b)=>rank(a.title)-rank(b.title));
 }
 
-function diaryFoodBody(isoDate){
-  if(!isoDate)return '';
-  return foodNotes(isoDate.replace(/-/g,'/')).filter(note=>note.body?.trim()).map(note=>
-    `<div class="diary-food-entry">${renderRich(note.body,{preserveBlankLines:true})}</div>`
-  ).join('');
-}
-
-function refreshDiaryFoodPreview(){
-  if(!diaryBlockMode)return;
-  const food=diaryFoodBody(document.getElementById('nf-title').value);
-  document.getElementById('diary-food-preview').innerHTML=
-    '<h3 class="diary-read-heading">今日美食</h3>'+(food||'<div>当天暂无食记</div>');
-}
-
-document.getElementById('nf-title').addEventListener('change',refreshDiaryFoodPreview);
-
 let diaryBlockMode=false,diaryBlocksInitialized=false;
 
 function diaryBlocksToBody(blocks){
@@ -22896,7 +22875,6 @@ function syncDiaryBlockEditor(){
   document.getElementById('diary-block-editor').hidden=!(enabled&&diaryBlockMode);
   if(enabled&&diaryBlockMode){
     document.getElementById('nf-body-group').style.display='none';
-    refreshDiaryFoodPreview();
   }
 }
 
