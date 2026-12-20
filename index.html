@@ -2676,7 +2676,7 @@ body.cal-open .content{display:none!important;}
 .chapter-action-item{display:block;width:100%;min-height:40px;border:0;border-radius:8px;background:transparent;
   color:var(--text-primary);text-align:left;padding:8px 12px;font:var(--fs-body) var(--zh);cursor:pointer;touch-action:manipulation;}
 .chapter-action-item:active{background:var(--surface-2);}
-.chapter-action-item.danger{margin-top:4px;border-top:1px solid var(--border-soft);color:var(--danger);}
+.chapter-action-item.danger{margin-top:4px;position:relative;color:var(--danger);}
 /* 日记长按菜单：只标记当前卡片；菜单沿用应用的描边、无投影风格。 */
 #chapterActionMenu .danger,#chapterActionMenu .danger svg{color:var(--danger);}
 #chapterActionMenu .danger{--menu-press-bg:var(--danger-bg);}
@@ -5866,7 +5866,10 @@ body.cal-view-period #pvEditFab{display:grid;}
 .food-action-buttons{display:flex;flex-direction:column;gap:2px;}
 .food-action-buttons button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 12px;border:0;border-radius:8px;background:transparent;color:var(--text-primary);font:500 var(--fs-body) var(--zh);text-align:left;cursor:pointer;}
 .food-action-buttons button:active{background:var(--surface-2);}
-.food-action-buttons .food-action-delete{margin-top:3px;border-top:1px solid var(--border-soft);color:var(--danger);}
+.food-action-buttons .food-action-delete{margin-top:3px;position:relative;color:var(--danger);}
+.chapter-action-item.danger::before,.food-action-buttons .food-action-delete::before{
+  content:"";position:absolute;inset:-2px 0 auto;height:1px;background:var(--border-soft);pointer-events:none;
+}
 .food-action-icon{width:21px;height:21px;flex:0 0 21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .food-action-label{min-width:0;}
 /* 食记只保留日期和简短内容，沿用取消/完成抽屉。 */
