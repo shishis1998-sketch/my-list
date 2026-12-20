@@ -21995,7 +21995,7 @@ function enterWholeChapterEdit(segIndex=0,visibleOffset=null){
   body.innerHTML=chapterEditorFields(title,content,tlChapterNew||!tlHostMedia);
   document.getElementById('tlSheetTitle').textContent=tlChapterNew?'新增章节':'编辑本章';
   document.getElementById('tlSheetCancel').textContent='取消';
-  document.getElementById('tlSheetDone').textContent='完成';
+  document.getElementById('tlSheetDone').textContent=tlHostMedia&&!tlChapterNew?'保存':'完成';
   const ta=bindChapterFormatting(body);
   body.scrollTop=0;
   const offset=chapterEditOffset(ta.value,segIndex,visibleOffset);
@@ -22083,7 +22083,9 @@ function finishChapterSheet(){
   }
   const scroll=tlChapterReadScroll;
   const position=chapterReadingPosition(document.querySelector('#tlSheetBody .chapter-whole-text'));
+  const editingBookChapter=tlHostMedia&&!tlChapterNew;
   if(!commitChapterSheet())return;
+  if(editingBookChapter)haptic('success');
   // 保存后继续在当前弹窗阅读；新增章节和电脑端也保持弹窗打开。
   openChapterSheet(tlSheetIdx);
   restoreChapterSheetPosition(position,scroll);
