@@ -4699,7 +4699,6 @@ body.cal-view-period #pvEditFab{display:grid;}
 .pv-picker-heading{display:flex;align-items:center;justify-content:space-between;}
 .pv-picker-add{background:none;border:0;padding:6px 0;color:var(--brand);font:inherit;cursor:pointer;}
 .pv-picker-tags{align-items:flex-start;}
-.pv-picker-tags-mine{justify-content:space-between;}
 .pv-severity{display:flex;align-items:center;gap:var(--tag-pill-gap);padding:5px 4px;}
 .pv-severity span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:var(--tag-pill-size);}
 .pv-severity .pv-picker-tag{min-width:44px;justify-content:center;}
@@ -9803,7 +9802,7 @@ window.PV = (function(){
         const add = allowAdd ? `<button type="button" class="pv-picker-add" data-act="add" aria-expanded="${symAddOpen}">新建症状</button>` : '';
         const editor = allowAdd && symAddOpen ? '<div class="pv-inprow"><input type="text" class="pv-inp" id="pvNewSym" placeholder="输入症状名称" maxlength="20"><button type="button" class="pv-inp-btn" data-act="addok">添加</button></div>' : '';
         return '<div class="pv-ghd pv-picker-heading">' + title + add + '</div>' +
-          `<div class="pv-picker-tags${allowAdd ? ' pv-picker-tags-mine' : ''}" data-picker-list>` + editor +
+          `<div class="pv-picker-tags" data-picker-list>` + editor +
           names.map(name => symRow(name, sel.includes(name), true)).join('') +
           '</div>';
       };
