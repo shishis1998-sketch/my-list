@@ -18201,11 +18201,17 @@ function previewImport(current,restored,syncMessage){
         </div></footer></div>`;
   const body=dialog.querySelector('section'),warning=dialog.querySelector('[role=alert]');
   const [cancel,accept]=dialog.querySelectorAll('button');
+  const dark=document.documentElement.dataset.mode==='dark';
+  const red=dark?'#ff938d':'#bb312b', green=dark?'#6cdda0':'#137646';
+  function highlight(el,added=false){
+    el.style.color=added?green:red;
+    el.style.fontWeight='600';
+  }
   let risk=false;
   function line(parent,tag,text,danger=false){
     const el=document.createElement(tag);
     el.textContent=text;
-    if(danger){risk=true;el.style.cssText='color:#c94c39;font-weight:600';}
+    if(danger){risk=true;highlight(el);}
     parent.append(el);
     return el;
   }
@@ -18220,12 +18226,18 @@ function previewImport(current,restored,syncMessage){
       else if(!same(old.get(id),p))groups[1].push([p,old.get(id)]);
     }
     const labels=['新增','修改','删除'];
-    line(parent,'div',(people?'人物 ':'')+before.length+' → '+after.length+' 条 · '+groups.map((g,i)=>labels[i]+' '+g.length).join(' / '),groups[2].length>0);
+    const counts=line(parent,'div',(people?'人物 ':'')+before.length+' → '+after.length+' 条 · ');
+    groups.forEach((group,i)=>{
+      if(i)counts.append(' / ');
+      const count=line(counts,'span',labels[i]+' '+group.length);
+      if(group.length)highlight(count,i===0);
+    });
     if(old.size!==before.length||next.size!==after.length)line(parent,'div','存在重复标识，明细可能不完整。',true);
-    if(!groups.some(g=>g.length)&&!same(before,after))line(parent,'div','排列顺序有变化');
+    if(!groups.some(g=>g.length)&&!same(before,after))highlight(line(parent,'div','排列顺序有变化'));
     for(const i of [2,1,0])for(const [p,prev] of groups[i]){
       const title=p.title||p.name||p.item?.title||p.content?.slice?.(0,40)||String(p[key]);
-      const row=line(parent,'div',labels[i]+' · '+title,i===2);
+      const row=line(parent,'div','');
+      highlight(line(row,'span',labels[i]+' · '+title,i===2),i===0);
       row.style.margin='6px 0 6px 10px';
       if(prev){
         const fields=[...new Set([...Object.keys(prev),...Object.keys(p)])].filter(k=>!same(prev[k],p[k]));
@@ -18234,7 +18246,7 @@ function previewImport(current,restored,syncMessage){
           if(!people&&k==='people')continue;
           const missing=!Object.hasOwn(p,k)||(!!prev[k]&&!p[k])||(Array.isArray(prev[k])&&p[k]?.length<prev[k].length);
           const detail=line(row,'details','');
-          line(detail,'summary',({info:'信息',note:'备注',name:'名字',title:'标题'})[k]||k,missing);
+          highlight(line(detail,'summary',({info:'信息',note:'备注',name:'名字',title:'标题'})[k]||k,missing),!Object.hasOwn(prev,k));
           line(detail,'div',(JSON.stringify(prev[k])??'无')+' → '+(JSON.stringify(p[k])??'无'));
         }
       }else if(people)line(row,'div',[p.info,p.note].filter(Boolean).join(' · '));
