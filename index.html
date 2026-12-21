@@ -207,7 +207,7 @@ body{font-family:var(--zh);color:var(--text-primary);min-height:100vh;font-size:
     width:9px;z-index:22;cursor:col-resize;touch-action:none;user-select:none;
   }
   .sidebar-resizer:is(:hover,:focus-visible,.dragging)::after{
-    content:"";position:absolute;inset:0 3px;background:var(--accent);
+    content:"";position:absolute;inset:0 4px;background:var(--accent);
   }
   .app:has(>.sidebar-resizer.dragging){user-select:none;--desktop-sidebar-duration:0ms;}
   .app>.sidebar{
@@ -3351,7 +3351,7 @@ mark.shl{
     width:12px;transform:translateX(100%);z-index:21;cursor:col-resize;
     touch-action:none;user-select:none;outline:none;
   }
-  #detailListResize::before{content:"";width:2px;justify-self:center;}
+  #detailListResize::before{content:"";width:1px;justify-self:center;}
   #detailListResize:is(:hover,:active,:focus-visible)::before{background:var(--accent);}
   body.detail-open .main>.topbar{
     display:flex!important;grid-column:1 / -1;grid-row:1;
