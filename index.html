@@ -3796,6 +3796,7 @@ body:has(#calViewCalendar[data-record-pane="food"]) #calTools.more-open #calMore
 .dt-tabs.is-switching .cal-vtoggle .cvt.on{color:var(--text-secondary);transition:none;}
 .dt-tabs.is-switching .cal-vtoggle .cvt.was-on{color:var(--on-accent);transition:none;}
 #calViewCalendar{flex:1 1 auto;display:flex;flex-direction:column;overflow:visible;}
+#calDesktopTools{display:none;}
 .cal-month-panel{display:flow-root;flex-shrink:0;}
 .cal-month-panel .cal-hdr{position:relative;}
 .cal-month-panel .cal-filterpop{top:100%;}
@@ -3805,7 +3806,17 @@ body:has(#calViewCalendar[data-record-pane="food"]) #calTools.more-open #calMore
     display:grid;grid-template-columns:minmax(290px,400px) minmax(0,1fr);
     align-items:start;
   }
-  #calMonthPanel{grid-column:1;}
+  #calMonthPanel{grid-column:1;display:flex;flex-direction:column;min-width:0;height:calc(100dvh - 40px);overflow:auto;}
+  #calMonthPanel .cal-hdr{flex-wrap:nowrap;}
+  #calMonthPanel .cal-scroll{background:transparent;}
+  #calMonthPanel :is(#calGrabRow,#calSearchBtn,.cal-nav .cal-todaybtn){display:none;}
+  #calDesktopTools{position:relative;margin:auto var(--sp-14) 0;padding:12px 0 16px;display:flex;flex-direction:column;gap:8px;flex:none;}
+  #calDesktopTools>button{align-self:flex-end;width:auto;padding-inline:10px;font-size:14px;}
+  #calDesktopTools .media-search-box{margin:0;background:var(--surface);}
+  #calDesktopTools #calSearchResults{position:absolute;inset:auto 0 70px;z-index:1;max-height:50dvh;overflow:auto;background:var(--surface);border-radius:var(--rxl);}
+  #calDesktopTools:not(.searching) #calSearchResults{display:none;}
+  #calMonthPanel :is(.cal-titlenav,.cal-nav){margin-inline:0;}
+  #calMonthPanel .cal-hdr{padding-inline:0;}
   body.cal-open .cal-records-pane{
     display:block;grid-column:2;min-width:0;
     margin-top:var(--sp-6);border-inline-start:1px solid var(--border);
@@ -6584,21 +6595,21 @@ html:has(.search-drawer[open]){overflow:hidden;}
  }
 }
 .media-search-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
-.search-drawer .media-search-box{
+:is(.search-drawer,.cal-desktop-tools) .media-search-box{
  display:flex;align-items:center;gap:var(--sp-8);flex:none;
  margin:var(--sp-12) var(--sp-16) max(var(--sp-12),env(safe-area-inset-bottom));
  padding:0 var(--sp-14);border:1px solid var(--border);border-radius:999px;background:var(--surface-2);
 }
-body.kb-open .search-drawer .media-search-box{margin-bottom:var(--sp-8);}
-.search-drawer .media-search-box:focus-within{border-color:var(--accent-mid);}
-.search-drawer input{padding:0;font-size:max(16px,var(--fs-input));}
-.search-drawer input::-webkit-search-cancel-button{display:none;}
-.search-drawer .search-clear{
+body.kb-open :is(.search-drawer,.cal-desktop-tools) .media-search-box{margin-bottom:var(--sp-8);}
+:is(.search-drawer,.cal-desktop-tools) .media-search-box:focus-within{border-color:var(--accent-mid);}
+:is(.search-drawer,.cal-desktop-tools) input{padding:0;font-size:max(16px,var(--fs-input));}
+:is(.search-drawer,.cal-desktop-tools) input::-webkit-search-cancel-button{display:none;}
+:is(.search-drawer,.cal-desktop-tools) .search-clear{
  display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;margin-inline-end:calc(-1 * var(--sp-8));
  padding:0;border:0;border-radius:50%;background:none;color:var(--accent);cursor:pointer;
 }
-.search-drawer .search-clear:active{background:var(--accent-light);}
-.search-drawer input:placeholder-shown+.search-clear{display:none;}
+:is(.search-drawer,.cal-desktop-tools) .search-clear:active{background:var(--accent-light);}
+:is(.search-drawer,.cal-desktop-tools) input:placeholder-shown+.search-clear{display:none;}
 
 .media-tools.search-open{width:calc(100vw - 32px);box-sizing:border-box;}
 .media-tools.search-open>button{display:none;}
@@ -7487,6 +7498,9 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
         </div>
         <div class="cal-gridclip" id="calGridClip"><div class="cal-grid" id="calGrid"></div><i class="cal-fade top" id="calFadeTop"></i><i class="cal-fade bot" id="calFadeBot"></i></div>
         <div class="cal-grabrow" id="calGrabRow" role="button" tabindex="0" aria-controls="calGridClip" aria-expanded="false" aria-label="上拖收起日历，下拖展开"><span class="cal-grab-bar"></span></div>
+      </div>
+      <div id="calDesktopTools" class="cal-desktop-tools">
+        <button type="button" class="cal-navbtn" onclick="calJumpToToday(this)">回到今天</button>
       </div>
       </div><!-- /.cal-month-panel -->
       <div class="cal-records-pane">
@@ -19284,7 +19298,32 @@ bindCalendarMonthSwipe(
     for(const el of kids)el.style.setProperty('--p',p);
     grab.classList.toggle('cal-grab-on',p>0.98);
     grab.setAttribute('aria-expanded',String(p<0.5));};
-  writeP(1);
+  const desktop=matchMedia('(width > 900px) and (pointer:fine)');
+  const tools=document.getElementById('calDesktopTools');
+  const drawer=document.getElementById('calSearchDrawer');
+  const panel=drawer.querySelector('.media-search-panel');
+  const results=document.getElementById('calSearchResults');
+  const input=document.getElementById('calSearchInput');
+  const box=input.closest('.media-search-box');
+  function syncLayout(){
+    if(drawer.open)closeCalSearch();
+    tools.classList.remove('searching');
+    (desktop.matches?tools:panel).append(results,box);
+    writeP(desktop.matches?0:1);
+  }
+  desktop.addEventListener('change',syncLayout);
+  syncLayout();
+  input.addEventListener('focus',()=>{
+    if(!desktop.matches)return;
+    tools.classList.add('searching');
+    runCalSearch();
+  });
+  tools.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){closeCalSearch();input.blur();}
+  });
+  document.addEventListener('pointerdown',e=>{
+    if(desktop.matches&&!box.contains(e.target)&&!results.contains(e.target))tools.classList.remove('searching');
+  });
   // 拖动按帧节流：一帧只写一次 --p，避免同一帧多次改高度反复回流（卡顿主因）
   const schedule=p=>{pendingP=p;if(!rafId)rafId=requestAnimationFrame(()=>{rafId=0;if(pendingP!=null){writeP(pendingP);pendingP=null;}});};
   function snap(to){
@@ -19440,9 +19479,14 @@ function openCalSearch(value=''){
   const drawer=document.getElementById('calSearchDrawer');
   document.getElementById('calSearchInput').value=value;
   runCalSearch();
+  if(document.getElementById('calDesktopTools').contains(document.getElementById('calSearchInput'))){
+    document.getElementById('calSearchInput').focus();
+    return;
+  }
   showSearchDrawer(drawer,closeCalSearch);
 }
 function closeCalSearch(){
+  document.getElementById('calDesktopTools').classList.remove('searching');
   calSearchReturn=null;
   closeSearchDrawer(document.getElementById('calSearchDrawer'));
   const input=document.getElementById('calSearchInput');
