@@ -3701,8 +3701,7 @@ mark.shl{
 @media(width > 900px) and (pointer:fine){
   body:not(.cal-view-period) .cal-viewbar{display:none;}
   /* 卡片顶部边缘对齐侧栏问候语文字顶部，卡片内部保持原有留白。 */
-  body:not(.cal-view-period) #calMonthPanel,
-  body:not(.cal-view-period) #calViewCalendar>.cal-records-pane{
+  body:not(.cal-view-period) #calMonthPanel{
     margin-top:calc((var(--sidebar-header-height) - var(--fs-title)) / 2);
   }
   body:not(.cal-view-period) #calViewHeat{
@@ -3831,9 +3830,14 @@ body:has(#calViewCalendar[data-record-pane="food"]) #calTools.more-open #calMore
   #calDesktopTools:not(.searching) #calSearchResults{display:none;}
   #calMonthPanel :is(.cal-titlenav,.cal-nav){margin-inline:0;}
   #calMonthPanel .cal-hdr{padding-inline:0;}
+  #calViewCalendar .cal-records-pane>:is(.cal-card,.cw-card){background:transparent;}
+  #calViewCalendar .cal-records-pane .cal-day-card-header{
+    min-height:calc(var(--desktop-toolbar-control-height) + var(--sp-12));
+    box-sizing:border-box;
+  }
   body.cal-open .cal-records-pane{
     display:block;grid-column:2;min-width:0;
-    margin-top:var(--sp-6);border-inline-start:1px solid var(--border);
+    margin-top:var(--desktop-header-content-top);border-inline-start:1px solid var(--border);
     max-height:calc(100dvh - 60px);overflow:auto;
   }
 }
