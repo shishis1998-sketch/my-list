@@ -223,7 +223,9 @@ body{font-family:var(--zh);color:var(--text-primary);min-height:100vh;font-size:
     background:transparent;color:var(--text-secondary);cursor:pointer;
     transition:left var(--desktop-sidebar-duration) ease;
   }
-  .app:not(:has(>#appSidebar:hover))>.desktop-sidebar-toggle[aria-expanded="true"]:not(:hover,:focus-visible){opacity:0;}
+  .desktop-sidebar-toggle[aria-expanded="true"]{clip-path:inset(7px);}
+  .desktop-sidebar-toggle[aria-expanded="true"]:not(:hover,:focus-visible){opacity:0;}
+  .desktop-sidebar-toggle:focus-visible{clip-path:none;}
   .app.desktop-sidebar-collapsed>.sidebar{
     margin-left:calc(0px - var(--desktop-sidebar-width));margin-right:44px;visibility:hidden;
   }
