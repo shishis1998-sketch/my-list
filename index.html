@@ -16624,36 +16624,38 @@ function setGraphCenter(id){
   updateGraphHighlights();drawGraphLines(relations);centerGraphOn(id,true);selectGraphPerson(id,true);
   saveGraphPositions();
 }
+const RG_GRID_STEP=20;
 function snapGraphNodePosition(d,rawX,rawY){
   const item=data.find(it=>it.id===detailId),graph=item&&graphForItem(item);
-  // 网格显示时按画布坐标取整：左、上边缘始终落在同一套 20px 网格上。
-  // 此时网格优先，避免卡片间吸附把它拉离网格线。
-  if(graph&&graph.showGrid!==false){
-    d.snapX=d.snapY='';
-    return {x:Math.round(rawX/20)*20,y:Math.round(rawY/20)*20};
-  }
-  const movingW=d.el.offsetWidth,movingH=d.el.offsetHeight;
-  const centerX=rawX+movingW/2,centerY=rawY+movingH/2;
-  // 中心和左边缘都可吸附；选屏幕距离最近的对齐位置。
+  // 连线从中心出发。两轴独立吸附，兼容未落在网格上的自动布局。
+  const grid=graph&&graph.showGrid!==false;
+  const fallback=v=>grid?Math.round(v/RG_GRID_STEP)*RG_GRID_STEP:v;
   const threshold=12/Math.max(.01,rgState.scale);
-  let bestX=null,bestY=null,bestXGap=Infinity,bestYGap=Infinity;
+  const w=d.el.offsetWidth,h=d.el.offsetHeight;
+  let bestX=null,bestY=null,left=null;
   document.querySelectorAll('#rgCanvas .rg-node').forEach(el=>{
     if(el===d.el)return;
     const pos=rgState.positions[el.dataset.person];if(!pos)return;
-    const otherX=pos.x+el.offsetWidth/2,otherY=pos.y+el.offsetHeight/2;
-    [{kind:'left',value:pos.x,gap:Math.abs(rawX-pos.x)},
-     {kind:'center',value:otherX-movingW/2,gap:Math.abs(centerX-otherX)}].forEach(target=>{
-      if(target.gap<=threshold&&target.gap<bestXGap){
-        bestXGap=target.gap;bestX={id:el.dataset.person+':'+target.kind,value:target.value};
-      }
-    });
-    const yGap=Math.abs(centerY-otherY);
-    if(yGap<=threshold&&yGap<bestYGap){bestYGap=yGap;bestY={id:el.dataset.person,value:otherY-movingH/2};}
+    const x=pos.x+(el.offsetWidth-w)/2,y=pos.y+(el.offsetHeight-h)/2;
+    const dx=Math.abs(rawX-x),dy=Math.abs(rawY-y);
+    const gap=Math.abs(rawX-pos.x);
+    if(!grid&&gap<=threshold&&(!left||gap<left.gap))left={value:pos.x,gap};
+    if(dx<=threshold&&(!bestX||dx<bestX.gap))bestX={value:x,gap:dx};
+    if(dy<=threshold&&(!bestY||dy<bestY.gap))bestY={value:y,gap:dy};
   });
-  const nextSnapX=bestX?.id||'',nextSnapY=bestY?.id||'';
-  if((nextSnapX&&nextSnapX!==d.snapX)||(nextSnapY&&nextSnapY!==d.snapY))haptic('tap');
-  d.snapX=nextSnapX;d.snapY=nextSnapY;
-  return {x:bestX?bestX.value:rawX,y:bestY?bestY.value:rawY};
+  if(!bestX)bestX=left;
+  const x=bestX?.value??fallback(rawX),y=bestY?.value??fallback(rawY);
+  // 同一行或列只提示一次，连续跨格时限制震动频率。
+  const now=performance.now();
+  const aligned=(bestX&&x!==d.snapX)||(bestY&&y!==d.snapY);
+  const stepped=grid&&(x!==d.lastX||y!==d.lastY);
+  if(aligned||(stepped&&now-(d.lastPulse??-Infinity)>=90)){
+    haptic(aligned?'drag':'tap');
+    d.lastPulse=now;
+  }
+  d.snapX=bestX?.value;d.snapY=bestY?.value;
+  d.lastX=x;d.lastY=y;
+  return {x,y};
 }
 function bindGraphPan(){
   const stage=document.getElementById('rgStage');if(!stage||stage.dataset.bound)return;stage.dataset.bound='1';
@@ -16665,7 +16667,7 @@ function bindGraphPan(){
       rgState.suppressNodeClickUntil=rgState.suppressBlankClickUntil=Date.now()+300;try{stage.setPointerCapture(e.pointerId);}catch(_){}
       const [a,b]=[...rgState.pointers.values()],m=mid(a,b);rgState.pan=null;rgState.pinch={distance:dist(a,b),scale:rgState.scale,cx:(m.x-rgState.x)/rgState.scale,cy:(m.y-rgState.y)/rgState.scale};stage.classList.add('dragging');}
     else if(e.target.closest('.rg-node')){const el=e.target.closest('.rg-node'),p=rgState.positions[el.dataset.person];
-      if(p)rgState.nodeDrag={pid:e.pointerId,el,sx:e.clientX,sy:e.clientY,x:p.x,y:p.y,moved:false,snapX:'',snapY:''};}
+      if(p)rgState.nodeDrag={pid:e.pointerId,el,sx:e.clientX,sy:e.clientY,x:p.x,y:p.y,moved:false,lastX:p.x,lastY:p.y};}
     else{try{stage.setPointerCapture(e.pointerId);}catch(_){}
       rgState.pan={pid:e.pointerId,sx:e.clientX,sy:e.clientY,x:rgState.x,y:rgState.y,moved:false};stage.classList.add('dragging');}});
   stage.addEventListener('pointermove',e=>{if(!rgState.pointers.has(e.pointerId))return;rgState.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -16707,7 +16709,7 @@ function syncGraphGrid(){
   const stage=document.getElementById('rgStage'),button=document.getElementById('rgGridToggle');
   if(stage){
     stage.classList.toggle('grid-visible',visible);
-    const step=20*rgState.scale;
+    const step=RG_GRID_STEP*rgState.scale;
     stage.style.backgroundSize=step+'px '+step+'px';
     stage.style.backgroundPosition=rgState.x+'px '+rgState.y+'px';
   }
