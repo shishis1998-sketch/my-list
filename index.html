@@ -18184,6 +18184,83 @@ function exportJSON(){
   const b=new Blob([JSON.stringify(portableBackup(),null,2)],{type:'application/json'});
   dl(b,'我的清单_'+today()+'.json'); toast('已导出完整 JSON（明文）');
 }
+function previewImport(current,restored,syncMessage){
+  const dialog=document.createElement('dialog');
+  dialog.setAttribute('aria-label','导入预览');
+  dialog.style.cssText='margin:auto;padding:0;border:none;border-radius:18px;width:min(92vw,540px);max-height:85dvh;background:var(--surface);color:var(--text-primary);box-shadow:0 12px 70px #0004';
+  dialog.innerHTML=`<style>dialog[aria-label="导入预览"]::backdrop{background:#121c2466}</style>
+    <div style="display:flex;flex-direction:column;max-height:82vh;font-size:14px;line-height:1.65">
+      <header style="padding:18px 20px 10px"><strong style="font-size:19px">导入预览</strong>
+        <div>仅覆盖下列栏目，未列出的栏目保持原样。</div></header>
+      <section style="overflow:auto;overscroll-behavior:contain;padding:0 20px;overflow-wrap:anywhere"></section>
+      <footer style="padding:12px 20px 18px;border-top:1px solid var(--border)">
+        <div role="alert"></div>
+        <div style="display:flex;gap:12px;margin-top:8px">
+          <button type="button" autofocus style="flex:1;background:var(--bg);color:inherit;border-radius:10px;padding:12px">取消</button>
+          <button type="button" style="flex:2;background:var(--accent);color:white;border-radius:10px;padding:12px">继续导入</button>
+        </div></footer></div>`;
+  const body=dialog.querySelector('section'),warning=dialog.querySelector('[role=alert]');
+  const [cancel,accept]=dialog.querySelectorAll('button');
+  let risk=false;
+  function line(parent,tag,text,danger=false){
+    const el=document.createElement(tag);
+    el.textContent=text;
+    if(danger){risk=true;el.style.cssText='color:#c94c39;font-weight:600';}
+    parent.append(el);
+    return el;
+  }
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  function compare(parent,before,after,key,people=false){
+    const index=list=>new Map(list.map((p,i)=>[String(p[key]||p[key]===0?p[key]:'name:'+p.name+':'+i),p]));
+    const old=index(before),next=index(after);
+    const groups=[[],[],[]];
+    for(const [id,p] of old)if(!next.has(id))groups[2].push([p]);
+    for(const [id,p] of next){
+      if(!old.has(id))groups[0].push([p]);
+      else if(!same(old.get(id),p))groups[1].push([p,old.get(id)]);
+    }
+    const labels=['新增','修改','删除'];
+    line(parent,'div',(people?'人物 ':'')+before.length+' → '+after.length+' 条 · '+groups.map((g,i)=>labels[i]+' '+g.length).join(' / '),groups[2].length>0);
+    if(old.size!==before.length||next.size!==after.length)line(parent,'div','存在重复标识，明细可能不完整。',true);
+    if(!groups.some(g=>g.length)&&!same(before,after))line(parent,'div','排列顺序有变化');
+    for(const i of [2,1,0])for(const [p,prev] of groups[i]){
+      const title=p.title||p.name||p.item?.title||p.content?.slice?.(0,40)||String(p[key]);
+      const row=line(parent,'div',labels[i]+' · '+title,i===2);
+      row.style.margin='6px 0 6px 10px';
+      if(prev){
+        const fields=[...new Set([...Object.keys(prev),...Object.keys(p)])].filter(k=>!same(prev[k],p[k]));
+        if(!people&&fields.includes('people'))compare(row,normPeople(prev.people),normPeople(p.people),'id',true);
+        for(const k of fields){
+          if(!people&&k==='people')continue;
+          const missing=!Object.hasOwn(p,k)||(!!prev[k]&&!p[k])||(Array.isArray(prev[k])&&p[k]?.length<prev[k].length);
+          const detail=line(row,'details','');
+          line(detail,'summary',({info:'信息',note:'备注',name:'名字',title:'标题'})[k]||k,missing);
+          line(detail,'div',(JSON.stringify(prev[k])??'无')+' → '+(JSON.stringify(p[k])??'无'));
+        }
+      }else if(people)line(row,'div',[p.info,p.note].filter(Boolean).join(' · '));
+    }
+  }
+  for(const {prop,label,value} of restored){
+    const before=current[prop];
+    const panel=line(body,'div','');
+    panel.style.cssText='padding:12px 0;border-top:1px solid var(--border)';
+    line(panel,'strong',label);
+    if(['data','categories','notes','trash'].includes(prop)){
+      compare(panel,before,value,prop==='trash'?'tid':'id');
+    }else if(same(before,value))line(panel,'div','无变化');
+    else line(panel,'div','将按备份整体替换，请核对原始备份。',true);
+  }
+  line(warning,'div',risk?'存在删除或覆盖风险，请核对后再继续。':'',risk);
+  if(syncMessage)line(warning,'div',syncMessage.trim());
+  document.body.append(dialog);
+  return new Promise(resolve=>{
+    dialog.onclose=()=>{dialog.remove();resolve(dialog.returnValue==='apply');};
+    cancel.onclick=()=>dialog.close();
+    accept.onclick=()=>dialog.close('apply');
+    dialog.showModal();
+  });
+}
+
 async function importJSON(e){
   const file=e.target.files[0];if(!file)return;
   e.target.value='';
@@ -18261,6 +18338,14 @@ async function importJSON(e){
   const scope=restored.map(entry=>entry.label).join('、');
   const syncMessage=sync?'\n已启用云同步，导入结果也会覆盖云端。':
     getToken()&&isReadOnly()?'\n当前设备为只读模式，导入结果仅保存在本机。':'';
+  const snapshot=()=>JSON.stringify([getGistId(),isReadOnly(),!!getToken(),...restored.map(({prop})=>live[prop])]);
+  let live=portableBackup();
+  const baseline=snapshot();
+  if(!await previewImport(live,restored,syncMessage))return;
+  live=portableBackup();
+  if(isSyncing||_aligning||baseline!==snapshot()){
+    toast('预览期间数据或同步状态已变化，请重新选择文件。');return;
+  }
   if(!confirm('用此备份覆盖'+scope+'？\n这些栏目内，备份中没有的现有记录会被移除。'+syncMessage))return;
 
   const restoredPeriod=restored.find(entry=>entry.prop==='period')?.value;
