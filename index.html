@@ -6374,12 +6374,12 @@ body.cal-view-period #pvEditFab{display:grid;}
     border-radius:8px;
   }
   #appSidebar .ncard .nitem.on:not(.nitem-fs),
-  body.cal-open.cal-view-period #appSidebar #sidebarPeriodOptions>.nitem-cal,
+  body.cal-open.cal-view-period #appSidebar #sidebarPeriodOptions>.nitem-cal.on,
   body.cal-open:not(.cal-view-period) #appSidebar #sidebarCalendarOptions>[data-calendar-view].on{
     background:var(--accent-light);color:var(--accent);
     border-color:transparent;border-radius:8px;box-shadow:none;
   }
-  body.cal-open.cal-view-period #appSidebar #sidebarPeriodOptions>.nitem-cal,
+  body.cal-open.cal-view-period #appSidebar #sidebarPeriodOptions>.nitem-cal.on,
   body.cal-open:not(.cal-view-period) #appSidebar #sidebarCalendarOptions>[data-calendar-view].on{font-weight:700;}
 }
 
@@ -6961,6 +6961,11 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     background:transparent!important;color:var(--text-primary)!important;
     border-color:transparent!important;box-shadow:none!important;font-weight:400!important;
   }
+  #appSidebar:has([data-sidebar-dialog][aria-current]) .nitem.on{
+    background:transparent;color:var(--text-primary);font-weight:400;
+  }
+  #appSidebar [data-sidebar-dialog][aria-current],
+  body.sync-page-open #appSidebar #sync-btn{background:var(--accent-light);color:var(--accent);font-weight:700;}
   body.sync-page-open #appSidebar #nav-notes{font-weight:600!important;}
 
   body.sync-page-open #syncModal .sync-desktop-head strong{font-size:var(--fs-title);}
@@ -7200,7 +7205,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg>全部
       </button>
       <div id="cat-nav"></div>
-      <button type="button" class="nitem" onclick="openCatMgr()"><svg class="app-icon-edit" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-edit"/></svg>管理分类</button>
+      <button type="button" class="nitem" data-sidebar-dialog="catmodal" onclick="openCatMgr()"><svg class="app-icon-edit" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-edit"/></svg>管理分类</button>
     </div>
     <!-- 手机端:分类管理列表(点=编辑,由 JS 渲染) -->
     <div class="ncard ncard-cats-mobile" id="mcatmgr"></div>
@@ -7248,7 +7253,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <button class="nitem" onclick="document.getElementById('icsimp').click()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3z M7 3v4m10-4v4M3 10h18"/></svg><span class="calendar-label-mobile">导入日历</span><span class="calendar-label-desktop">导入</span>
       </button>
-      <button class="nitem" style="color:var(--danger)" onclick="openClearICS()">
+      <button class="nitem" style="color:var(--danger)" data-sidebar-dialog="icsDelModal" onclick="openClearICS()">
         <svg width="13" height="13" viewBox="0 0 24 24" class="app-icon-delete" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-delete"/></svg><span class="calendar-label-mobile">清除日历</span><span class="calendar-label-desktop">清除</span>
       </button>
     </div>
@@ -7263,7 +7268,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <button class="nitem" onclick="document.getElementById('imp').click()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>覆盖导入 JSON
       </button>
-      <button class="nitem" onclick="openTrash()">
+      <button class="nitem" data-sidebar-dialog="trashModal" onclick="openTrash()">
         <svg width="13" height="13" viewBox="0 0 24 24" class="app-icon-delete" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-delete"/></svg>回收站
         <span class="ncnt" id="trashCount"></span>
       </button>
@@ -11640,13 +11645,7 @@ function setCalView(v){
   if(hv)hv.style.display=isH?'':'none';
   document.body.classList.toggle('cal-view-period',isP);   // 经期视图：整块 modal 滚动，视图切换条随内容一起滑走
   syncCalToggle(v);
-  revealCalendarSection();
-  document.querySelectorAll('#sidebarCalendarOptions [data-calendar-view]').forEach(button=>{
-    const active=button.dataset.calendarView===v;
-    button.classList.toggle('on',active);
-    if(active)button.setAttribute('aria-current','page');
-    else button.removeAttribute('aria-current');
-  });
+  syncSidebarSelection();
   closeCalSearch();closeCalFilter();
   calHiddenCats=loadCalHidden();
   renderCalLegend();renderCal();renderCalDetail();renderCalFoodCard();renderWeekCard(true);
@@ -13210,6 +13209,7 @@ function syncCfgPresentation(){
   const panel=document.getElementById('syncModal');
   const desktop=syncDesktopMedia.matches&&panel.classList.contains('open');
   document.body.classList.toggle('sync-page-open',desktop);
+  queueMicrotask(syncSidebarSelection);
   if(desktop){
     document.querySelector('.app>.main').append(panel);
     panel.setAttribute('role','region');panel.removeAttribute('aria-modal');
@@ -13497,9 +13497,6 @@ const SIDEBAR_CATEGORY_ICONS=new Map([
 function renderSidebar(){
   // 日历是独立页面；保留列表分类，但只在列表可见时高亮。
   const listActive=!document.body.classList.contains('cal-open');
-  if(listActive)document.querySelectorAll('#sidebarCalendarOptions [data-calendar-view]').forEach(button=>{
-    button.classList.remove('on');button.removeAttribute('aria-current');
-  });
   document.getElementById('nav-all').classList.toggle('on', listActive&&curCat==='all');
   const mediaCategories=[...cats.filter(c=>c.id==='book'),...cats.filter(c=>c.id!=='book')];
   document.getElementById('cat-nav').innerHTML=mediaCategories.map(c=>`
@@ -13511,6 +13508,7 @@ function renderSidebar(){
   renderMediaStatusFilters();
   // 笔记侧边栏
   renderNotesSidebar();
+  queueMicrotask(syncSidebarSelection);
 }
 
 const MEDIA_STATUSES=[
@@ -16861,13 +16859,39 @@ function setSidebarFoldExpanded(panel,expanded){
   fold.firstElementChild.inert=sidebarDisclosureMedia.matches&&!expanded;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches) trimSidebarScrollReserve();
 }
-function revealCalendarSection(){
-  if(!sidebarDisclosureMedia.matches||!document.body.classList.contains('cal-open'))return;
-  const id=document.body.classList.contains('cal-view-period')?'sidebarPeriodOptions':'sidebarCalendarOptions';
-  const button=document.querySelector('#appSidebar .sidebar-disclosure[aria-controls="'+id+'"]');
-  if(button?.getAttribute('aria-expanded')==='false')toggleSidebarSection(button);
+function syncSidebarSelection(){
+  const sidebar=document.getElementById('appSidebar');
+  const state=document.body.classList;
+  const dialogItem=Array.from(sidebar.querySelectorAll('[data-sidebar-dialog]'))
+    .find(item=>document.getElementById(item.dataset.sidebarDialog).classList.contains('open'));
+  let current;
+  if(dialogItem){
+    current=dialogItem;
+  }else if(state.contains('sync-page-open')){
+    current=document.getElementById('sync-btn');
+  }else if(state.contains('cal-open')){
+    current=sidebar.querySelector(state.contains('cal-view-period')
+      ?'#sidebarPeriodOptions>.nitem-cal'
+      :'#sidebarCalendarOptions [data-calendar-view="'+calView+'"]');
+  }else{
+    current=sidebar.querySelector('#sidebarMediaOptions .nitem.on,#nsub .nitem.on');
+  }
+  sidebar.querySelectorAll('[aria-current="page"]').forEach(item=>{
+    if(item!==current)item.removeAttribute('aria-current');
+  });
+  sidebar.querySelectorAll('#sidebarCalendarOptions [data-calendar-view],#sidebarPeriodOptions>.nitem-cal')
+    .forEach(item=>item.classList.toggle('on',item===current));
+  if(!current)return;
+  current.setAttribute('aria-current','page');
+  if(!sidebarDisclosureMedia.matches)return;
+  const fold=current.closest('.sidebar-fold');
+  if(fold&&!fold.classList.contains('is-expanded'))toggleSidebarSection(fold.previousElementSibling);
 }
-sidebarDisclosureMedia.addEventListener('change',revealCalendarSection);
+sidebarDisclosureMedia.addEventListener('change',syncSidebarSelection);
+const sidebarDialogObserver=new MutationObserver(syncSidebarSelection);
+document.querySelectorAll('#appSidebar [data-sidebar-dialog]').forEach(item=>{
+  sidebarDialogObserver.observe(document.getElementById(item.dataset.sidebarDialog),{attributes:true,attributeFilter:['class']});
+});
 function toggleSidebarSection(button){
   const expanded=button.getAttribute('aria-expanded')!=='true';
   setSidebarFoldExpanded(document.getElementById(button.getAttribute('aria-controls')),expanded);
