@@ -3809,6 +3809,8 @@ body:has(#calViewCalendar[data-record-pane="food"]) #calTools.more-open #calMore
     display:grid;grid-template-columns:minmax(290px,400px) minmax(0,1fr);
     align-items:start;
   }
+  #calViewCalendar :is(#calTitle,.cw-hd-t){font-size:var(--fs-headline);font-weight:600;}
+  #calViewCalendar .cal-tl-nm{font-size:var(--fs-sub);font-weight:600;}
   #calMonthPanel{grid-column:1;display:flex;flex-direction:column;min-width:0;height:calc(100dvh - var(--sp-20));overflow:auto;}
   #calMonthPanel .cal-hdr{
     flex-wrap:nowrap;margin-top:0;padding:0;min-height:var(--sidebar-header-height);
