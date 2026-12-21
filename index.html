@@ -3810,10 +3810,16 @@ body:has(#calViewCalendar[data-record-pane="food"]) #calTools.more-open #calMore
   #calMonthPanel .cal-hdr{flex-wrap:nowrap;}
   #calMonthPanel .cal-scroll{background:transparent;}
   #calMonthPanel :is(#calGrabRow,#calSearchBtn,.cal-nav .cal-todaybtn){display:none;}
-  #calDesktopTools{position:relative;margin:auto var(--sp-14) 0;padding:12px 0 16px;display:flex;flex-direction:column;gap:8px;flex:none;}
+  #calDesktopTools{margin:auto var(--sp-14) 0;padding:12px 0 16px;display:flex;flex-direction:column;gap:8px;flex:none;}
   #calDesktopTools>button{align-self:flex-end;width:auto;padding-inline:10px;font-size:14px;}
   #calDesktopTools .media-search-box{margin:0;background:var(--surface);}
-  #calDesktopTools #calSearchResults{position:absolute;inset:auto 0 110px;z-index:1;max-height:50dvh;overflow:auto;background:var(--surface);border-radius:var(--rxl);}
+  #calMonthPanel .cal-weekrow{background:transparent;}
+  #calMonthPanel:has(#calDesktopTools.searching)>:is(.cal-hdr,.cal-scroll),
+  #calDesktopTools.searching>button{display:none;}
+  #calDesktopTools.searching{flex:1;min-height:0;}
+  #calDesktopTools #calSearchResults{padding-inline:0;background:transparent;}
+  #calDesktopTools #calSearchResults .cal-sr{background:transparent;}
+  #calDesktopTools #calSearchResults .cal-sr:is(:hover,:focus-visible){background:var(--accent-light);}
   #calDesktopTools:not(.searching) #calSearchResults{display:none;}
   #calMonthPanel :is(.cal-titlenav,.cal-nav){margin-inline:0;}
   #calMonthPanel .cal-hdr{padding-inline:0;}
@@ -7745,7 +7751,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     <div class="media-search-content" id="calSearchResults"></div>
     <div class="media-search-box">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
-      <input id="calSearchInput" type="search" placeholder="搜索日历里的记录" aria-label="搜索日历" oninput="runCalSearch()" onkeydown="if(event.key==='Enter'&&!event.isComposing){pushCalRecent(this.value);this.blur();}" autocomplete="off" enterkeyhint="search">
+      <input id="calSearchInput" type="search" placeholder="搜索日历里的记录" aria-label="搜索日历" oninput="runCalSearch()" onkeydown="if(event.key==='Enter'&&!event.isComposing){pushCalRecent(this.value);if(!this.closest('#calDesktopTools'))this.blur();}" autocomplete="off" enterkeyhint="search">
       <button type="button" class="search-clear" aria-label="清空搜索" onmousedown="event.preventDefault()" onclick="clearDrawerSearch(this)">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
       </button>
@@ -19315,6 +19321,7 @@ bindCalendarMonthSwipe(
   syncLayout();
   input.addEventListener('focus',()=>{
     if(!desktop.matches)return;
+    closeCalFilter();
     tools.classList.add('searching');
     runCalSearch();
   });
@@ -19322,7 +19329,10 @@ bindCalendarMonthSwipe(
     if(e.key==='Escape'){closeCalSearch();input.blur();}
   });
   document.addEventListener('pointerdown',e=>{
-    if(desktop.matches&&!box.contains(e.target)&&!results.contains(e.target))tools.classList.remove('searching');
+    if(tools.classList.contains('searching')&&!tools.contains(e.target)){
+      tools.classList.remove('searching');
+      input.blur();
+    }
   });
   // 拖动按帧节流：一帧只写一次 --p，避免同一帧多次改高度反复回流（卡顿主因）
   const schedule=p=>{pendingP=p;if(!rafId)rafId=requestAnimationFrame(()=>{rafId=0;if(pendingP!=null){writeP(pendingP);pendingP=null;}});};
