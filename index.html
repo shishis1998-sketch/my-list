@@ -3700,10 +3700,6 @@ mark.shl{
 .calendar-label-desktop{display:none;}
 @media(width > 900px) and (pointer:fine){
   body:not(.cal-view-period) .cal-viewbar{display:none;}
-  /* 卡片顶部边缘对齐侧栏问候语文字顶部，卡片内部保持原有留白。 */
-  body:not(.cal-view-period) #calMonthPanel{
-    margin-top:calc((var(--sidebar-header-height) - var(--fs-title)) / 2);
-  }
   body:not(.cal-view-period) #calViewHeat{
     padding-top:calc((var(--sidebar-header-height) - var(--fs-title)) / 2);
   }
@@ -3813,8 +3809,10 @@ body:has(#calViewCalendar[data-record-pane="food"]) #calTools.more-open #calMore
     display:grid;grid-template-columns:minmax(290px,400px) minmax(0,1fr);
     align-items:start;
   }
-  #calMonthPanel{grid-column:1;display:flex;flex-direction:column;min-width:0;height:calc(100dvh - 40px);overflow:auto;}
-  #calMonthPanel .cal-hdr{flex-wrap:nowrap;}
+  #calMonthPanel{grid-column:1;display:flex;flex-direction:column;min-width:0;height:calc(100dvh - var(--sp-20));overflow:auto;}
+  #calMonthPanel .cal-hdr{
+    flex-wrap:nowrap;margin-top:0;padding:0;min-height:var(--sidebar-header-height);
+  }
   #calMonthPanel .cal-scroll{background:transparent;}
   #calMonthPanel :is(#calGrabRow,#calSearchBtn,.cal-nav .cal-todaybtn){display:none;}
   #calDesktopTools{margin:auto var(--sp-14) 0;padding:12px 0 16px;display:flex;flex-direction:column;gap:8px;flex:none;}
@@ -3829,7 +3827,6 @@ body:has(#calViewCalendar[data-record-pane="food"]) #calTools.more-open #calMore
   #calDesktopTools #calSearchResults .cal-sr:is(:hover,:focus-visible){background:var(--accent-light);}
   #calDesktopTools:not(.searching) #calSearchResults{display:none;}
   #calMonthPanel :is(.cal-titlenav,.cal-nav){margin-inline:0;}
-  #calMonthPanel .cal-hdr{padding-inline:0;}
   #calViewCalendar .cal-records-pane>:is(.cal-card,.cw-card){background:transparent;}
   #calViewCalendar .cal-records-pane .cal-day-card-header{
     min-height:calc(var(--desktop-toolbar-control-height) + var(--sp-12));
@@ -11643,6 +11640,7 @@ function setCalView(v){
   if(hv)hv.style.display=isH?'':'none';
   document.body.classList.toggle('cal-view-period',isP);   // 经期视图：整块 modal 滚动，视图切换条随内容一起滑走
   syncCalToggle(v);
+  revealCalendarSection();
   document.querySelectorAll('#sidebarCalendarOptions [data-calendar-view]').forEach(button=>{
     const active=button.dataset.calendarView===v;
     button.classList.toggle('on',active);
@@ -16863,6 +16861,13 @@ function setSidebarFoldExpanded(panel,expanded){
   fold.firstElementChild.inert=sidebarDisclosureMedia.matches&&!expanded;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches) trimSidebarScrollReserve();
 }
+function revealCalendarSection(){
+  if(!sidebarDisclosureMedia.matches||!document.body.classList.contains('cal-open'))return;
+  const id=document.body.classList.contains('cal-view-period')?'sidebarPeriodOptions':'sidebarCalendarOptions';
+  const button=document.querySelector('#appSidebar .sidebar-disclosure[aria-controls="'+id+'"]');
+  if(button?.getAttribute('aria-expanded')==='false')toggleSidebarSection(button);
+}
+sidebarDisclosureMedia.addEventListener('change',revealCalendarSection);
 function toggleSidebarSection(button){
   const expanded=button.getAttribute('aria-expanded')!=='true';
   setSidebarFoldExpanded(document.getElementById(button.getAttribute('aria-controls')),expanded);
