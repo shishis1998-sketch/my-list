@@ -7222,6 +7222,24 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     </button>
     <div class="ncard" id="nsub"></div>
   </div>
+  <div class="nsec nsec-calendar sidebar-disclosure-section">
+    <div class="nlbl">日历</div>
+    <button class="sidebar-disclosure" type="button" aria-expanded="false" aria-controls="sidebarCalendarOptions" onclick="toggleSidebarSection(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3z M7 3v4m10-4v4M3 10h18"/></svg>日历<svg class="app-chevron sidebar-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="ncard ncard-calendar-data" id="sidebarCalendarOptions">
+      <button type="button" class="nitem nitem-cal" data-calendar-view="cal" onclick="openCalendar('cal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3z M7 3v4m10-4v4M3 10h18"/></svg>日历
+      </button>
+      <button type="button" class="nitem nitem-cal" data-calendar-view="heat" onclick="openCalendar('heat')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-5m5 5V4m5 12V8"/></svg>统计
+      </button>
+      <button class="nitem" onclick="document.getElementById('icsimp').click()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3z M7 3v4m10-4v4M3 10h18"/></svg><span class="calendar-label-mobile">导入日历</span><span class="calendar-label-desktop">导入</span>
+      </button>
+      <button class="nitem" style="color:var(--danger)" data-sidebar-dialog="icsDelModal" onclick="openClearICS()">
+        <svg width="13" height="13" viewBox="0 0 24 24" class="app-icon-delete" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-delete"/></svg><span class="calendar-label-mobile">清除日历</span><span class="calendar-label-desktop">清除</span>
+      </button>
+    </div>
+  </div>
   <div class="nsec nsec-look sidebar-disclosure-section">
     <div class="nlbl">外观</div>
     <button class="sidebar-disclosure" type="button" aria-expanded="false" aria-controls="themeRow"
@@ -7243,24 +7261,6 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3z M7 3v4m10-4v4M3 10h18 M12 12.5c-1 1.5-2 2.7-2 3.8a2 2 0 0 0 4 0c0-1.1-1-2.3-2-3.8z"/></svg>经期日历
       </button>
       <div id="ovuRow" aria-label="排卵期推算"></div>
-    </div>
-  </div>
-  <div class="nsec nsec-calendar sidebar-disclosure-section">
-    <div class="nlbl">日历</div>
-    <button class="sidebar-disclosure" type="button" aria-expanded="false" aria-controls="sidebarCalendarOptions" onclick="toggleSidebarSection(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3z M7 3v4m10-4v4M3 10h18"/></svg>日历<svg class="app-chevron sidebar-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-    <div class="ncard ncard-calendar-data" id="sidebarCalendarOptions">
-      <button type="button" class="nitem nitem-cal" data-calendar-view="cal" onclick="openCalendar('cal')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3z M7 3v4m10-4v4M3 10h18"/></svg>日历
-      </button>
-      <button type="button" class="nitem nitem-cal" data-calendar-view="heat" onclick="openCalendar('heat')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-5m5 5V4m5 12V8"/></svg>统计
-      </button>
-      <button class="nitem" onclick="document.getElementById('icsimp').click()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3z M7 3v4m10-4v4M3 10h18"/></svg><span class="calendar-label-mobile">导入日历</span><span class="calendar-label-desktop">导入</span>
-      </button>
-      <button class="nitem" style="color:var(--danger)" data-sidebar-dialog="icsDelModal" onclick="openClearICS()">
-        <svg width="13" height="13" viewBox="0 0 24 24" class="app-icon-delete" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-delete"/></svg><span class="calendar-label-mobile">清除日历</span><span class="calendar-label-desktop">清除</span>
-      </button>
     </div>
   </div>
   <div class="nsec nsec-data sidebar-disclosure-section">
@@ -21124,10 +21124,10 @@ function renderNotes(){
   const oldScroll=content.scrollTop;
   const wasSplit=document.body.classList.contains('note-month-split');
   resetDesktopNoteMonthPane();
-  renderNotesContent();
+  const searchRecords=isDesktopNoteIndex()&&!!curSearch.trim();
+  renderNotesContent(searchRecords);
   syncDesktopNoteTagFilter();
-  const split=window.matchMedia('(width > 900px) and (pointer:fine)').matches&&
-    noteUsesRecordDates(curNoteSub)&&!!curNoteMonth;
+  const split=isDesktopNoteIndex()&&!searchRecords&&!!curNoteMonth;
   if(!split)return;
   const groups=groupNotesByMonth(filteredNotes());
   const months=Object.keys(groups).sort((a,b)=>curSort==='n-date-asc'?a.localeCompare(b):b.localeCompare(a));
@@ -21141,7 +21141,7 @@ function renderNotes(){
   if(wasSplit)content.scrollTop=oldScroll;
 }
 window.matchMedia('(width > 900px) and (pointer:fine)').addEventListener('change',()=>{if(isNoteMode())renderNotes();});
-function renderNotesContent(){
+function renderNotesContent(searchRecords){
   if(curNoteSub==='收集'||curNoteSub==='日记')document.body.dataset.noteFont='zh';
   else delete document.body.dataset.noteFont;
   cancelNoteMonthTap();
@@ -21152,11 +21152,12 @@ function renderNotesContent(){
   let L=filteredNotes();
   const monthMode=noteUsesRecordDates(curNoteSub);
   if(monthMode||curNoteSub==='备忘')document.body.classList.remove('tabs-hidden');
-  const groups=monthMode?groupNotesByMonth(L):{};
+  const browseMonths=monthMode&&!searchRecords;
+  const groups=browseMonths?groupNotesByMonth(L):{};
   const months=Object.keys(groups).sort((a,b)=>curSort==='n-date-asc'?a.localeCompare(b):b.localeCompare(a));
   // 数据变化后若当前月份已经没有记录，自动退回月份总览。
-  if(monthMode&&curNoteMonth&&!groups[curNoteMonth]&&!(curNoteMonth.endsWith('-all')&&months.some(key=>key.slice(0,4)===curNoteMonth.slice(0,4)))) curNoteMonth='';
-  const selectedMonth=monthMode?curNoteMonth:'';
+  if(browseMonths&&curNoteMonth&&!groups[curNoteMonth]&&!(curNoteMonth.endsWith('-all')&&months.some(key=>key.slice(0,4)===curNoteMonth.slice(0,4)))) curNoteMonth='';
+  const selectedMonth=browseMonths?curNoteMonth:'';
   const desktopMonth=!!selectedMonth&&isDesktopNoteIndex();
   const yearView=selectedMonth.endsWith('-all');
   if(selectedMonth) L=yearView?months.filter(key=>noteMonthInSelectedYear(key,selectedMonth)).sort((a,b)=>b.localeCompare(a)).flatMap(key=>groups[key]):groups[selectedMonth];
@@ -21169,9 +21170,9 @@ function renderNotesContent(){
     const on=key===selectedMonth;
     return `<button type="button" class="bb-sortopt cal-viewopt${on?' on':''}" aria-pressed="${on}" onclick="pickNoteMonth('${key}')">${NOTE_MONTH_ICON}<span>${noteMonthLabel(key)}</span></button>`;
   }).join(''):'';
-  document.getElementById('vcnt').textContent=monthMode?'':L.length+' 条笔记';
+  document.getElementById('vcnt').textContent=searchRecords?'找到 '+L.length+' 条':monthMode?'':L.length+' 条笔记';
   // 月份明细没有可见返回键；用隐藏状态节点接入系统返回手势/后退键。
-  document.getElementById('noteMonthState')?.classList.toggle('open',!!(monthMode&&curNoteMonth));
+  document.getElementById('noteMonthState')?.classList.toggle('open',!!selectedMonth);
   syncSearchNoResult(L.length);
   // 笔记不显示统计卡片
   const sb=document.getElementById('sbar'); sb.style.display='none'; sb.innerHTML='';
@@ -21182,13 +21183,15 @@ function renderNotesContent(){
   if(list._monthTransition){list._monthTransition.cancel();list._monthTransition=null;}
   const empty=document.getElementById('nempty');
   if(!L.length){
+    empty.querySelector('h3').textContent=searchRecords?'没有找到匹配的笔记':'暂无笔记';
+    empty.querySelector('p').textContent=searchRecords?'试试其他关键词或调整标签筛选':'点击右上角「添加」开始记录想法';
     list.style.display='none';
     empty.style.display='block';
     return;
   }
   list.style.display='';
   empty.style.display='none';
-  if(monthMode&&!curNoteMonth){
+  if(browseMonths&&!curNoteMonth){
     list.innerHTML=isDesktopNoteIndex()?renderDesktopNoteIndex(groups,months):renderNoteMonthOverview(groups,months);
     return;
   }
