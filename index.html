@@ -2720,9 +2720,10 @@ body.cal-open .content{display:none!important;}
 .rg-filter button.on{border-color:var(--accent);background:var(--accent-light);color:var(--accent);}
 .rg-stage{position:relative;flex:1;overflow:hidden;background:var(--bg);cursor:grab;}
 .rg-stage.grid-visible{
-  background-image:linear-gradient(to right,color-mix(in srgb,var(--text-muted) 18%,transparent) 1px,transparent 1px),
-    linear-gradient(to bottom,color-mix(in srgb,var(--text-muted) 18%,transparent) 1px,transparent 1px);
-  background-size:20px 20px;
+  --grid-color:color-mix(in srgb,var(--text-muted) 18%,transparent);
+  background-image:
+    repeating-linear-gradient(to right,var(--grid-color) calc(var(--grid-x) - .5px) calc(var(--grid-x) + .5px),transparent calc(var(--grid-x) + .5px) calc(var(--grid-x) + var(--grid-step) - .5px)),
+    repeating-linear-gradient(to bottom,var(--grid-color) calc(var(--grid-y) - .5px) calc(var(--grid-y) + .5px),transparent calc(var(--grid-y) + .5px) calc(var(--grid-y) + var(--grid-step) - .5px));
 }
 .rg-stage.dragging{cursor:grabbing;}.rg-canvas{position:absolute;left:0;top:0;width:1200px;height:1200px;transform-origin:0 0;}
 .rg-zoom-btn{font:400 23px/1 var(--zh);touch-action:manipulation;}
@@ -16459,7 +16460,7 @@ function drawGraphLines(relations){
     const mx=(from.x+to.x)/2-offset*dy/length*direction,my=(from.y+to.y)/2+offset*dx/length*direction;
     const cx=2*mx-(from.x+to.x)/2,cy=2*my-(from.y+to.y)/2;
     const hi=rgState.selectedId&&(r.a===rgState.selectedId||r.b===rgState.selectedId);
-    const elbow=cluster&&group.length===1&&Math.abs(a.cy-b.cy)>110&&Math.abs(a.cy-b.cy)<250;
+    const elbow=cluster&&group.length===1&&a.cx!==b.cx&&Math.abs(a.cy-b.cy)>110&&Math.abs(a.cy-b.cy)<250;
     const route=elbow?'M '+a.cx+' '+(a.cy+Math.sign(b.cy-a.cy)*a.h/2)+' V '+((a.cy+b.cy)/2)+' H '+b.cx+' V '+(b.cy+Math.sign(a.cy-b.cy)*b.h/2):`M ${from.x} ${from.y} Q ${cx} ${cy} ${to.x} ${to.y}`;
     const line=`<path class="rg-edge${r.type==='conflict'?' conflict':''}${hi?' highlight':''}" d="${route}" stroke="${t.color}"${t.arrow?' marker-end="url(#rgConnectionArrow)"':''}${t.both?' marker-start="url(#rgConnectionArrow)"':''} style="${rgState.selectedId&&!hi?'opacity:.18':hi?'stroke-width:3':''}"/>`;
     const label=rgState.showLabels&&!t.unlabeled?`<text class="rg-edge-label" x="${elbow?(a.cy>b.cy?a.cx:b.cx):mx}" y="${elbow?(a.cy+b.cy)/2+23:my}" fill="${t.color}" style="${rgState.selectedId&&!hi?'opacity:.18':''}">${esc(t.lbl)}</text>`:'';
@@ -16629,22 +16630,32 @@ function snapGraphNodePosition(d,rawX,rawY){
   const item=data.find(it=>it.id===detailId),graph=item&&graphForItem(item);
   // 连线从中心出发。两轴独立吸附，兼容未落在网格上的自动布局。
   const grid=graph&&graph.showGrid!==false;
-  const fallback=v=>grid?Math.round(v/RG_GRID_STEP)*RG_GRID_STEP:v;
-  const threshold=12/Math.max(.01,rgState.scale);
   const w=d.el.offsetWidth,h=d.el.offsetHeight;
+  const scale=Math.max(.01,rgState.scale);
+  // 开启网格时只允许中心落在交点上，旧布局的非整格坐标不能覆盖它。
+  const nearest=v=>Math.round(v/RG_GRID_STEP)*RG_GRID_STEP;
+  const xGrid=nearest(rawX+w/2),yGrid=nearest(rawY+h/2);
+  const choose=(best,raw,value)=>{
+    const gap=Math.abs(raw-value);
+    return gap<=12/scale&&(!best||gap<best.gap)?{value,gap}:best;
+  };
   let bestX=null,bestY=null,left=null;
   document.querySelectorAll('#rgCanvas .rg-node').forEach(el=>{
     if(el===d.el)return;
     const pos=rgState.positions[el.dataset.person];if(!pos)return;
-    const x=pos.x+(el.offsetWidth-w)/2,y=pos.y+(el.offsetHeight-h)/2;
-    const dx=Math.abs(rawX-x),dy=Math.abs(rawY-y);
-    const gap=Math.abs(rawX-pos.x);
-    if(!grid&&gap<=threshold&&(!left||gap<left.gap))left={value:pos.x,gap};
-    if(dx<=threshold&&(!bestX||dx<bestX.gap))bestX={value:x,gap:dx};
-    if(dy<=threshold&&(!bestY||dy<bestY.gap))bestY={value:y,gap:dy};
+    const cx=pos.x+el.offsetWidth/2,cy=pos.y+el.offsetHeight/2;
+    if(grid){
+      if(cx===xGrid)bestX={value:cx-w/2};
+      if(cy===yGrid)bestY={value:cy-h/2};
+    }else{
+      bestX=choose(bestX,rawX,cx-w/2);
+      bestY=choose(bestY,rawY,cy-h/2);
+      left=choose(left,rawX,pos.x);
+    }
   });
   if(!bestX)bestX=left;
-  const x=bestX?.value??fallback(rawX),y=bestY?.value??fallback(rawY);
+  const x=grid?xGrid-w/2:(bestX?.value??rawX);
+  const y=grid?yGrid-h/2:(bestY?.value??rawY);
   // 同一行或列只提示一次，连续跨格时限制震动频率。
   const now=performance.now();
   const aligned=(bestX&&x!==d.snapX)||(bestY&&y!==d.snapY);
@@ -16710,8 +16721,9 @@ function syncGraphGrid(){
   if(stage){
     stage.classList.toggle('grid-visible',visible);
     const step=RG_GRID_STEP*rgState.scale;
-    stage.style.backgroundSize=step+'px '+step+'px';
-    stage.style.backgroundPosition=rgState.x+'px '+rgState.y+'px';
+    stage.style.setProperty('--grid-step',step+'px');
+    stage.style.setProperty('--grid-x',(rgState.x%step)+'px');
+    stage.style.setProperty('--grid-y',(rgState.y%step)+'px');
   }
   if(button){
     button.classList.toggle('on',visible);
