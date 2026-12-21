@@ -18216,6 +18216,59 @@ function previewImport(current,restored,syncMessage){
     return el;
   }
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const graphFields=['relationshipTypes','relationships','relationGraphs'];
+  function previewRelations(row,before,after){
+    const list=v=>Array.isArray(v)?v.filter(Boolean):[];
+    function context(book){
+      const names=new Map(normPeople(book.people).map(p=>[p.id,p.name]));
+      const types=new Map(relationTypes(book).map(t=>[t.id,t.lbl]));
+      const name=id=>names.get(String(id))||'未知人物';
+      return r=>name(r.a)+' — '+(types.get(r.type)||'未知关系')+' — '+name(r.b);
+    }
+    const oldLabel=context(before),newLabel=context(after);
+    function diff(title,from,to,left,right=left){
+      const a=list(from),b=list(to);
+      if(same(a,b))return;
+      const key=x=>String(x.id||relKey(x.a,x.b)+'|'+x.type);
+      const old=new Map(a.map(x=>[key(x),x])),next=new Map(b.map(x=>[key(x),x]));
+      const panel=line(row,'div','');
+      panel.style.cssText='padding:8px 0;border-top:1px solid var(--border-soft)';
+      line(panel,'strong',title+' · '+a.length+' → '+b.length);
+      const changes=[[],[],[]];
+      for(const [id,x] of old)if(!next.has(id))changes[2].push(left(x));
+      for(const [id,x] of next){
+        if(!old.has(id))changes[0].push(right(x));
+        else if(!same(old.get(id),x)){
+          const prev=left(old.get(id)),now=right(x);
+          changes[1].push(prev===now?now+'（属性变化）':prev+' → '+now);
+        }
+      }
+      if(old.size!==a.length||next.size!==b.length)line(panel,'div','标识重复，明细可能不完整。',true);
+      if(!changes.some(g=>g.length))highlight(line(panel,'div','排列顺序有变化'));
+      for(const i of [2,1,0]){
+        const rows=changes[i];
+        if(!rows.length)continue;
+        highlight(line(panel,'div',['新增','修改','删除'][i]+' '+rows.length,i===2),i===0);
+        for(const text of rows)highlight(line(panel,'div',text),i===0);
+      }
+    }
+    diff('自定义关系类型',before.relationshipTypes,after.relationshipTypes,t=>t.lbl||'未命名关系');
+    const graphs=b=>new Map(list(b.relationGraphs).map(g=>[g.id,g]));
+    const a=graphs(before),b=graphs(after);
+    const title=g=>g?.title||(g?.id==='legacy'?'全书关系图':'未命名关系图');
+    diff('关系图',before.relationGraphs,after.relationGraphs,title);
+    diff((b.get('legacy')?.title||'全书关系图')+' · 人物关系',before.relationships,after.relationships,oldLabel,newLabel);
+    for(const id of new Set([...a.keys(),...b.keys()])){
+      if(id==='legacy')continue;
+      diff(title(b.get(id)||a.get(id))+' · 人物关系',a.get(id)?.relationships,b.get(id)?.relationships,oldLabel,newLabel);
+    }
+    const raw=line(row,'details','');
+    line(raw,'summary','查看关系原始数据');
+    for(const k of graphFields)if(!same(before[k],after[k])){
+      line(raw,'div',k+' · '+(JSON.stringify(before[k])??'无')+' → '+(JSON.stringify(after[k])??'无'));
+      if(before[k]!=null&&after[k]==null)risk=true;
+    }
+  }
   function compare(parent,before,after,key,people=false){
     const index=list=>new Map(list.map((p,i)=>[String(p[key]||p[key]===0?p[key]:'name:'+p.name+':'+i),p]));
     const old=index(before),next=index(after);
@@ -18242,8 +18295,9 @@ function previewImport(current,restored,syncMessage){
       if(prev){
         const fields=[...new Set([...Object.keys(prev),...Object.keys(p)])].filter(k=>!same(prev[k],p[k]));
         if(!people&&fields.includes('people'))compare(row,normPeople(prev.people),normPeople(p.people),'id',true);
+        if(!people&&fields.some(k=>graphFields.includes(k)))previewRelations(row,prev,p);
         for(const k of fields){
-          if(!people&&k==='people')continue;
+          if(!people&&(k==='people'||graphFields.includes(k)))continue;
           const missing=!Object.hasOwn(p,k)||(!!prev[k]&&!p[k])||(Array.isArray(prev[k])&&p[k]?.length<prev[k].length);
           const detail=line(row,'details','');
           highlight(line(detail,'summary',({info:'信息',note:'备注',name:'名字',title:'标题'})[k]||k,missing),!Object.hasOwn(prev,k));
