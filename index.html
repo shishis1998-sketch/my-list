@@ -2753,6 +2753,14 @@ body.cal-open .content{display:none!important;}
 .rg-node.selected{border:2px solid var(--accent);box-shadow:0 0 0 3px var(--accent-light);}
 .rg-node.direct{border-color:var(--accent-mid);}.rg-node.dim{opacity:.2}
 .rg-node-name{font-size:var(--fs-body);font-weight:700;line-height:var(--lh-tight);}
+@media(max-width:539px){
+  #rgCanvas.clustered .rg-node-name{font-size:21px}
+  #rgCanvas.clustered .rg-node-info{font-size:16px}
+  #rgCanvas.clustered .rg-edge-label{font-size:18px!important}
+  #rgCanvas.clustered .rg-node{padding:3px}
+}
+.clustered .rg-node{width:132px;height:64px;padding:8px;justify-content:center}
+.clustered .rg-node-info,.clustered .rg-node-name{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .rg-node-info{margin-top:3px;font-size:var(--fs-caption);color:var(--text-muted);line-height:var(--lh-tight);}
 .rg-empty{position:absolute;inset:0;display:grid;place-items:center;padding:32px;text-align:center;color:var(--text-muted);font-size:var(--fs-body);}
 .rg-person-card{display:none;position:absolute;z-index:8;left:var(--sp-14);right:var(--sp-14);bottom:calc(14px + env(safe-area-inset-bottom));
@@ -7409,6 +7417,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     <div class="rg-legend-dock" id="rgLegendDock">
       <div class="rg-legend-tools">
         <button type="button" class="rg-legend-tool" onclick="openGraphManager()" aria-label="编辑关系图" title="编辑关系图"><svg class="app-icon-edit" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#app-symbol-edit"/></svg></button>
+        <button type="button" class="rg-legend-tool" id="rgAuto" onclick="resetGroupGraph()" aria-label="自动分层排列" title="自动分层排列"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="5" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/></svg></button>
         <button type="button" class="rg-legend-tool" id="rgLabelToggle" onclick="toggleGraphLabels()" aria-pressed="true"></button>
         <button type="button" class="rg-legend-tool" id="rgGridToggle" onclick="toggleGraphGrid()" aria-pressed="true" aria-label="隐藏网格" title="隐藏网格"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></button>
         <button type="button" class="rg-legend-tool rg-zoom-btn" onclick="zoomRelationGraph(1)" aria-label="放大关系图" title="放大关系图">+</button>
@@ -16024,7 +16033,8 @@ function openRelationGraph(id,recordStep=true){
   renderRelationGraph(people,relations);
   if(recordStep)pushRelationGraphHistory();
   requestAnimationFrame(()=>{
-    if(!restoreGraphViewport()){rgState.scale=1;centerGraphOn(rgState.centerId,false);}
+    if(rgState.cluster&&!Object.keys(graphSavedLayout()?.positions||{}).length)fitGroupGraph();
+    else if(!restoreGraphViewport()){rgState.scale=1;centerGraphOn(rgState.centerId,false);}
     bindGraphPan();
   });
 }
@@ -16048,9 +16058,75 @@ function closeRelationGraphCompletely(restoreEntry=true){
   root.classList.remove('open');root.setAttribute('aria-hidden','true');document.body.classList.remove('rel-graph-open');
   if(restoreEntry&&detailId){dtTab=rgEntryTab;renderDetail();}
 }
+// 仅合并同类、无方向且每两人都有连线的完整小组。原始关系仍用于筛选和编辑。
+function groupLayout(people,relations,types){
+  const groups=new Map();
+  for(const r of relations){
+    if(!groups.has(r.type))groups.set(r.type,new Set());
+    groups.get(r.type).add(r.a).add(r.b);
+  }
+  for(const [type,ids] of [...groups].sort((a,b)=>b[1].size-a[1].size)){
+    const n=ids.size,t=types.find(x=>x.id===type);
+    if(n<3||!t||t.unlabeled||type==='conflict')continue;
+    const pairs=new Set(relations.filter(r=>r.type===type).map(r=>relKey(r.a,r.b)));
+    if(pairs.size!==n*(n-1)/2)continue;
+    const rank=p=>'大二三四五六七八九十'.indexOf((p.info.match(/^老(.)/)||[])[1]);
+    const roots=people.filter(p=>ids.has(p.id)).sort((a,b)=>rank(a)-rank(b)).map(p=>p.id);
+    const adj=new Map(people.map(p=>[p.id,[]]));
+    for(const r of relations)if(r.type!==type){adj.get(r.a).push(r.b);adj.get(r.b).push(r.a);}
+    const seen=new Set(roots),rows=[roots.map((id,i)=>({id,x:i*156}))];
+    for(let i=0;i<rows.length;i++){
+      const row=[];
+      for(const p of rows[i]){
+        const kids=adj.get(p.id).filter(id=>!seen.has(id));
+        kids.forEach((id,j)=>{
+          if(seen.has(id))return;
+          seen.add(id);row.push({id,x:p.x+(j-(kids.length-1)/2)*156});
+        });
+      }
+      if(!row.length)break;
+      for(let j=1;j<row.length;j++)row[j].x=Math.max(row[j].x,row[j-1].x+156);
+      rows.push(row);
+    }
+    const rest=people.filter(p=>!seen.has(p.id));
+    for(let i=0;i<rest.length;i+=n)rows.push(rest.slice(i,i+n).map((p,j)=>({id:p.id,x:j*156})));
+    const width=Math.max(...rows.flat().map(p=>Math.abs(p.x)));
+    rgState.canvasSize=Math.max(1400,2*width+600,rows.length*230+400);
+    const mid=rgState.canvasSize/2;
+    const narrow=document.getElementById('rgStage').clientWidth<540;
+    const pitch=narrow?228:166;
+    rgState.positions={};
+    rows.forEach((row,i)=>row.forEach(p=>{rgState.positions[p.id]={x:mid+p.x-(n-1)*78-66,y:mid+(i-(rows.length-1)/2)*pitch-32};}));
+    return {type,roots};
+  }
+  return null;
+}
+function fitGroupGraph(){
+  const stage=document.getElementById('rgStage'),nodes=Object.values(rgState.positions);
+  if(!nodes.length)return;
+  const left=Math.min(...nodes.map(p=>p.x)),right=Math.max(...nodes.map(p=>p.x))+132;
+  const top=Math.min(...nodes.map(p=>p.y))-58,bottom=Math.max(...nodes.map(p=>p.y))+64;
+  const w=stage.clientWidth-(stage.clientWidth<540?54:70),h=stage.clientHeight-document.getElementById('rgLegend').offsetHeight-38;
+  const s=rgState.scale=Math.max(.5,Math.min(1.35,(w-16)/(right-left),h/(bottom-top)));
+  rgState.x=w/2+6-(left+right)*s/2;
+  rgState.y=h/2+14-(top+bottom)*s/2;
+  applyGraphTransform();
+}
+function resetGroupGraph(){
+  if(!rgState.cluster)return;
+  if(graphSavedLayout()?.positions&&Object.keys(graphSavedLayout().positions).length&&!confirm('重新排列并替换当前保存的人物位置？'))return;
+  const {people,relations}=currentGraphData();
+  layoutGraph(people,relations,rgState.centerId);
+  document.querySelectorAll('#rgCanvas .rg-node').forEach(el=>{
+    const p=rgState.positions[el.dataset.person];el.style.left=p.x+'px';el.style.top=p.y+'px';
+  });
+  drawGraphLines(relations);fitGroupGraph();saveGraphPositions();
+}
 function layoutGraph(people,relations,centerId){
   const types=relationTypes(data.find(d=>d.id===detailId));
   const byId=new Map(people.map(p=>[p.id,p]));
+  rgState.cluster=groupLayout(people,relations,types);
+  if(rgState.cluster)return;
   const adj=new Map(people.map(p=>[p.id,[]]));
   relations.forEach(r=>{adj.get(r.a)?.push({id:r.b,type:r.type});adj.get(r.b)?.push({id:r.a,type:r.type});});
 
@@ -16190,15 +16266,19 @@ function separateGraphCards(){
 function renderRelationGraph(people,relations){
   const canvas=document.getElementById('rgCanvas');if(!canvas)return;
   const graph=graphForItem(data.find(d=>d.id===detailId));
+  canvas.classList.remove('clustered');
+  document.getElementById('rgAuto').style.display='none';
   syncGraphGrid();
   const types=relationTypes(data.find(d=>d.id===detailId));
   if(!people.length){canvas.innerHTML='<div class="rg-empty">这张关系图还没有人物。可点右下角编辑图标添加。</div>';
     document.getElementById('rgFilter').innerHTML='';renderGraphLegend(relations);return;}
   layoutGraph(people,relations,rgState.centerId);
+  canvas.classList.toggle('clustered',!!rgState.cluster);
+  document.getElementById('rgAuto').style.display=rgState.cluster?'':'none';
   canvas.style.width=canvas.style.height=rgState.canvasSize+'px';
   canvas.innerHTML=`<svg class="rg-lines" id="rgLines" viewBox="0 0 ${rgState.canvasSize} ${rgState.canvasSize}" style="width:${rgState.canvasSize}px;height:${rgState.canvasSize}px"></svg>`+
     people.map(p=>{const pos=rgState.positions[p.id];return `<div class="rg-node${graph?.nodeTextAlign?.[p.id]==='left'?' text-left':''}" data-person="${esc(String(p.id))}" style="left:${pos.x}px;top:${pos.y}px">
-      <div class="rg-node-name">${esc(p.name||'未命名人物')}</div>${p.info?`<div class="rg-node-info">${esc(p.info)}</div>`:''}</div>`;}).join('');
+      <div class="rg-node-name">${esc(p.name||'未命名人物')}</div>${p.info?`<div class="rg-node-info">${esc(rgState.cluster?(p.info.split(/[，。；、]/).find(v=>/员$|长$|师$|生$|官$/.test(v)&&!/^老[大二三四]/.test(p.info))||p.info.split(/[，。；、]/)[0]):p.info)}</div>`:''}</div>`;}).join('');
   canvas.querySelectorAll('.rg-node').forEach(el=>{el.addEventListener('click',()=>{
     if(Date.now()<rgState.suppressNodeClickUntil)return;
     selectGraphPerson(el.dataset.person,true);
@@ -16319,9 +16399,21 @@ function drawGraphLines(relations){
     const scale=1/Math.max(Math.abs(dx)/(node.w/2),Math.abs(dy)/(node.h/2),.0001);
     return {x:node.cx+dx*scale,y:node.cy+dy*scale};
   };
-  const visible=relations.filter(r=>rgState.filters.has(r.type)),groups=new Map();
+  const cluster=rgState.cluster;
+  let bus='';
+  if(cluster&&rgState.filters.has(cluster.type)){
+    const nodes=cluster.roots.map(metrics).filter(Boolean);
+    const x1=Math.min(...nodes.map(p=>p.cx)),x2=Math.max(...nodes.map(p=>p.cx));
+    const y=Math.min(...nodes.map(p=>p.y))-32;
+    const t=relType(cluster.type,data.find(d=>d.id===detailId));
+    const dim=rgState.selectedId&&!cluster.roots.includes(rgState.selectedId);
+    bus=`<g opacity="${dim ? .18 : 1}"><path class="rg-edge" stroke="${t.color}" d="M${x1} ${y} H${x2} ${nodes.map(p=>'M'+p.cx+' '+y+' V'+p.y).join(' ')}"/>`;
+    if(rgState.showLabels)bus+=`<text class="rg-edge-label" x="${(x1+x2)/2}" y="${y}" fill="${t.color}" style="font-size:15px;stroke-width:10px">${esc(t.lbl)}</text>`;
+    bus+='</g>';
+  }
+  const visible=relations.filter(r=>rgState.filters.has(r.type)&&r.type!==cluster?.type),groups=new Map();
   visible.forEach(r=>{const key=relKey(r.a,r.b);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);});
-  svg.innerHTML='<defs><marker id="rgConnectionArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#8a8e96" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>'+visible.map(r=>{
+  svg.innerHTML='<defs><marker id="rgConnectionArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#8a8e96" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>'+bus+visible.map(r=>{
     const a=metrics(r.a),b=metrics(r.b);if(!a||!b)return '';
     const from=edgePoint(a,b),to=edgePoint(b,a),t=relType(r.type,data.find(d=>d.id===detailId));
     const group=groups.get(relKey(r.a,r.b)),index=group.indexOf(r);
@@ -16331,8 +16423,10 @@ function drawGraphLines(relations){
     const mx=(from.x+to.x)/2-offset*dy/length*direction,my=(from.y+to.y)/2+offset*dx/length*direction;
     const cx=2*mx-(from.x+to.x)/2,cy=2*my-(from.y+to.y)/2;
     const hi=rgState.selectedId&&(r.a===rgState.selectedId||r.b===rgState.selectedId);
-    const line=`<path class="rg-edge${r.type==='conflict'?' conflict':''}${hi?' highlight':''}" d="M ${from.x} ${from.y} Q ${cx} ${cy} ${to.x} ${to.y}" stroke="${t.color}"${t.arrow?' marker-end="url(#rgConnectionArrow)"':''}${t.both?' marker-start="url(#rgConnectionArrow)"':''} style="${rgState.selectedId&&!hi?'opacity:.18':hi?'stroke-width:3':''}"/>`;
-    const label=rgState.showLabels&&!t.unlabeled?`<text class="rg-edge-label" x="${mx}" y="${my}" fill="${t.color}" style="${rgState.selectedId&&!hi?'opacity:.18':''}">${esc(t.lbl)}</text>`:'';
+    const elbow=cluster&&group.length===1&&Math.abs(a.cy-b.cy)>110&&Math.abs(a.cy-b.cy)<250;
+    const route=elbow?'M '+a.cx+' '+(a.cy+Math.sign(b.cy-a.cy)*a.h/2)+' V '+((a.cy+b.cy)/2)+' H '+b.cx+' V '+(b.cy+Math.sign(a.cy-b.cy)*b.h/2):`M ${from.x} ${from.y} Q ${cx} ${cy} ${to.x} ${to.y}`;
+    const line=`<path class="rg-edge${r.type==='conflict'?' conflict':''}${hi?' highlight':''}" d="${route}" stroke="${t.color}"${t.arrow?' marker-end="url(#rgConnectionArrow)"':''}${t.both?' marker-start="url(#rgConnectionArrow)"':''} style="${rgState.selectedId&&!hi?'opacity:.18':hi?'stroke-width:3':''}"/>`;
+    const label=rgState.showLabels&&!t.unlabeled?`<text class="rg-edge-label" x="${elbow?(a.cy>b.cy?a.cx:b.cx):mx}" y="${elbow?(a.cy+b.cy)/2+23:my}" fill="${t.color}" style="${rgState.selectedId&&!hi?'opacity:.18':''}">${esc(t.lbl)}</text>`:'';
     return line+label;
   }).join('');
 }
