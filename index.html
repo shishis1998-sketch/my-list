@@ -2772,6 +2772,8 @@ body.cal-open .content{display:none!important;}
   #rgCanvas.clustered .rg-node{padding:3px}
 }
 .clustered .rg-node{width:132px;height:64px;padding:8px;justify-content:center}
+/* 网格模式上下各扩展 8px，保留原来 64px 卡片的中心和保存坐标。 */
+.grid-visible .clustered .rg-node{height:80px;margin-top:-8px}
 .clustered .rg-node-info,.clustered .rg-node-name{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .rg-node-info{margin-top:3px;font-size:var(--fs-caption);color:var(--text-muted);line-height:var(--lh-tight);}
 .rg-empty{position:absolute;inset:0;display:grid;place-items:center;padding:32px;text-align:center;color:var(--text-muted);font-size:var(--fs-body);}
@@ -16423,13 +16425,19 @@ function updateGraphLabelButton(){
 function toggleGraphLabels(){
   rgState.showLabels=!rgState.showLabels;updateGraphLabelButton();drawGraphLines(currentGraphData().relations);
 }
+function graphNodeCenterOffsetY(el){
+  return el.closest('.clustered')?32:el.offsetHeight/2;
+}
 function drawGraphLines(relations){
+  const grid=document.getElementById('rgStage')?.classList.contains('grid-visible');
+  const horizontalY=y=>grid?Math.round(y/RG_GRID_STEP)*RG_GRID_STEP:y;
   const svg=document.getElementById('rgLines'),canvas=document.getElementById('rgCanvas');if(!svg||!canvas)return;
   const metrics=id=>{
     const p=rgState.positions[id],el=canvas.querySelector(`.rg-node[data-person="${CSS.escape(id)}"]`);
     if(!p)return null;
     const w=el?.offsetWidth||140,h=el?.offsetHeight||68;
-    return {x:p.x,y:p.y,w,h,cx:p.x+w/2,cy:p.y+h/2};
+    const cy=p.y+(el?graphNodeCenterOffsetY(el):h/2);
+    return {x:p.x,y:cy-h/2,w,h,cx:p.x+w/2,cy};
   };
   const edgePoint=(node,toward)=>{
     const dx=toward.cx-node.cx,dy=toward.cy-node.cy;
@@ -16441,7 +16449,7 @@ function drawGraphLines(relations){
   if(cluster&&rgState.filters.has(cluster.type)){
     const nodes=cluster.roots.map(metrics).filter(Boolean);
     const x1=Math.min(...nodes.map(p=>p.cx)),x2=Math.max(...nodes.map(p=>p.cx));
-    const y=Math.min(...nodes.map(p=>p.y))-32;
+    const y=horizontalY(Math.min(...nodes.map(p=>p.y))-32);
     const t=relType(cluster.type,data.find(d=>d.id===detailId));
     const dim=rgState.selectedId&&!cluster.roots.includes(rgState.selectedId);
     bus=`<g opacity="${dim ? .18 : 1}"><path class="rg-edge" stroke="${t.color}" d="M${x1} ${y} H${x2} ${nodes.map(p=>'M'+p.cx+' '+y+' V'+p.y).join(' ')}"/>`;
@@ -16461,9 +16469,10 @@ function drawGraphLines(relations){
     const cx=2*mx-(from.x+to.x)/2,cy=2*my-(from.y+to.y)/2;
     const hi=rgState.selectedId&&(r.a===rgState.selectedId||r.b===rgState.selectedId);
     const elbow=cluster&&group.length===1&&a.cx!==b.cx&&Math.abs(a.cy-b.cy)>110&&Math.abs(a.cy-b.cy)<250;
-    const route=elbow?'M '+a.cx+' '+(a.cy+Math.sign(b.cy-a.cy)*a.h/2)+' V '+((a.cy+b.cy)/2)+' H '+b.cx+' V '+(b.cy+Math.sign(a.cy-b.cy)*b.h/2):`M ${from.x} ${from.y} Q ${cx} ${cy} ${to.x} ${to.y}`;
+    const bendY=horizontalY((a.cy+b.cy)/2);
+    const route=elbow?'M '+a.cx+' '+(a.cy+Math.sign(b.cy-a.cy)*a.h/2)+' V '+bendY+' H '+b.cx+' V '+(b.cy+Math.sign(a.cy-b.cy)*b.h/2):`M ${from.x} ${from.y} Q ${cx} ${cy} ${to.x} ${to.y}`;
     const line=`<path class="rg-edge${r.type==='conflict'?' conflict':''}${hi?' highlight':''}" d="${route}" stroke="${t.color}"${t.arrow?' marker-end="url(#rgConnectionArrow)"':''}${t.both?' marker-start="url(#rgConnectionArrow)"':''} style="${rgState.selectedId&&!hi?'opacity:.18':hi?'stroke-width:3':''}"/>`;
-    const label=rgState.showLabels&&!t.unlabeled?`<text class="rg-edge-label" x="${elbow?(a.cy>b.cy?a.cx:b.cx):mx}" y="${elbow?(a.cy+b.cy)/2+23:my}" fill="${t.color}" style="${rgState.selectedId&&!hi?'opacity:.18':''}">${esc(t.lbl)}</text>`:'';
+    const label=rgState.showLabels&&!t.unlabeled?`<text class="rg-edge-label" x="${elbow?(a.cy>b.cy?a.cx:b.cx):mx}" y="${elbow?bendY+23:my}" fill="${t.color}" style="${rgState.selectedId&&!hi?'opacity:.18':''}">${esc(t.lbl)}</text>`:'';
     return line+label;
   }).join('');
 }
@@ -16630,11 +16639,11 @@ function snapGraphNodePosition(d,rawX,rawY){
   const item=data.find(it=>it.id===detailId),graph=item&&graphForItem(item);
   // 连线从中心出发。两轴独立吸附，兼容未落在网格上的自动布局。
   const grid=graph&&graph.showGrid!==false;
-  const w=d.el.offsetWidth,h=d.el.offsetHeight;
+  const w=d.el.offsetWidth,offsetY=graphNodeCenterOffsetY(d.el);
   const scale=Math.max(.01,rgState.scale);
   // 开启网格时只允许中心落在交点上，旧布局的非整格坐标不能覆盖它。
   const nearest=v=>Math.round(v/RG_GRID_STEP)*RG_GRID_STEP;
-  const xGrid=nearest(rawX+w/2),yGrid=nearest(rawY+h/2);
+  const xGrid=nearest(rawX+w/2),yGrid=nearest(rawY+offsetY);
   const choose=(best,raw,value)=>{
     const gap=Math.abs(raw-value);
     return gap<=12/scale&&(!best||gap<best.gap)?{value,gap}:best;
@@ -16643,19 +16652,19 @@ function snapGraphNodePosition(d,rawX,rawY){
   document.querySelectorAll('#rgCanvas .rg-node').forEach(el=>{
     if(el===d.el)return;
     const pos=rgState.positions[el.dataset.person];if(!pos)return;
-    const cx=pos.x+el.offsetWidth/2,cy=pos.y+el.offsetHeight/2;
+    const cx=pos.x+el.offsetWidth/2,cy=pos.y+graphNodeCenterOffsetY(el);
     if(grid){
       if(cx===xGrid)bestX={value:cx-w/2};
-      if(cy===yGrid)bestY={value:cy-h/2};
+      if(cy===yGrid)bestY={value:cy-offsetY};
     }else{
       bestX=choose(bestX,rawX,cx-w/2);
-      bestY=choose(bestY,rawY,cy-h/2);
+      bestY=choose(bestY,rawY,cy-offsetY);
       left=choose(left,rawX,pos.x);
     }
   });
   if(!bestX)bestX=left;
   const x=grid?xGrid-w/2:(bestX?.value??rawX);
-  const y=grid?yGrid-h/2:(bestY?.value??rawY);
+  const y=grid?yGrid-offsetY:(bestY?.value??rawY);
   // 同一行或列只提示一次，连续跨格时限制震动频率。
   const now=performance.now();
   const aligned=(bestX&&x!==d.snapX)||(bestY&&y!==d.snapY);
@@ -16735,7 +16744,7 @@ function syncGraphGrid(){
 function toggleGraphGrid(){
   const item=data.find(d=>d.id===detailId),graph=item&&graphForItem(item);if(!graph)return;
   graph.showGrid=graph.showGrid===false;
-  touchRec(item);persist();syncGraphGrid();
+  touchRec(item);persist();syncGraphGrid();drawGraphLines(currentGraphData().relations);
 }
 function applyGraphTransform(){const c=document.getElementById('rgCanvas');if(c)c.style.transform=`translate3d(${rgState.x}px,${rgState.y}px,0) scale(${rgState.scale})`;syncGraphGrid();}
 function zoomRelationGraph(direction){
