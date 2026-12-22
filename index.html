@@ -7066,7 +7066,14 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     transition:none;
   }
   /* 选中时一次绘制可见区域的整圈边框，避免吸附圆角与两侧分别取整。 */
-  body.notes-mode #nlist .note-card[data-diary-menu].diary-action-selected>.selection-frame{
+  /* 备忘保留吸附层的占位，选中时仅由整圈边框绘制圆角。 */
+  #nlist .note-card.memo-card.diary-action-selected{
+    position:relative;border-color:transparent;transition:none;
+  }
+  body.notes-mode #nlist .memo-card.diary-action-selected::before,
+  body.notes-mode #nlist .memo-card.diary-action-selected::after{visibility:hidden;}
+  #nlist[data-memo-view] .memo-card.memo-stuck.diary-action-selected>.memo-head::before{border-color:transparent;}
+  body.notes-mode #nlist .note-card:is([data-diary-menu],.memo-card).diary-action-selected>.selection-frame{
     position:absolute;inset:calc(var(--selection-top,0px) - 1px) -1px calc(var(--selection-bottom,0px) - 1px);
     pointer-events:none;box-shadow:0 0 0 var(--rlg) var(--bg);clip-path:inset(0);z-index:7;border:1px solid var(--accent);border-radius:inherit;
   }
@@ -21384,19 +21391,21 @@ function openDiaryCardMenu(event,button,id){
   closeDiaryActionMenu();
   openDiaryActionMenu(card,id,button);
 }
-function openDiaryActionMenu(card,id,button){
+function openDiaryActionMenu(card,id,button,{vibrate=true}={}){
   const menu=document.getElementById('diaryActionMenu');
   if(!menu||!card)return;
   if(diaryActionCard)closeDiaryActionMenu();
   diaryActionId=id;
   diaryActionCard=card;
   card.classList.add('diary-action-selected');
-  if(card.hasAttribute('data-diary-menu')&&isMobileLayout()){
+  if(card.matches('[data-diary-menu],.memo-card')&&isMobileLayout()){
     const frame=document.createElement('span');
     frame.className='selection-frame';
     frame.setAttribute('aria-hidden','true');
     const bounds=card.getBoundingClientRect();
-    const top=parseFloat(getComputedStyle(card,'::before').top)||0;
+    const top=card.querySelector('.memo-toggle[aria-expanded="true"]')
+      ?bounds.top+(parseFloat(getComputedStyle(card).getPropertyValue('--memo-sticky-cut'))||0)
+      :parseFloat(getComputedStyle(card,'::before').top)||0;
     const bottom=parseFloat(getComputedStyle(card,'::after').bottom)||0;
     frame.style.setProperty('--selection-top',Math.max(0,top-bounds.top)+'px');
     frame.style.setProperty('--selection-bottom',Math.max(0,bounds.bottom+bottom-window.innerHeight)+'px');
@@ -21420,7 +21429,7 @@ function openDiaryActionMenu(card,id,button){
   panel.style.left=Math.max(12,Math.min(x-w,window.innerWidth-w-12))+'px';
   panel.style.top=Math.max(12,Math.min(y,window.innerHeight-h-12))+'px';
   menu.querySelector('button')?.focus({preventScroll:true});
-  haptic('tap');
+  if(vibrate)haptic('tap');
 }
 function closeDiaryActionMenu(){
   const menu=document.getElementById('diaryActionMenu');
@@ -22985,11 +22994,12 @@ function renderMemoCard(n){
 (function memoCardActions(){
   let press=null,suppressed=null;
   function cancel(){if(press)clearTimeout(press.timer);press=null;}
-  function show(card,x,y){
-    closeDiaryActionMenu();
+  function show(card,x,y,pointerType){
+    // Android 触屏长按由系统提供触感，避免再叠加网页震动。
+    const vibrate=!(pointerType==='touch'&&/Android/i.test(navigator.userAgent));
     openDiaryActionMenu(card,card.dataset.nid,{
       getBoundingClientRect:()=>({right:x,top:y})
-    });
+    },{vibrate});
   }
   document.addEventListener('pointerdown',event=>{
     cancel();
@@ -23000,7 +23010,7 @@ function renderMemoCard(n){
     state.timer=setTimeout(()=>{
       if(press!==state||!card.isConnected)return;
       suppressed={card,until:Date.now()+1000};
-      show(card,state.x,state.y);
+      show(card,state.x,state.y,event.pointerType);
       cancel();
     },500);
     press=state;
@@ -23024,7 +23034,7 @@ function renderMemoCard(n){
     const card=event.target.closest('.memo-card');
     if(!card||event.target.closest('button:not(.memo-toggle),a,input,textarea,select,[contenteditable]'))return;
     event.preventDefault();cancel();
-    if(diaryActionCard!==card)show(card,event.clientX,event.clientY);
+    if(diaryActionCard!==card)show(card,event.clientX,event.clientY,event.pointerType);
     suppressed={card,until:Date.now()+1000};
   });
   document.addEventListener('keydown',event=>{
