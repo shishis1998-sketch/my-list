@@ -14567,6 +14567,10 @@ function filterTimelineList(value){
   if(!item||!card)return;
   const query=value.trim().toLocaleLowerCase();
   const chs=parseChapters(item.bookNote||'');
+  // 搜索只临时展开命中项，清空后恢复原有章节状态。
+  card.querySelectorAll('.tl-section-grid,.desktop-chapter-reader').forEach(el=>{
+    timelineDisclosureMotions.get(el)?.finish();
+  });
   card.classList.toggle('timeline-searching',!!query);
   card.querySelectorAll('.timeline-search-hit').forEach(el=>el.remove());
   card.querySelectorAll('.has-search-hit').forEach(el=>el.classList.remove('has-search-hit'));
@@ -14583,6 +14587,15 @@ function filterTimelineList(value){
   card.querySelectorAll('.tl-item').forEach(row=>{
     const found=chapterMatches(row.dataset.idx);
     row.hidden=!found;
+    if(row.matches('details')){
+      if(query){
+        row.dataset.beforeSearch??=String(row.open);
+        row.open=found;
+      }else if(row.dataset.beforeSearch!==undefined){
+        row.open=row.dataset.beforeSearch==='true';
+        delete row.dataset.beforeSearch;
+      }
+    }
     if(found){matches++;addSnippet(row,row.dataset.idx);}
   });
   card.querySelectorAll('.tl-chapter-group').forEach(group=>{
@@ -14591,10 +14604,16 @@ function filterTimelineList(value){
     let groupMatches=0;
     group.querySelectorAll('.tl-section-btn').forEach(button=>{
       const found=groupMatch||chapterMatches(button.dataset.idx);
+      const section=button.closest('.desktop-chapter-section');
       button.hidden=!found;
+      if(section)setDesktopSectionExpanded(button,query?found:desktopOpenSections.has(Number(button.dataset.idx)),false);
       if(found){groupMatches++;addSnippet(button,button.dataset.idx);}
     });
     group.hidden=groupMatches===0;
+    const expanded=query?groupMatches>0:!isTimelineChapterCollapsed(groupTitle);
+    group.classList.toggle('collapsed',!expanded);
+    group.querySelector('.tl-chapter-group-head').setAttribute('aria-expanded',String(expanded));
+    group.querySelector('.tl-section-grid').hidden=!expanded;
     matches+=groupMatches;
   });
   card.querySelectorAll(':scope > .tl').forEach(grid=>{
@@ -15386,8 +15405,10 @@ function desktopChapterReader(idx){
 }
 function setDesktopSectionExpanded(button,expanded,animate=true){
   const idx=Number(button.dataset.idx);
-  if(expanded)desktopOpenSections.add(idx);
-  else desktopOpenSections.delete(idx);
+  if(!button.closest('.timeline-searching')){
+    if(expanded)desktopOpenSections.add(idx);
+    else desktopOpenSections.delete(idx);
+  }
   button.setAttribute('aria-expanded',String(expanded));
   const reader=desktopChapterReader(idx);
   if(!animate){
@@ -17253,7 +17274,7 @@ function syncSearchNoResult(count){
   if(no&&!_wasNoResult) haptic('warn');
   _wasNoResult=no;
 }
-function onSearch(v){curSearch=v;syncSearchInputs(v);syncSearchClear();render();scrollResultsTop();}
+function onSearch(v){memoSearchCollapsed.clear();curSearch=v;syncSearchInputs(v);syncSearchClear();render();scrollResultsTop();}
 function syncSearchClear(){
   const btn=document.querySelector('.sclear');
   if(btn) btn.style.display=curSearch?'inline-flex':'none';
@@ -17268,6 +17289,7 @@ function syncSearchInputs(v){
   if(bb&&bb.value!==v) bb.value=v;
 }
 function clearSearch(){
+  memoSearchCollapsed.clear();
   curSearch='';
   syncSearchInputs('');
   syncSearchClear();
@@ -17385,10 +17407,19 @@ function renderMediaSearch(){
     subtitle.className='csub';
     subtitle.innerHTML=memo?hl((item.tags||[]).join(' · ')||'未分类',query):[esc(item.year),hl(item.creator,query)].filter(Boolean).join(' · ');
     button.append(title,subtitle);
+    if(memo&&!isEncLocked(item)){
+      for(const field of memoCollectFields(item)){
+        if(field.isPassword)continue;
+        const line=document.createElement('span');
+        line.className='csub';
+        line.innerHTML=hl(field.label,query)+'：'+hl(field.value,query);
+        button.append(line);
+      }
+    }
     button.addEventListener('click',()=>{
       closeMediaSearch(false);
       if(memo){
-        if(!memoExpandedState.has(item.id))toggleMemoExpanded(item.id);
+        if(!isMemoExpanded(item.id))toggleMemoExpanded(item.id);
         const card=document.getElementById('memo-details-'+item.id)?.closest('.memo-card');
         card?.querySelector('.memo-toggle')?.focus({preventScroll:true});
         card?.scrollIntoView({block:'center'});
@@ -17405,7 +17436,7 @@ function renderMediaSearch(){
   setSearchResultFeedback(input,query,matches.length);
   results.parentElement.scrollTop=0;
 }
-function onSearchBB(v){curSearch=v;syncSearchInputs(v);syncSearchClear();render();scrollResultsTop();}
+function onSearchBB(v){memoSearchCollapsed.clear();curSearch=v;syncSearchInputs(v);syncSearchClear();render();scrollResultsTop();}
 // 搜索后让结果可见：滚动到内容区起点（用 scrollIntoView 尊重 sticky 筛选条，
 // 不用 scrollTo(0)——后者在键盘弹起时会把内容顶到状态栏下被裁切）
 function scrollResultsTop(){
@@ -17423,6 +17454,7 @@ function clearSearchBB(){
   if(actions?.closest('.vhdr')&&actions.classList.contains('note-search-open')){
     toggleNoteHeaderSearch();return;
   }
+  memoSearchCollapsed.clear();
   curSearch='';
   syncSearchInputs('');
   syncSearchClear();
@@ -21146,7 +21178,7 @@ function renderNotes(){
   const oldScroll=content.scrollTop;
   const wasSplit=document.body.classList.contains('note-month-split');
   resetDesktopNoteMonthPane();
-  const searchRecords=isDesktopNoteIndex()&&!!curSearch.trim();
+  const searchRecords=noteUsesRecordDates(curNoteSub)&&!!curSearch.trim();
   renderNotesContent(searchRecords);
   syncDesktopNoteTagFilter();
   const split=isDesktopNoteIndex()&&!searchRecords&&!!curNoteMonth;
@@ -21217,6 +21249,8 @@ function renderNotesContent(searchRecords){
     list.innerHTML=isDesktopNoteIndex()?renderDesktopNoteIndex(groups,months):renderNoteMonthOverview(groups,months);
     return;
   }
+  const searching=!!curSearch.trim();
+  const noteTags=n=>searching?(n.tags||[]):(n.tags||[]).slice(0,3);
   let previousRecordMonth='';
   list.innerHTML=L.map(n=>{
     // 备忘子分类用结构化卡片
@@ -21246,7 +21280,7 @@ function renderNotesContent(searchRecords){
       const head=desktopMonth?`<div class="note-head">${dateHeading}${titleLine}</div>`:
         monthMode?(dateHeading||titleLine?`<div class="note-head">${dateHeading}${titleLine}</div>`:''):
         `<div class="note-head">${titleLine}${actions}</div>`;
-      const tags=(n.tags||[]).slice(0,3).map(t=>`<span class="ctag">${hl(t)}</span>`).join('');
+      const tags=noteTags(n).map(t=>`<span class="ctag">${hl(t)}</span>`).join('');
       const foot=monthMode?tags+actions:`<span class="note-subcat">${esc(n.subCat||'灵感')}</span>${tags}`;
       const cardMonth=noteMonthKey(n);
       const monthHeading=yearView&&cardMonth!==previousRecordMonth?`<h2 class="note-year-section">${Number(cardMonth.slice(5))}月</h2>`:'';
@@ -21259,12 +21293,12 @@ function renderNotesContent(searchRecords){
     }
     // 读书笔记用按段落分行的预览；其他笔记走原版
     const isBook=isBookNote(n);
-    const preview=isBook?bookNotePreview(n.body):notePreviewInline(n.body);
+    const preview=searching?renderRich(n.body||'',{preserveBlankLines:true}):isBook?bookNotePreview(n.body):notePreviewInline(n.body);
     const prevCls=n.body?(isBook?' book':''):' empty';
     const tlBtn=isBook
       ? `<button class="tl-btn" ${recordIdAttrs(n.id)} onclick="event.stopPropagation();openTimeline(readRecordId(this))" title="查看时间线" type="button">📖 时间线</button>`
       : '';
-    return `<div class="note-card" data-nid="${esc(String(n.id))}" ${recordIdAttrs(n.id)} onclick="openNoteEdit(readRecordId(this))">
+    return `<div class="note-card${searching?' collect expanded':''}" data-nid="${esc(String(n.id))}" ${recordIdAttrs(n.id)} onclick="openNoteEdit(readRecordId(this))">
       <div class="note-head">
         <div class="note-title${titleCls}">${n.title?hl(n.title):esc(title)}</div>
         <div class="note-date">${fmtNoteDate(n.updatedAt)}</div>
@@ -21272,7 +21306,7 @@ function renderNotesContent(searchRecords){
       <div class="note-preview${prevCls}">${preview||'（无内容）'}</div>
       <div class="note-foot">
         <span class="note-subcat">${esc(n.subCat||'灵感')}</span>
-        ${(n.tags||[]).slice(0,3).map(t=>`<span class="ctag">${hl(t)}</span>`).join('')}
+        ${noteTags(n).map(t=>`<span class="ctag">${hl(t)}</span>`).join('')}
         ${tlBtn}
         <button class="note-act" ${recordIdAttrs(n.id)} onclick="event.stopPropagation();askDelNoteById(readRecordId(this))" title="删除">删除</button>
       </div>
@@ -21718,7 +21752,7 @@ function setTimelineChapterExpanded(btn,expanded){
   });
   if(card.closest('#detailBookNoteCard')){
     const title=card.querySelector('.tl-chapter-group-title').textContent;
-    timelineChapterCollapsed.set(timelineChapterStateKey(title),!expanded);
+    if(!card.closest('.timeline-searching'))timelineChapterCollapsed.set(timelineChapterStateKey(title),!expanded);
     syncDetailChapterToggle();
   }
 }
@@ -22760,6 +22794,11 @@ const MEMO_VISIBLE_FIELDS=3;
 let memoRevealState={};
 // 卡片默认收起；展开状态仅保留在当前会话，不写入备忘数据。
 const memoExpandedState=new Set();
+// 搜索默认展开，临时收起不改变平时的展开状态。
+const memoSearchCollapsed=new Set();
+function isMemoExpanded(id){
+  return curSearch.trim() ? !memoSearchCollapsed.has(id) : memoExpandedState.has(id);
+}
 // 编辑器当前自定义字段（[{key,value}]）
 let curMemoCustom=[];
 // 编辑器当前 localOnly 状态
@@ -22930,7 +22969,7 @@ function closeMemoSheet(save){
 function renderMemoCard(n){
   const title=n.title||'（无标题）';
   const titleCls=n.title?'':' empty';
-  const expanded=memoExpandedState.has(n.id);
+  const expanded=isMemoExpanded(n.id);
   return `<div class="note-card memo-card" data-nid="${esc(String(n.id))}">
     <div class="memo-head" ${recordIdAttrs(n.id)} onclick="event.stopPropagation();toggleMemoExpanded(readRecordId(this))">
       <button class="memo-title memo-toggle${titleCls}" type="button" ${recordIdAttrs(n.id)} onclick="event.stopPropagation();toggleMemoExpanded(readRecordId(this))" aria-expanded="${expanded}" aria-controls="memo-details-${esc(String(n.id))}" aria-label="${expanded?'收起':'展开'}备忘">${n.title?hl(n.title):esc(title)}</button>
@@ -23089,10 +23128,13 @@ function renderMemoDetails(n){
   return `<div class="memo-details-content"><div class="memo-fields">${fieldsHtml}</div></div>`;
 }
 function toggleMemoExpanded(noteId){
-  const expanded=!memoExpandedState.has(noteId);
-  if(expanded)memoExpandedState.add(noteId);
-  else{
-    memoExpandedState.delete(noteId);
+  const expanded=!isMemoExpanded(noteId);
+  if(curSearch.trim()){
+    if(expanded)memoSearchCollapsed.delete(noteId);
+    else memoSearchCollapsed.add(noteId);
+  }else if(expanded)memoExpandedState.add(noteId);
+  else memoExpandedState.delete(noteId);
+  if(!expanded){
     // Always mask passwords again when this card closes.
     Object.keys(memoRevealState).forEach(key=>{if(key.startsWith(noteId+'_'))delete memoRevealState[key];});
   }
