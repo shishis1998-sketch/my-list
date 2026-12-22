@@ -24442,24 +24442,35 @@ document.addEventListener('touchstart', function(){}, {passive:true});
     const limits=mobile&&first?getComputedStyle(first,'::before'):null;
     const top=parseFloat(limits?.top)||0;
     const bottom=window.innerHeight-(document.body.classList.contains('kb-open')?0:parseFloat(limits?.bottom)||0);
-    list.querySelectorAll('.memo-card').forEach(card=>{
-      const head=card.querySelector('.memo-head');
-      const expanded=card.querySelector('.memo-toggle')?.getAttribute('aria-expanded')==='true';
+    // 展开动画会逐帧改变列表高度。先集中读取布局，避免逐卡写入后强制重排。
+    const updates=[];
+    for(const card of list.querySelectorAll('.memo-card')){
+      const rect=card.getBoundingClientRect();
+      // 屏外卡片无需跟随动画逐帧更新裁切距离。
+      if(rect.bottom<=0||rect.top>=window.innerHeight)continue;
       const style=getComputedStyle(card);
       const border=parseFloat(style.borderTopWidth)||0;
       const inset=(parseFloat(style.paddingTop)||0)+border;
-      card.style.setProperty('--memo-head-inset',inset+'px');
-      card.style.setProperty('--memo-side-inset',((parseFloat(style.paddingLeft)||0)+border)+'px');
-      card.style.setProperty('--memo-border-width',border+'px');
-      const rect=card.getBoundingClientRect();
-      const cut=expanded?Math.max(0,head.getBoundingClientRect().top-inset-rect.top):0;
+      const side=(parseFloat(style.paddingLeft)||0)+border;
+      const expanded=card.querySelector('.memo-toggle[aria-expanded="true"]');
+      const cut=expanded?Math.max(0,card.querySelector('.memo-head').getBoundingClientRect().top-inset-rect.top):0;
+      updates.push({card,border,inset,side,cut,rect});
+    }
+    for(const {card,border,inset,side,cut,rect} of updates){
+      const setPx=(name,value)=>{
+        const px=value+'px';
+        if(card.style.getPropertyValue(name)!==px)card.style.setProperty(name,px);
+      };
+      setPx('--memo-head-inset',inset);
+      setPx('--memo-side-inset',side);
+      setPx('--memo-border-width',border);
       if(mobile){
-        card.style.setProperty('--memo-top-cut',Math.max(0,top-rect.top)+'px');
-        card.style.setProperty('--memo-bottom-cut',Math.max(0,rect.bottom-bottom)+'px');
+        setPx('--memo-top-cut',Math.max(0,top-rect.top));
+        setPx('--memo-bottom-cut',Math.max(0,rect.bottom-bottom));
       }
-      card.style.setProperty('--memo-sticky-cut',cut+'px');
+      setPx('--memo-sticky-cut',cut);
       card.classList.toggle('memo-stuck',cut>.5);
-    });
+    }
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(update);}
   new ResizeObserver(schedule).observe(header);
