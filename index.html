@@ -6677,10 +6677,15 @@ body.kb-open :is(.search-drawer,.cal-desktop-tools) .media-search-box{margin-bot
  /* iPhone 聚焦小字号输入框时会自动缩放。 */
  #pvPickerSearch{font-size:max(16px,var(--fs-body));}
  #pvTools #pvEditFab{position:static;color:var(--text-secondary);background:var(--surface-2);}
+ #pvTools.more-open #pvMore{max-width:100px;}
+ #pvTools #pvMore button{width:48px;height:48px;flex-basis:48px;}
  #pvTools #homeFilter{flex:none;}
+ #pvMoreToggle .filter-icon{display:none;}
+ #pvTools:not(.more-open):has(.home-filter-btn.act) #pvMoreToggle svg:first-child{display:none;}
+ #pvTools:not(.more-open):has(.home-filter-btn.act) #pvMoreToggle .filter-icon{display:block;}
  #pvTools #homeFilterLabel{display:none;}
  #pvTools #homeFilterBtn svg{width:20px;height:20px;}
- #pvTools:has(.home-filter-btn.act) #pvMoreToggle,#pvTools #homeFilterBtn:is(.act,.open){
+ #pvTools:not(.more-open):has(.home-filter-btn.act) #pvMoreToggle,#pvTools #homeFilterBtn:is(.act,.open){
    background:var(--accent-light);color:var(--accent);
  }
  #pvTools #homeFilterMenu{
@@ -8724,6 +8729,7 @@ window.PV = (function(){
       const description = active ? '当前筛选：' + summary : '筛选症状';
       btn.setAttribute('aria-label', description);
       btn.setAttribute('title', description);
+      updatePeriodToggleLabel();
     }
     // 头部筛选下拉:开合与关闭(按钮同步 .open 态,呈现淡灰底反馈)
     function toggleHomeFilter(e) {
@@ -8751,13 +8757,25 @@ window.PV = (function(){
     const periodTools = document.getElementById('pvTools');
     const periodMore = document.getElementById('pvMore');
     const periodToggle = document.getElementById('pvMoreToggle');
+    const filterIcon = document.querySelector('#homeFilterBtn svg').cloneNode(true);
+    filterIcon.classList.add('filter-icon');
+    filterIcon.setAttribute('width', '20');
+    filterIcon.setAttribute('height', '20');
+    filterIcon.setAttribute('aria-hidden', 'true');
+    periodToggle.append(filterIcon);
     const periodMobile = matchMedia('(max-width: 900px), (pointer: coarse)');
     const periodFab = document.getElementById('pvEditFab');
     const fabHome = periodFab.nextElementSibling;
+    function updatePeriodToggleLabel() {
+      const label = periodMore.inert && homeSymFilters.size ? '已筛选，展开更多操作' : '更多操作';
+      periodToggle.title = label;
+      periodToggle.setAttribute('aria-label', label);
+    }
     function setPeriodMore(open) {
       if (!open) closeHomeFilter();
       periodTools.classList.toggle('more-open', open);
       periodMore.inert = !open;
+      updatePeriodToggleLabel();
       periodToggle.setAttribute('aria-expanded', String(open));
     }
     function placePeriodTools() {
