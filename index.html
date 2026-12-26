@@ -4168,7 +4168,16 @@ body.cal-view-period #calViewPeriod .home-header{
 :is(#calViewPeriod,#pvTools) .home-filter-menu::-webkit-scrollbar {display: none;}
 :is(#calViewPeriod,#pvTools) .home-filter-item {padding: 9px 12px; border-radius: 8px; font-size: var(--fs-caption);
       color: var(--ink-2); white-space: nowrap; cursor: pointer;}
-:is(#calViewPeriod,#pvTools) .home-filter-item.on {background: var(--brand-soft); color: var(--brand); font-weight: 700;}
+/* 固定预留对勾位置，多选时文字和菜单宽度保持不变。 */
+:is(#calViewPeriod,#pvTools) #homeFilterMenu .home-filter-item{
+  position:relative;display:block;width:100%;height:auto;min-height:38px;
+  padding:6px 34px 6px 10px;font-weight:400;
+}
+:is(#calViewPeriod,#pvTools) #homeFilterMenu .home-filter-item.on{color:var(--brand);}
+#homeFilterMenu .home-filter-item.on::after{
+  content:"";position:absolute;right:13px;top:50%;width:6px;height:12px;
+  border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-60%) rotate(45deg);
+}
 #calViewPeriod .year-switcher {display: flex; align-items: center; justify-content: center;
       gap: 16px; margin: 4px 0 8px;}
 #calViewPeriod .year-btn {background: none; border: none; font-size: var(--fs-subhead);
@@ -6691,11 +6700,10 @@ body.kb-open :is(.search-drawer,.cal-desktop-tools) .media-search-box{margin-bot
  #pvTools #homeFilterMenu{
    transform-origin:bottom right;
    top:auto;bottom:var(--filter-bottom);right:var(--filter-right);
-   max-width:min(240px,var(--filter-space));max-height:min(60dvh,360px);
+   max-width:min(240px,var(--filter-space));max-height:min(50dvh,280px);
    overscroll-behavior:contain;--brand:var(--accent);--brand-soft:var(--accent-light);
    --ink-2:var(--text-secondary);--line:var(--border);--r-md:var(--rlg);
  }
- #pvTools #homeFilterMenu .home-filter-item{min-height:44px;display:flex;align-items:center;}
  #heatTools #hmSearchBtn svg{width:20px;height:20px;}
  body.cal-open.cal-view-heat #hmContent{padding-bottom:72px;}
 }
