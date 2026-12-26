@@ -6690,7 +6690,8 @@ body.kb-open :is(.search-drawer,.cal-desktop-tools) .media-search-box{margin-bot
  }
  #pvTools #homeFilterMenu{
    transform-origin:bottom right;
-   top:auto;bottom:calc(100% + 8px);right:0;max-height:min(60dvh,360px);
+   top:auto;bottom:var(--filter-bottom);right:var(--filter-right);
+   max-width:min(240px,var(--filter-space));max-height:min(60dvh,360px);
    overscroll-behavior:contain;--brand:var(--accent);--brand-soft:var(--accent-light);
    --ink-2:var(--text-secondary);--line:var(--border);--r-md:var(--rlg);
  }
@@ -8732,16 +8733,32 @@ window.PV = (function(){
       updatePeriodToggleLabel();
     }
     // 头部筛选下拉:开合与关闭(按钮同步 .open 态,呈现淡灰底反馈)
+    function placeHomeFilterPanel() {
+      const btn = document.getElementById('homeFilterBtn');
+      const menu = document.getElementById('homeFilterMenu');
+      // 与热力图一样对齐按钮右下角。这里的定位容器是有边框的工具栏。
+      const bounds = periodTools.getBoundingClientRect();
+      const anchor = btn.getBoundingClientRect();
+      menu.style.setProperty('--filter-right', (bounds.left + periodTools.clientLeft + periodTools.clientWidth - anchor.right) + 'px');
+      menu.style.setProperty('--filter-bottom', (bounds.top + periodTools.clientTop + periodTools.clientHeight - anchor.bottom) + 'px');
+      menu.style.setProperty('--filter-space', (anchor.right - 16) + 'px');
+    }
     function toggleHomeFilter(e) {
       if (e) e.stopPropagation();
       const menu = document.getElementById('homeFilterMenu');
       const btn = document.getElementById('homeFilterBtn');
       if (!menu) return;
-      const open = menu.classList.toggle('show');
-      btn.classList.toggle('open', open);
-      btn.setAttribute('aria-expanded', String(open));
+      if (menu.classList.contains('show')) return closeHomeFilter();
+      if (periodMobile.matches) {
+        placeHomeFilterPanel();
+        window.addEventListener('resize', placeHomeFilterPanel);
+      }
+      menu.classList.add('show');
+      btn.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
     }
     function closeHomeFilter() {
+      window.removeEventListener('resize', placeHomeFilterPanel);
       const menu = document.getElementById('homeFilterMenu');
       const btn = document.getElementById('homeFilterBtn');
       if (menu) menu.classList.remove('show');
