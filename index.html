@@ -9533,6 +9533,7 @@ window.PV = (function(){
       viewMonth = m;
       selectedView = null;
       render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     // 三张经期抽屉共用同一套下拉手势：横杠可直接拖；标题区长按片刻后也可拖。
