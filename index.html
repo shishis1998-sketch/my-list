@@ -6666,7 +6666,8 @@ body.kb-open :is(.search-drawer,.cal-desktop-tools) .media-search-box{margin-bot
   body.cal-open.cal-view-heat:not(.sb-open):not(.detail-open) #heatTools{display:flex;align-items:center;gap:8px;position:fixed;right:var(--mobile-list-gutter);bottom:calc(var(--sp-16) + 64px + env(safe-area-inset-bottom) - 7px);z-index:80;box-sizing:border-box;height:58px;min-height:58px;max-height:58px;padding:4px;border:1px solid var(--border);border-radius:999px;background:var(--surface);}
  .media-tools button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;color:var(--text-secondary);background:transparent;cursor:pointer;}
  .media-tools .media-add{color:var(--text-secondary);background:var(--surface-2);}
- .media-tools button:active{transform:scale(.92);}
+ .media-tools button:not(.home-filter-item):active{transform:scale(.92);}
+ #pvTools #homeFilterMenu .home-filter-item{touch-action:manipulation;-webkit-tap-highlight-color:transparent;--menu-press-bg:var(--accent-light);}
  #heatTools .hm-filter-btn.act{color:var(--accent);background:var(--accent-light);}
  #heatFilterSheet .bb-sortpanel{animation:people-menu-in .22s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom right;}
  @media(prefers-reduced-motion:reduce){#heatFilterSheet,#heatFilterSheet .bb-sortpanel{animation:none;}}
@@ -7185,6 +7186,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   .dt-fab,#pvEditFab,.vhdr>.bb-actions:not(.note-floating-actions) .bb-addbtn{bottom:calc(14px + env(safe-area-inset-bottom));}
   /* 扩展工具需要横向空间；收起导航后原按钮及弹层继续沿用原交互。 */
   #bottombar{transition:opacity .24s ease,visibility .24s;}
+  body.cal-open.cal-view-period:has(#pvTools #homeFilterBtn.act) #bottombar,
   body:has(.media-tools.more-open,.note-floating-actions.note-more-open) #bottombar{opacity:0;visibility:hidden;pointer-events:none;}
   body:has(.media-tools.search-open,.note-floating-actions.note-search-open) #bottombar{visibility:hidden;pointer-events:none;transition:none;}
   @media(prefers-reduced-motion:reduce){#bottombar{transition:none;}}
@@ -8713,7 +8715,6 @@ window.PV = (function(){
       for (const name of homeSymFilters) {
         if (!SYMPTOMS_LIB.includes(name)) homeSymFilters.delete(name);
       }
-      const active = homeSymFilters.size > 0;
       // 保留现有按钮，连续选择时不丢失焦点和滚动位置。
       if (menu.children.length !== names.length || names.some((n,i) => menu.children[i].textContent !== n)) {
         menu.replaceChildren(...names.map((name,i) => {
@@ -8729,10 +8730,17 @@ window.PV = (function(){
           return item;
         }));
       }
-      names.forEach((name,i) => {
-        const selected = i ? homeSymFilters.has(name) : !active;
-        menu.children[i].classList.toggle('on', selected);
-        menu.children[i].setAttribute('aria-pressed', String(selected));
+      syncHomeFilterSelection();
+    }
+    function syncHomeFilterSelection() {
+      const btn = document.getElementById('homeFilterBtn');
+      const menu = document.getElementById('homeFilterMenu');
+      const active = homeSymFilters.size > 0;
+      Array.from(menu.children).forEach((item, i) => {
+        const selected = i ? homeSymFilters.has(item.textContent) : !active;
+        if (item.getAttribute('aria-pressed') === String(selected)) return;
+        item.classList.toggle('on', selected);
+        item.setAttribute('aria-pressed', String(selected));
       });
       const summary = [...homeSymFilters].join('、');
       btn.classList.toggle('act', active);
@@ -8887,7 +8895,22 @@ window.PV = (function(){
 
     function applyHomeSymFilters() {
       if (homeSymFilters.size) labelsExpanded = true;
-      render();
+      syncHomeFilterSelection();
+      if (homeView !== 'month') return;
+      closeMoreSymptoms();
+      syncLabelsExpanded();
+      // 筛选只影响日期标签，保留日历、选中日期和详情节点。
+      const days = document.querySelectorAll('#calendar .day[data-day]');
+      const emptyMonth = !Array.from(days).some(el =>
+        getSym(year, viewMonth, el.dataset.day).some(matchesHomeSymFilter));
+      for (const el of days) {
+        const meta = el.nextElementSibling;
+        const list = getSym(year, viewMonth, el.dataset.day);
+        meta.classList.toggle('day-meta-empty', emptyMonth);
+        if (!list.length) continue;
+        const tags = dayTagsHtml(list);
+        if (meta.innerHTML !== tags) meta.innerHTML = tags;
+      }
     }
 
     // 月视图直接显示前两项症状，+N 在日期旁显示其余症状。
@@ -8938,15 +8961,17 @@ window.PV = (function(){
       if (!(e.target instanceof Element) || !e.target.closest('.pv-sym-popover')) closeMoreSymptoms();
     },true);
 
-    function dayMetaHtml(y, m, d, list, emptyMonth = false) {
+    function dayTagsHtml(list) {
       // 日期下方标签只筛选和调整展示顺序，不改动实际保存的数据：
       // 中文按拼音 A-Z 排列，英文/数字同样按自然升序。
       const syms = Array.isArray(list)
         ? list.filter(matchesHomeSymFilter).sort((a, b) => String(a).localeCompare(String(b), 'zh-CN-u-co-pinyin', { sensitivity: 'base' }))
         : [];
-      if (!syms.length) return '<div class="day-meta' + (emptyMonth ? ' day-meta-empty' : '') + '"></div>';
-      return '<div class="day-meta">'+syms.map(name =>
-        '<span class="day-tag">'+escapeHtml(name)+'</span>').join('')+'</div>';
+      return syms.map(name => '<span class="day-tag">'+escapeHtml(name)+'</span>').join('');
+    }
+
+    function dayMetaHtml(list, emptyMonth = false) {
+      return '<div class="day-meta' + (emptyMonth ? ' day-meta-empty' : '') + '">' + dayTagsHtml(list) + '</div>';
     }
 
     // 生成一个月的卡片。withNav=true 时为月视图，展开时显示全部症状。
@@ -9022,7 +9047,7 @@ window.PV = (function(){
                   `<div data-month="${month}" data-day="${day}"` +
                   ` class="day ${getLevelClass(lv)} ${fcls} ${isToday?'today':''}"` +
                   ` style="user-select:none;-webkit-user-select:none;">${isToday?'今':day}</div>` +
-                  (withNav ? dayMetaHtml(year, month, day, symList, emptyMonth)
+                  (withNav ? dayMetaHtml(symList, emptyMonth)
                            : `<div class="dot-slot"><span class="rec-dot"></span></div>`) +
                 `</div>`;
       }
@@ -10558,7 +10583,7 @@ window.PV = (function(){
       const has = list.length > 0;
       wrap.classList.toggle('has-rec', has);
       const old = wrap.querySelector('.day-meta');
-      if (old) old.outerHTML = dayMetaHtml(y, m, d, list);
+      if (old) old.outerHTML = dayMetaHtml(list);
       closeMoreSymptoms();
     }
 
