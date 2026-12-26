@@ -8695,7 +8695,13 @@ window.PV = (function(){
       if (!wrap || !btn || !menu) return;
       if (!SYMPTOMS_LIB || SYMPTOMS_LIB.length === 0) { wrap.style.display = 'none'; return; }
       wrap.style.display = '';
-      const names = ['全部'].concat(SYMPTOMS_LIB);
+      // 按全部记录中的出现天数降序排列，同次数保留症状库原顺序。
+      const counts = new Map();
+      for (const day of Object.values(SYMPTOMS_DATA)) {
+        for (const name of new Set(day)) counts.set(name, (counts.get(name) || 0) + 1);
+      }
+      const ranked = SYMPTOMS_LIB.slice().sort((a, b) => (counts.get(b) || 0) - (counts.get(a) || 0));
+      const names = ['全部', ...ranked];
       for (const name of homeSymFilters) {
         if (!SYMPTOMS_LIB.includes(name)) homeSymFilters.delete(name);
       }
