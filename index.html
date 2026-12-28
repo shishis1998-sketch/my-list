@@ -4129,7 +4129,7 @@ body.cal-view-period #calViewPeriod .home-header{
       margin: 0;
       padding: 8px 0 30px;
 
-      touch-action: pan-y;}
+      touch-action: pan-y pinch-zoom;}
 #calViewPeriod .header {text-align: center; margin-bottom: 6px;}
 #calViewPeriod h1 {color: var(--ink); font-size: var(--fs-title); margin: 0 0 3px 0;}
 #calViewPeriod .subtitle {color: var(--muted); font-size: var(--fs-footnote);}
@@ -7097,6 +7097,9 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   body.notes-mode:not(.detail-open,.cal-open,.sb-open) .app>.main>.content:has(#nlist[data-month-view])>.vhdr:has(>.note-floating-actions){
     z-index:79;
   }
+  /* 经期底栏与遮罩共用留白，避免恢复页面时底栏尚未显示、测得高度为 0。 */
+  body.cal-open.cal-view-period .cal-modal{padding-bottom:0;}
+  body.cal-open.cal-view-period #calViewPeriod{padding-bottom:calc(var(--mobile-dock-reserve) + 10px);}
   body.sb-open .sidebar{padding-bottom:calc(var(--mobile-dock-reserve) + 4px);}
   .dock-cut{
     position:relative;
@@ -19768,6 +19771,8 @@ function playCalendarMonthEnter(content,dir){
 // 月历卡片支持单指横滑；纵向滚动、多指和底部把手交回原来的操作。
 function bindCalendarMonthSwipe(root,clip,swipeArea,viewEnabled,stepMonth){
   if(!root||!clip)return;
+  // 经期视图由 touch-action 处理方向，纵向滑动无需等待脚本。
+  const nativePan = root.id === 'calViewPeriod';
   let touch=null,suppressClickUntil=0;
   const enabled=()=>viewEnabled()&&document.body.classList.contains('cal-open')&&!document.getElementById('calSearchDrawer').open;
   root.addEventListener('touchstart',e=>{
@@ -19788,8 +19793,8 @@ function bindCalendarMonthSwipe(root,clip,swipeArea,viewEnabled,stepMonth){
       if(Math.abs(dx)>Math.abs(dy)*1.4)touch.axis='x';
       else{touch=null;return;}
     }
-    if(touch.axis==='x'&&e.cancelable)e.preventDefault();
-  },{passive:false});
+    if(!nativePan&&touch.axis==='x'&&e.cancelable)e.preventDefault();
+  },{passive:nativePan});
   root.addEventListener('touchend',e=>{
     const start=touch;touch=null;
     if(!start||!enabled()||e.touches.length||e.changedTouches.length!==1)return;
