@@ -6970,13 +6970,27 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   body.sync-page-open #syncModal .sync-settings-card{
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   }
-  body.sync-page-open #syncModal .sync-settings-card>:is(.sync-readonly-card,.sync-field:has(#f-gh-gist)){
+  body.sync-page-open #syncModal .sync-settings-card>:is(.sync-cloud-card,.sync-readonly-card){grid-column:1 / -1;}
+  body.sync-page-open #syncModal .sync-readonly{
+    pointer-events:none;background:transparent!important;box-shadow:none;
+  }
+  body.sync-page-open #syncModal .sync-readonly .sync-switch-track{
+    pointer-events:auto;cursor:pointer;
+  }
+  body.sync-page-open #syncModal .sync-readonly:focus-visible{outline:none;}
+  body.sync-page-open #syncModal .sync-readonly:focus-visible .sync-switch-track{
+    outline:2px solid var(--accent);outline-offset:3px;
+  }
+  body.sync-page-open #syncModal .sync-switch-track:hover{
+    box-shadow:0 0 0 4px var(--accent-light);
+  }
+  body.sync-page-open #syncModal .sync-settings-card>.sync-field:has(#f-gh-gist){
     border-inline-start:1px solid var(--border-soft);
   }
   body.sync-page-open #syncModal .sync-settings-card>:is(.sync-card,.sync-field){
     background:transparent;border-radius:0;padding-inline:var(--sp-14);
   }
-  body.sync-page-open #syncModal .sync-settings-card>:not(.sync-cloud-card,.sync-readonly-card){
+  body.sync-page-open #syncModal .sync-settings-card>:not(.sync-cloud-card){
     border-block-start:1px solid var(--border-soft);
   }
   body.sync-page-open #syncModal .sync-settings-card>.sync-field{padding-block:var(--sp-10);}
