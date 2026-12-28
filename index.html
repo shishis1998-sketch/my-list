@@ -4247,7 +4247,7 @@ body.cal-view-period #calViewPeriod .home-header{
       background-clip: padding-box;
       background: transparent;   
       color: var(--ink-2);}
-#calViewPeriod .level-g {background-color: var(--disabled); color: var(--body); --c: var(--disabled); box-shadow: inset 0 0 0 1.5px rgba(74,81,88,.42);}
+#calViewPeriod .level-g {background-color: #ffd5dc; color: var(--body); --c: #ffd5dc; box-shadow: inset 0 0 0 1.5px rgba(74,81,88,.42);}
 #calViewPeriod .level-1 {background-color: var(--brand-tint); color: #640D14; --c: var(--brand-tint);}
 #calViewPeriod .level-2 {background-color: #cf4865; color: white; --c: #cf4865;}
 #calViewPeriod .level-3 {background-color: #834047; color: white; --c: #834047;}
@@ -4379,7 +4379,7 @@ body.cal-view-period #calViewPeriod .home-header{
 #calViewPeriod .cyc-legend {display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 6px;}
 #calViewPeriod .cyc-legend span {display: flex; align-items: center; gap: 6px; font-size: var(--fs-footnote); color: var(--body);}
 #calViewPeriod .cyc-legend i {width: 10px; height: 10px; border-radius: 3px;}
-/* 点滴色本身很浅（默认 GOTAS 灰），加一圈极淡的内描边才看得出边界 */
+/* 点滴色本身很浅（默认 GOTAS 淡粉），加一圈极淡的内描边才看得出边界 */
 #calViewPeriod .cyc-legend i.s {box-shadow: inset 0 0 0 1px rgba(0,0,0,.07);}
 #calViewPeriod .cyc-plot {height: 150px; display: flex; align-items: flex-end;
       border-bottom: 1.5px solid var(--line); position: relative;}
@@ -4440,7 +4440,7 @@ body.cal-view-period #calViewPeriod .home-header{
 #calViewPeriod .cyc-vlabel{display:block;line-height:1;transform:translateY(1px);}
 #calViewPeriod .cyc-vfill.c{background:var(--ovu-soft);color:var(--ovu-on-soft);}
 #calViewPeriod .cyc-vfill.p{background:#ffd5dc;color:#834047;}
-#calViewPeriod .cyc-vfill.s{background:#dbdbdf;color:var(--text-secondary);}
+#calViewPeriod .cyc-vfill.s{background:#ffd5dc;color:var(--text-secondary);}
 #calViewPeriod .cyc-empty{text-align:center;color:var(--faint);font-size:var(--fs-footnote);padding:22px 0 16px;}
 /* 周期趋势柱状图卡片：白底 + 描边 + 16px 圆角，与经期视图其余卡片(状态/信息/本月记录)一致 */
 /* 顶部 12px：与经期视图其余卡片(状态/信息/本月记录)之间保持一致的 12px 卡间距 */
@@ -5096,15 +5096,19 @@ body.cal-view-period #pvEditFab{display:grid;}
   background:var(--ovu-soft);color:var(--ovu-on-soft);}
 #calViewPeriod .calendar-container.year-view .daywrap.band-ovu>.day{
   background:var(--ovu);color:#fff;font-weight:700;}
-/* 预测经期的虚线只画连续段外轮廓，不在相邻日期之间重复画竖线。 */
-#calViewPeriod .calendar-container.year-view .daywrap.band-pred>.day::before{
-  inset:0;border:0;border-top:1.2px dashed var(--brand);border-bottom:1.2px dashed var(--brand);
+/* 点滴和预测经期的虚线只画连续段外轮廓，不在相邻日期之间重复画竖线。 */
+#calViewPeriod .calendar-container.year-view .daywrap.band-pred>.day::before,
+#calViewPeriod .calendar-container.year-view .daywrap.band-level-4>.day::after{
+  inset:0;border:0;border-top:1.2px dashed var(--band-stroke,var(--brand));border-bottom:1.2px dashed var(--band-stroke,var(--brand));
   border-radius:0;box-sizing:border-box;}
-#calViewPeriod .calendar-container.year-view .daywrap.band-pred.band-start>.day::before{
-  border-left:1.2px dashed var(--brand);border-radius:9px 0 0 9px;}
-#calViewPeriod .calendar-container.year-view .daywrap.band-pred.band-end>.day::before{
-  border-right:1.2px dashed var(--brand);border-radius:0 9px 9px 0;}
-#calViewPeriod .calendar-container.year-view .daywrap.band-pred.band-start.band-end>.day::before{border-radius:9px;}
+#calViewPeriod .calendar-container.year-view .daywrap.band-pred.band-start>.day::before,
+#calViewPeriod .calendar-container.year-view .daywrap.band-level-4.band-start>.day::after{
+  border-left:1.2px dashed var(--band-stroke,var(--brand));border-radius:9px 0 0 9px;}
+#calViewPeriod .calendar-container.year-view .daywrap.band-pred.band-end>.day::before,
+#calViewPeriod .calendar-container.year-view .daywrap.band-level-4.band-end>.day::after{
+  border-right:1.2px dashed var(--band-stroke,var(--brand));border-radius:0 9px 9px 0;}
+#calViewPeriod .calendar-container.year-view .daywrap.band-pred.band-start.band-end>.day::before,
+#calViewPeriod .calendar-container.year-view .daywrap.band-level-4.band-start.band-end>.day::after{border-radius:9px;}
 #calViewPeriod .calendar-container.year-view .daywrap.band-today>.day{
   outline:none;box-shadow:none !important;}
 #calViewPeriod .calendar-container.month-view .day.today, #calViewPeriod .calendar-container.year-view  .day.today {box-shadow: inset 0 0 0 2px var(--brand);}
@@ -5367,14 +5371,18 @@ body.cal-view-period #pvEditFab{display:grid;}
 #calViewPeriod .calendar-container.month-view .daywrap.band-pred{
   background:transparent;color:var(--brand);box-shadow:none;}
 /* 虚线画在格子内部，不使用实体 border 撑高盒子；因此与蓝色色带严格同高。 */
-#calViewPeriod .calendar-container.month-view .daywrap.band-pred::before{
-  content:"";position:absolute;z-index:1;inset:0;border-top:1.5px dashed var(--brand);
-  border-bottom:1.5px dashed var(--brand);box-sizing:border-box;pointer-events:none;}
-#calViewPeriod .calendar-container.month-view .daywrap.band-pred.band-start::before{
-  border-left:1.5px dashed var(--brand);border-radius:12px 0 0 12px;}
-#calViewPeriod .calendar-container.month-view .daywrap.band-pred.band-end::before{
-  border-right:1.5px dashed var(--brand);border-radius:0 12px 12px 0;}
-#calViewPeriod .calendar-container.month-view .daywrap.band-pred.band-start.band-end::before{
+#calViewPeriod .calendar-container.month-view .daywrap.band-pred::before,
+#calViewPeriod .calendar-container.month-view .daywrap.band-level-4>.day::after{
+  content:"";position:absolute;z-index:1;inset:0;border-top:1.5px dashed var(--band-stroke,var(--brand));
+  border-bottom:1.5px dashed var(--band-stroke,var(--brand));box-sizing:border-box;pointer-events:none;}
+#calViewPeriod .calendar-container.month-view .daywrap.band-pred.band-start::before,
+#calViewPeriod .calendar-container.month-view .daywrap.band-level-4.band-start>.day::after{
+  border-left:1.5px dashed var(--band-stroke,var(--brand));border-radius:12px 0 0 12px;}
+#calViewPeriod .calendar-container.month-view .daywrap.band-pred.band-end::before,
+#calViewPeriod .calendar-container.month-view .daywrap.band-level-4.band-end>.day::after{
+  border-right:1.5px dashed var(--band-stroke,var(--brand));border-radius:0 12px 12px 0;}
+#calViewPeriod .calendar-container.month-view .daywrap.band-pred.band-start.band-end::before,
+#calViewPeriod .calendar-container.month-view .daywrap.band-level-4.band-start.band-end>.day::after{
   border-radius:12px;}
 #calViewPeriod .calendar-container.month-view .daywrap.band>.day{
   position:relative;z-index:2;width:100% !important;background:transparent !important;color:inherit !important;
@@ -5406,9 +5414,12 @@ body.cal-view-period #pvEditFab{display:grid;}
 #calViewPeriod .calendar-container.month-view .daywrap.band-start{border-radius:999px 0 0 999px;}
 #calViewPeriod .calendar-container.month-view .daywrap.band-end{border-radius:0 999px 999px 0;}
 #calViewPeriod .calendar-container.month-view .daywrap.band-start.band-end{border-radius:999px;}
-#calViewPeriod .calendar-container.month-view .daywrap.band-pred.band-start::before{border-radius:999px 0 0 999px;}
-#calViewPeriod .calendar-container.month-view .daywrap.band-pred.band-end::before{border-radius:0 999px 999px 0;}
+#calViewPeriod .calendar-container.month-view .daywrap.band-pred.band-start::before,
+#calViewPeriod .calendar-container.month-view .daywrap.band-level-4.band-start>.day::after{border-radius:999px 0 0 999px;}
+#calViewPeriod .calendar-container.month-view .daywrap.band-pred.band-end::before,
+#calViewPeriod .calendar-container.month-view .daywrap.band-level-4.band-end>.day::after{border-radius:0 999px 999px 0;}
 #calViewPeriod .calendar-container.month-view .daywrap.band-pred.band-start.band-end::before,
+#calViewPeriod .calendar-container.month-view .daywrap.band-level-4.band-start.band-end>.day::after,
 #calViewPeriod .calendar-container.month-view .daywrap.band-ovu-ring::before,
 #calViewPeriod .calendar-container.month-view .daywrap.band-selected:not(.band-today)::after{border-radius:999px;}
 .pv-sym-popover{position:fixed;z-index:180;display:flex;flex-wrap:wrap;gap:6px;
@@ -5443,6 +5454,14 @@ body.cal-view-period #pvEditFab{display:grid;}
   top:3px;bottom:auto;height:24px;}
 
 
+#calViewPeriod .calendar-container .daywrap.band-level-4>.day{--band-stroke:var(--c);}
+/* 点滴留空，虚线只围住每段日期的外缘。 */
+#calViewPeriod .calendar-container .daywrap.band-level-4,
+#calViewPeriod .calendar-container .daywrap.band-level-4>.day.level-g{
+  position:relative;background:transparent!important;color:var(--text-primary)!important;box-shadow:none!important;}
+#calViewPeriod .calendar-container .daywrap.band-level-4>.day::after{
+  content:"";position:absolute;inset:0;box-sizing:border-box;pointer-events:none;}
+
 /* 两档深红底日期使用白字；匹配月视图色带规则的优先级，避免 color:inherit 覆盖。 */
 #calViewPeriod .calendar-container.month-view .daywrap.band-level-2>.day,
 #calViewPeriod .calendar-container.month-view .daywrap.band-level-3>.day{color:#fff!important;}
@@ -5463,10 +5482,17 @@ body.cal-view-period #pvEditFab{display:grid;}
 #calViewPeriod .calendar-container.month-view .day-meta{min-height:0;}
 #calViewPeriod .calendar-container.month-view{overflow-anchor:none;}
 #calViewPeriod .calendar-container.month-view .day-tag{white-space:normal;overflow:visible;overflow-wrap:anywhere;flex-shrink:0;}
+#calViewPeriod .pv-callegend .lg-symptoms{display:none;}
 @media (max-width:900px), (pointer:coarse){
+  #calViewPeriod .pv-callegend .lg-symptoms{display:inline-flex;}
+  #calViewPeriod .lg-symptoms i{box-shadow:inset 0 0 0 1px rgba(0,0,0,.10);}
+  #calViewPeriod .lg-low{background:var(--tag-low);}
+  #calViewPeriod .lg-mid{background:var(--tag-mid);}
+  #calViewPeriod .lg-high{background:var(--tag-high);}
   #calViewPeriod .calendar-container.month-view .day-meta{
-    padding:0 1px;gap:2px;--tag-low:#F2F2F0;--tag-mid:#DFDFDD;--tag-high:#C5C5C3;--tag-text:#414146;}
-  :root[data-mode="dark"] #calViewPeriod .calendar-container.month-view .day-meta{
+    padding:0 1px;gap:2px;}
+  #calViewPeriod{--tag-low:#F2F2F0;--tag-mid:#DFDFDD;--tag-high:#C5C5C3;--tag-text:#414146;}
+  :root[data-mode="dark"] #calViewPeriod{
     --tag-low:var(--surface-2);--tag-mid:#39393F;--tag-high:#505058;--tag-text:#F2F2F5;}
   #calViewPeriod .calendar-container.month-view .day-meta::before{display:none;}
   #calViewPeriod .calendar-container.month-view .day-tag{
@@ -5493,12 +5519,15 @@ body.cal-view-period #pvEditFab{display:grid;}
 #calViewPeriod .calendar-container.month-view .daywrap.band.pv-band-cut-end>.day{
   border-top-right-radius:999px!important;border-bottom-right-radius:999px!important;}
 /* 预测经期的虚线边界也随选中状态拆分。 */
-#calViewPeriod .calendar-container.month-view .daywrap.band-pred.pv-band-cut-start::before{
-  border-left:1.5px dashed var(--brand);border-top-left-radius:999px;border-bottom-left-radius:999px;}
-#calViewPeriod .calendar-container.month-view .daywrap.band-pred.pv-band-cut-end::before{
-  border-right:1.5px dashed var(--brand);border-top-right-radius:999px;border-bottom-right-radius:999px;}
-#calViewPeriod .calendar-container.month-view .daywrap.band-pred.pv-date-selected::before{
-  border-left:1.5px dashed var(--brand);border-right:1.5px dashed var(--brand);border-radius:999px;}
+#calViewPeriod .calendar-container.month-view .daywrap.band-pred.pv-band-cut-start::before,
+#calViewPeriod .calendar-container.month-view .daywrap.band-level-4.pv-band-cut-start>.day::after{
+  border-left:1.5px dashed var(--band-stroke,var(--brand));border-top-left-radius:999px;border-bottom-left-radius:999px;}
+#calViewPeriod .calendar-container.month-view .daywrap.band-pred.pv-band-cut-end::before,
+#calViewPeriod .calendar-container.month-view .daywrap.band-level-4.pv-band-cut-end>.day::after{
+  border-right:1.5px dashed var(--band-stroke,var(--brand));border-top-right-radius:999px;border-bottom-right-radius:999px;}
+#calViewPeriod .calendar-container.month-view .daywrap.band-pred.pv-date-selected::before,
+#calViewPeriod .calendar-container.month-view .daywrap.band-level-4.pv-date-selected>.day::after{
+  border-left:1.5px dashed var(--band-stroke,var(--brand));border-right:1.5px dashed var(--band-stroke,var(--brand));border-radius:999px;}
 
 /* 所有日期统一在日期格上画胶囊选中框，不再依赖数字本身的 24px 圆形。 */
 #calViewPeriod .calendar-container.month-view .daywrap.pv-date-selected{position:relative;}
@@ -5527,16 +5556,16 @@ body.cal-view-period #pvEditFab{display:grid;}
 #calViewPeriod .pv-callegend i{flex:0 0 auto;width:9px;height:9px;border-radius:50%;box-sizing:border-box;}
 /* 经期是一条三档色阶(少/中/多)，用一个中量色的点代表整条会和日历对不上：
    浅粉和深红两档在图例里没有归属。改成同一个标签下并排三个点，按深浅排序；
-   灰的点滴、两种蓝的排卵期同理 —— 日历上出现的每种填充都能在这行里找到对应。
+   点滴用浅粉虚线，排卵期用两种蓝色 —— 日历上出现的每种填充都能在这行里找到对应。
    颜色跟着调色板走，实际值由 applyPalette() 覆写，这里只是缺省值。 */
 #calViewPeriod .pv-callegend .lg-dots{display:inline-flex;align-items:center;gap:3px;}
 #calViewPeriod .pv-callegend .lg-f1{background:var(--brand-tint);}
 #calViewPeriod .pv-callegend .lg-f2{background:#cf4865;}
 #calViewPeriod .pv-callegend .lg-f3{background:#834047;}
-#calViewPeriod .pv-callegend .lg-gotas{background:var(--disabled);}
-/* 浅粉/灰/浅蓝在白底上没有边界，一圈极淡内描边把它们框出来；深色那几档看不出这圈 */
+#calViewPeriod .pv-callegend .lg-gotas{border:1.5px dashed #ffd5dc;}
+/* 浅粉/浅蓝在白底上没有边界，一圈极淡内描边把它们框出来；深色那几档看不出这圈 */
 #calViewPeriod .pv-callegend .lg-f1,#calViewPeriod .pv-callegend .lg-f2,
-#calViewPeriod .pv-callegend .lg-f3,#calViewPeriod .pv-callegend .lg-gotas,
+#calViewPeriod .pv-callegend .lg-f3,
 #calViewPeriod .pv-callegend .lg-fert{box-shadow:inset 0 0 0 1px rgba(0,0,0,.10);}
 /* 预测经期照抄 .fx-predp 的红虚线圈；空心圈视觉上比实心点小一号，直径补到 10px */
 #calViewPeriod .pv-callegend .lg-predp{width:10px;height:10px;border:1.2px dashed var(--brand);opacity:.75;}
@@ -7696,6 +7725,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
           <div class="pv-callegend" id="pvCalLegend" style="display:none" aria-label="日历标记说明">
             <span><span class="lg-dots"><i class="lg-f1"></i><i class="lg-f2"></i><i class="lg-f3"></i></span>经期</span>
             <span><i class="lg-gotas"></i>点滴</span>
+            <span class="lg-symptoms"><span class="lg-dots" aria-hidden="true"><i class="lg-low"></i><i class="lg-mid"></i><i class="lg-high"></i></span>症状</span>
             <span class="pv-fert-legend"><i class="lg-predp"></i>预测经期</span>
             <span class="pv-fert-legend"><span class="lg-dots"><i class="lg-fert"></i><i class="lg-ovu"></i></span>排卵期</span>
           </div>
@@ -8593,7 +8623,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
 // 写进这里等于把记录公开发布。数据现在只存在于本机加密保险库和你的私密 Gist，
 // 新设备打开时经期页是空的，接入云同步后才会拉到。
 // 这里只留调色板（不含任何个人记录），作为本机还没有数据时的默认值。
-const PERIOD_DEFAULT_PALETTE = {"1":{"name":"POCO","color":"#ffd5dc"},"2":{"name":"MEDIO","color":"#cf4865"},"3":{"name":"MUCHO","color":"#834047"},"4":{"name":"GOTAS","color":"#dbdbdf"}};
+const PERIOD_DEFAULT_PALETTE = {"1":{"name":"POCO","color":"#ffd5dc"},"2":{"name":"MEDIO","color":"#cf4865"},"3":{"name":"MUCHO","color":"#834047"},"4":{"name":"GOTAS","color":"#ffd5dc"}};
 
 // ══════════════════════════════════════════════════════════════════
 // 经期视图 (Period View) —— 移植自独立「经期日历」App 的第一页
@@ -10641,7 +10671,7 @@ window.PV = (function(){
       const dates = [];
       Object.keys(ALL_DATA).forEach(key => {
         // 只统计真正的月经期(POCO=1 / MEDIO=2 / MUCHO=3)
-        // GOTAS(level 4, 灰色点滴)不算经期,排除
+        // GOTAS(level 4, 淡粉点滴)不算经期,排除
         const lv = ALL_DATA[key];
         if (lv === 1 || lv === 2 || lv === 3) {
           const [y, m, d] = key.split('-').map(Number);
@@ -10895,7 +10925,7 @@ window.PV = (function(){
         css += `#calViewPeriod .${LEVEL_CLASS[l]}{background-color:${c};color:${textOn(c)};--c:${c};}`;
         css += `#calViewPeriod .calendar-container.month-view .band-level-${l}{background-color:${c};color:${textOn(c)};}`;
         css += `#calViewPeriod .${SWATCH_CLASS[l]} .swatch-dot{background:${c};}`;
-        css += `#calViewPeriod .pv-callegend .${LEGEND_CLASS[l]}{background:${c};}`;
+        css += `#calViewPeriod .pv-callegend .${LEGEND_CLASS[l]}{${l === 4 ? 'border-color' : 'background'}:${c};}`;
       });
       let style = document.getElementById('paletteOverride');
       if (!style) {
@@ -11755,6 +11785,8 @@ function _normPeriod(p){
   p.SYMPTOMS_DATA=p.SYMPTOMS_DATA||{};
   p.SYMPTOM_LEVELS=p.SYMPTOM_LEVELS||{};
   p.PALETTE=p.PALETTE||JSON.parse(JSON.stringify(PERIOD_DEFAULT_PALETTE));
+  // 只更新旧版默认点滴灰，保留其他自选颜色。
+  if (p.PALETTE[4]?.color?.toLowerCase() === "#dbdbdf") p.PALETTE[4].color = PERIOD_DEFAULT_PALETTE[4].color;
   if(typeof p.__rev!=='number')p.__rev=0;
   return p;
 }
