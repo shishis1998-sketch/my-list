@@ -6969,7 +6969,9 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
   body.sync-page-open #syncModal .mbody{display:block;flex:1;}
   body.sync-page-open #syncModal .sync-settings-card{
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-    background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--rlg);
+  }
+  body.sync-page-open #syncModal .sync-settings-card>:is(.sync-readonly-card,.sync-field:has(#f-gh-gist)){
+    border-inline-start:1px solid var(--border-soft);
   }
   body.sync-page-open #syncModal .sync-settings-card>:is(.sync-card,.sync-field){
     background:transparent;border-radius:0;padding-inline:var(--sp-14);
