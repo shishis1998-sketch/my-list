@@ -3506,6 +3506,13 @@ mark.shl{
     transform:rotate(-90deg);
   }
   .desktop-chapter-heading>.has-search-hit .tl-chapter-group-arrow{display:none;}
+  .dt-global-actions .people-more-menu>:is([onclick*="search-people"],[onclick*="search-tl"],[onclick*="search-tl"] + .people-more-divider){display:none!important;}
+  #mediaDetailHits{position:fixed;z-index:10000;max-height:55vh;overflow:auto;background:var(--surface);color:var(--text-primary);border:1px solid var(--border-soft);border-radius:var(--r);box-shadow:0 6px 22px #0001;}
+  #mediaDetailHits :is(strong,small,span){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #mediaDetailHits strong{padding:10px 14px;font-size:var(--fs-caption);}
+  #mediaDetailHits button{display:block;width:100%;text-align:left;padding:9px 14px;border:0;border-top:1px solid var(--border-soft);background:transparent;color:inherit;cursor:pointer;}
+  #mediaDetailHits small{color:var(--accent);margin-bottom:4px;}
+  #mediaDetailHits button:is(:hover,:focus-visible){background:var(--accent-light);}
   .desktop-chapter-add{display:flex;justify-content:flex-end;}
   .desktop-chapter-reader{
     padding:var(--sp-16) var(--sp-12) var(--sp-8);overflow-wrap:anywhere;
@@ -13597,6 +13604,144 @@ function cmpDateField(a,b,key,desc){
   return (x>y?1:-1)*(desc?-1:1);
 }
 
+// 桌面端保留书影列表搜索，并为当前作品提供可跳转的正文结果。
+function mediaDetailFields(item){
+  const rows=[
+    ['info','概览',[item.name,item.creator,item.year,item.intro,...(item.tags||[])]],
+    ['note','记录',[item.note,...seriesRewatches(item).flatMap(r=>[r.note,r.startDate,r.date]),
+      ...seriesEpisodes(item).map(r=>'第 '+r.number+' 集 '+(r.date||''))]],
+    [item.type==='book'||isSeriesRecord(item)?'note':'info','时间',[item.startDate,item.watchDate]]
+  ];
+  normPeople(item.people).forEach((p,i)=>rows.push(['people','人物 · '+p.name,[p.name,p.info,p.note],i]));
+  return rows;
+}
+function mediaDetailMatches(item,q){
+  return (item.bookNote||'').toLocaleLowerCase().includes(q)||
+    mediaDetailFields(item).some(row=>row[2].some(v=>String(v??'').toLocaleLowerCase().includes(q)));
+}
+const mediaTopInput=document.querySelector('.sbox input');
+const detailHits=document.createElement('div');
+detailHits.id='mediaDetailHits';
+detailHits.hidden=true;
+detailHits.setAttribute('role','region');
+detailHits.setAttribute('aria-label','当前书影搜索结果');
+document.body.append(detailHits);
+function syncDetailSearchScope(){
+  detailHits.hidden=true;
+  detailHits.replaceChildren();
+  if(isNoteMode())return;
+  const label=desktopChapterLayout.matches&&detailId?'搜索书影、人物、时间线、正文和记录':'搜索书影';
+  mediaTopInput.placeholder=label+'…';
+  mediaTopInput.setAttribute('aria-label',label);
+}
+function showDetailHits(){
+  detailHits.hidden=true;
+  const q=curSearch.trim().toLocaleLowerCase();
+  if(!q||!desktopChapterLayout.matches||!detailId||isNoteMode()){detailHits.replaceChildren();return;}
+  const item=data.find(d=>d.id===detailId);
+  if(!item)return;
+  const rows=mediaDetailFields(item);
+  const chapters=parseChapters(item.bookNote||'');
+  function* results(){
+    for(const [tab,label,values,idx] of rows){
+      for(const field of values){
+        const value=String(field??'');
+        const at=value.toLocaleLowerCase().indexOf(q);
+        if(at>=0)yield {tab,label,value,idx,at};
+      }
+    }
+    const timeline=chapters.length?chapters:[{title:'',body:item.bookNote||''}];
+    for(const [i,c] of timeline.entries()){
+      const idx=chapters.length?i:undefined;
+      const label=c.title?'时间线 · '+c.title:'时间线';
+      const at=c.title.toLocaleLowerCase().indexOf(q);
+      if(at>=0)yield {tab:'tl',label:'章节',value:c.title,idx,at};
+      const lower=c.body.toLocaleLowerCase();
+      const repeated=lower.indexOf(q)>=0&&lower.indexOf(q,lower.indexOf(q)+q.length)>=0;
+      let ordinal=0;
+      for(let pos=lower.indexOf(q);pos>=0;pos=lower.indexOf(q,pos+q.length)){
+        yield {tab:'tl',label:repeated?'第 '+(ordinal+1)+' 处 · '+label:label,value:c.body,idx,at:pos,ordinal:ordinal++};
+      }
+    }
+    if(chapters.length)for(const {part} of parseParts(item.bookNote,chapters)){
+      const at=(part||'').toLocaleLowerCase().indexOf(q);
+      if(at>=0)yield {tab:'tl',label:'分部',value:part,at};
+    }
+  }
+  const title=document.createElement('strong');
+  title.textContent='当前作品 · '+item.name;
+  detailHits.replaceChildren(title);
+  const hits=results();
+  function appendPage(){
+    for(let n=0;n<50;n++){
+      const hit=hits.next();
+      if(hit.done)return;
+      appendResult(hit.value);
+    }
+    const more=document.createElement('button');
+    more.textContent='显示更多结果';
+    more.onclick=()=>{more.remove();appendPage();};
+    detailHits.append(more);
+  }
+  function appendResult({tab,label,value,idx,at,ordinal}){
+    const snippet=(at>14?'…':'')+value.slice(Math.max(0,at-14),at+q.length+48);
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.innerHTML='<small>'+esc(label)+'</small><span>'+hl(snippet,q)+'</span>';
+    btn.onclick=event=>{
+      detailHits.hidden=true;
+      if(item.id!==detailId)return;
+      setDetailTab(tab);
+      if(tab==='tl'&&idx!=null){
+        if(ordinal!=null){
+          openTimelineSearchHit(event,idx,q,ordinal);
+          return;
+        }
+        if(openDetailChapter(idx)===false)return;
+      }
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        const root=document.getElementById('dtBody');
+        const target=tab==='people'?root.querySelector('.dt-pitem[data-i="'+idx+'"]'):
+          tab==='tl'&&idx!=null?desktopChapterReader(idx)?.previousElementSibling:
+          Array.from(root.querySelectorAll('.dt-note,.dt-intro-tag,.ctag,.series-row,.dt-tl-text,.tl-part,.dt-card'))
+            .find(el=>el.textContent.toLocaleLowerCase().includes(q));
+        if(!target)return;
+        markChapterSearchOccurrence(target,q,ordinal||0);
+        (target.querySelector('mark')||target).scrollIntoView({block:'center'});
+      }));
+    };
+    detailHits.append(btn);
+  }
+  appendPage();
+  if(!title.nextElementSibling)title.textContent+=' · 未找到匹配内容';
+  const rect=mediaTopInput.getBoundingClientRect();
+  Object.assign(detailHits.style,{left:rect.left+'px',top:rect.bottom+6+'px',width:rect.width+'px'});
+  detailHits.hidden=false;
+  detailHits.scrollTop=0;
+}
+mediaTopInput.addEventListener('click',showDetailHits);
+mediaTopInput.addEventListener('keydown',e=>{
+  if(e.isComposing)return;
+  if(e.key==='ArrowDown'||e.key==='Enter'){
+    if(detailHits.hidden)showDetailHits();
+    const first=!detailHits.hidden&&detailHits.querySelector('button');
+    if(first){e.preventDefault();e.key==='Enter'?first.click():first.focus();}
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(detailHits.hidden)return;
+  if(e.key==='Escape'){e.stopPropagation();detailHits.hidden=true;mediaTopInput.focus();}
+  else if(detailHits.contains(e.target)&&['ArrowDown','ArrowUp'].includes(e.key)){
+    e.preventDefault();
+    const next=e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling;
+    if(next?.matches('button'))next.focus();else mediaTopInput.focus();
+  }
+},true);
+for(const type of ['pointerdown','focusin'])document.addEventListener(type,e=>{
+  if(e.target!==mediaTopInput&&!detailHits.contains(e.target))detailHits.hidden=true;
+},true);
+window.addEventListener('resize',()=>{detailHits.hidden=true;});
+
 function filtered(search=curSearch){
   let L=[...data];
   if(curCat!=='all') L=L.filter(d=>d.type===curCat);
@@ -13607,7 +13752,8 @@ function filtered(search=curSearch){
     else{const m=parseInt(curScore)-.5; L=L.filter(d=>d.score&&d.score>m);}
   }
   if(curFilterTags.length) L=L.filter(d=>{const tg=d.tags||[];return curFilterTags.every(t=>tg.includes(t));});
-  if(search){const q=search.toLowerCase();L=L.filter(d=>
+  if(search){const q=search.trim().toLocaleLowerCase();L=L.filter(d=>
+    (desktopChapterLayout.matches&&detailId&&mediaDetailMatches(d,q))||
     d.name.toLowerCase().includes(q)||(d.creator||'').toLowerCase().includes(q));
   }
   L.sort((a,b)=>{
@@ -14390,6 +14536,8 @@ function openDetail(id){
   document.body.classList.add('detail-open');
   document.getElementById('detailRoot').classList.add('open');
   backLayerOpenedNow('detailRoot');
+  syncDetailSearchScope();
+  if(desktopChapterLayout.matches&&curSearch)render();
   syncDetailListSelection();
   resetDetailTabScroll();
   animateDetailEntry(entrySource);
@@ -14411,6 +14559,7 @@ function hideDetail(){
   closeTimeEditor();
   closeSeriesEditor();
   detailId=null;desktopChapterForm=null;
+  syncDetailSearchScope();
   document.getElementById('detailRoot').classList.remove('open');
   document.body.classList.remove('detail-open');
   // 详情页隐藏后把主列表重新画一遍。这样即使浏览器连续派发返回事件，
@@ -15478,7 +15627,8 @@ const desktopChapterLayout=window.matchMedia('(width > 900px) and (pointer: fine
 let desktopChapterIndex=null, desktopChapterForm=null;
 const desktopOpenSections=new Set();
 desktopChapterLayout.addEventListener('change',()=>{
-  if(detailId&&dtTab==='tl') renderDetail();
+  syncDetailSearchScope();
+  if(detailId){renderDetail();if(curSearch)render();}
 });
 
 function renderDetailTL(item){
@@ -17376,8 +17526,10 @@ function applyModeUI(){
   }
   const sinp=document.querySelector('.sbox input');
   if(sinp){
-    sinp.placeholder=notes?'搜索笔记标题、正文、标签...':'搜索书影…';
-    sinp.setAttribute('aria-label', notes?'搜索笔记':'搜索书影');
+    if(notes){
+      sinp.placeholder='搜索笔记标题、正文、标签...';
+      sinp.setAttribute('aria-label','搜索笔记');
+    }else syncDetailSearchScope();
   }
   const bbinp=document.getElementById('bbSearch');
   if(bbinp) bbinp.placeholder='搜索笔记...';
@@ -17421,7 +17573,7 @@ function syncSearchNoResult(count){
   if(no&&!_wasNoResult) haptic('warn');
   _wasNoResult=no;
 }
-function onSearch(v){memoSearchCollapsed.clear();curSearch=v;syncSearchInputs(v);syncSearchClear();render();scrollResultsTop();}
+function onSearch(v){memoSearchCollapsed.clear();curSearch=v;syncSearchInputs(v);syncSearchClear();render();scrollResultsTop();showDetailHits();}
 function syncSearchClear(){
   const btn=document.querySelector('.sclear');
   if(btn) btn.style.display=curSearch?'inline-flex':'none';
@@ -17436,6 +17588,8 @@ function syncSearchInputs(v){
   if(bb&&bb.value!==v) bb.value=v;
 }
 function clearSearch(){
+  detailHits.hidden=true;
+  detailHits.replaceChildren();
   memoSearchCollapsed.clear();
   curSearch='';
   syncSearchInputs('');
