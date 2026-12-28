@@ -5463,6 +5463,18 @@ body.cal-view-period #pvEditFab{display:grid;}
 #calViewPeriod .calendar-container.month-view .day-meta{min-height:0;}
 #calViewPeriod .calendar-container.month-view{overflow-anchor:none;}
 #calViewPeriod .calendar-container.month-view .day-tag{white-space:normal;overflow:visible;overflow-wrap:anywhere;flex-shrink:0;}
+@media (max-width:900px), (pointer:coarse){
+  #calViewPeriod .calendar-container.month-view .day-meta{
+    padding:0 1px;gap:2px;--tag-low:#F2F2F0;--tag-mid:#DFDFDD;--tag-high:#C5C5C3;--tag-text:#414146;}
+  :root[data-mode="dark"] #calViewPeriod .calendar-container.month-view .day-meta{
+    --tag-low:var(--surface-2);--tag-mid:#39393F;--tag-high:#505058;--tag-text:#F2F2F5;}
+  #calViewPeriod .calendar-container.month-view .day-meta::before{display:none;}
+  #calViewPeriod .calendar-container.month-view .day-tag{
+    box-sizing:border-box;padding:2px;border-radius:999px;text-align:center;text-wrap:balance;
+    color:var(--tag-text);background:var(--tag-low);}
+  #calViewPeriod .calendar-container.month-view .day-tag[data-level="中"]{background:var(--tag-mid);}
+  #calViewPeriod .calendar-container.month-view .day-tag[data-level="高"]{background:var(--tag-high);}
+}
 #calViewPeriod #pvLabelsToggle{width:100%;box-sizing:border-box;padding:0;border:0;
   border-top:1px solid var(--border-soft);background:transparent;color:inherit;cursor:pointer;touch-action:manipulation;}
 #calViewPeriod #pvLabelsToggle[hidden]{display:none;}
@@ -8932,7 +8944,7 @@ window.PV = (function(){
         const list = getSym(year, viewMonth, el.dataset.day);
         meta.classList.toggle('day-meta-empty', emptyMonth);
         if (!list.length) continue;
-        const tags = dayTagsHtml(list);
+        const tags = dayTagsHtml(list, `${year}-${viewMonth}-${el.dataset.day}`);
         if (meta.innerHTML !== tags) meta.innerHTML = tags;
       }
     }
@@ -8985,17 +8997,22 @@ window.PV = (function(){
       if (!(e.target instanceof Element) || !e.target.closest('.pv-sym-popover')) closeMoreSymptoms();
     },true);
 
-    function dayTagsHtml(list) {
+    function dayTagsHtml(list, key) {
       // 日期下方标签只筛选和调整展示顺序，不改动实际保存的数据：
       // 中文按拼音 A-Z 排列，英文/数字同样按自然升序。
       const syms = Array.isArray(list)
         ? list.filter(matchesHomeSymFilter).sort((a, b) => String(a).localeCompare(String(b), 'zh-CN-u-co-pinyin', { sensitivity: 'base' }))
         : [];
-      return syms.map(name => '<span class="day-tag">'+escapeHtml(name)+'</span>').join('');
+      const levels = SYMPTOM_LEVELS[key];
+      return syms.map(name => {
+        const level = levels?.[name];
+        const attr = severityOptions.includes(level) ? ` data-level="${level}" title="${level}"` : '';
+        return `<span class="day-tag"${attr}>${escapeHtml(name)}</span>`;
+      }).join('');
     }
 
-    function dayMetaHtml(list, emptyMonth = false) {
-      return '<div class="day-meta' + (emptyMonth ? ' day-meta-empty' : '') + '">' + dayTagsHtml(list) + '</div>';
+    function dayMetaHtml(list, key, emptyMonth = false) {
+      return '<div class="day-meta' + (emptyMonth ? ' day-meta-empty' : '') + '">' + dayTagsHtml(list, key) + '</div>';
     }
 
     // 生成一个月的卡片。withNav=true 时为月视图，展开时显示全部症状。
@@ -9071,7 +9088,7 @@ window.PV = (function(){
                   `<div data-month="${month}" data-day="${day}"` +
                   ` class="day ${getLevelClass(lv)} ${fcls} ${isToday?'today':''}"` +
                   ` style="user-select:none;-webkit-user-select:none;">${isToday?'今':day}</div>` +
-                  (withNav ? dayMetaHtml(symList, emptyMonth)
+                  (withNav ? dayMetaHtml(symList, `${year}-${month}-${day}`, emptyMonth)
                            : `<div class="dot-slot"><span class="rec-dot"></span></div>`) +
                 `</div>`;
       }
@@ -10441,6 +10458,7 @@ window.PV = (function(){
       if (!getSym(y, m, d).includes(name)) return;
       haptic('tap');
       writeSymptomLevel(`${y}-${m}-${d}`, name, symptomLevel(name) === level ? '' : level);
+      updateSymDot(y, m, d);
       markUnsaved();
       renderDaySheetBody();
     }
@@ -10608,7 +10626,7 @@ window.PV = (function(){
       const has = list.length > 0;
       wrap.classList.toggle('has-rec', has);
       const old = wrap.querySelector('.day-meta');
-      if (old) old.outerHTML = dayMetaHtml(list);
+      if (old) old.outerHTML = dayMetaHtml(list, `${y}-${m}-${d}`);
       closeMoreSymptoms();
     }
 
