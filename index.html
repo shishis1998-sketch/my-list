@@ -3762,6 +3762,10 @@ mark.shl{
 body.cal-view-period .cal-modal{overflow-y:visible;-webkit-overflow-scrolling:touch;
   scrollbar-width:none;-ms-overflow-style:none;}
 body.cal-view-period .cal-modal::-webkit-scrollbar{display:none;}
+@media (max-width:900px), (pointer:coarse){
+  /* 月历内容较短时仍可滚动一小段，方便浏览器收起工具栏。 */
+  body.cal-view-period .cal-view.open:has(#calViewPeriod:not(.pv-year)){min-height:calc(100dvh + 48px);}
+}
 body.cal-view-period #calViewPeriod{flex:0 0 auto;overflow:visible;min-height:0;padding-top:0;}   /* 顶部间距改由首卡 margin 提供，使「视图切换→首卡」与卡片间距一致 */
 .cal-vtoggle{position:relative;display:inline-flex;background:var(--border);border-radius:999px;padding:3px;}
 .cal-vtoggle.cvt3{display:flex;width:100%;}   /* 三段视图切换铺满整行（等分） */
@@ -8842,6 +8846,7 @@ window.PV = (function(){
         window.addEventListener('resize', placeHomeFilterPanel);
       }
       menu.classList.add('show');
+      menu.scrollTop = 0; // 仅重新打开时回到「全部」，连续多选时保留滚动位置。
       btn.classList.add('open');
       btn.setAttribute('aria-expanded', 'true');
     }
