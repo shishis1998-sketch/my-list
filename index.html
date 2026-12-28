@@ -13691,15 +13691,17 @@ function showDetailHits(){
     btn.onclick=event=>{
       detailHits.hidden=true;
       if(item.id!==detailId)return;
+      const stillCurrent=()=>detailId===item.id&&curSearch.trim().toLocaleLowerCase()===q&&dtTab===tab;
       setDetailTab(tab);
       if(tab==='tl'&&idx!=null){
         if(ordinal!=null){
-          openTimelineSearchHit(event,idx,q,ordinal);
+          openTimelineSearchHit(event,idx,q,ordinal,stillCurrent);
           return;
         }
         if(openDetailChapter(idx)===false)return;
       }
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(!stillCurrent())return;
         const root=document.getElementById('dtBody');
         const target=tab==='people'?root.querySelector('.dt-pitem[data-i="'+idx+'"]'):
           tab==='tl'&&idx!=null?desktopChapterReader(idx)?.previousElementSibling:
@@ -14829,7 +14831,7 @@ function markChapterSearchOccurrence(root,query,ordinal){
   tail.parentNode.replaceChild(mark,tail);
   return true;
 }
-function openTimelineSearchHit(event,chapterIdx,query,ordinal){
+function openTimelineSearchHit(event,chapterIdx,query,ordinal,stillCurrent){
   event.preventDefault();event.stopPropagation();
   if(openDetailChapter(chapterIdx)===false)return;
   const reader=desktopChapterLayout.matches&&desktopChapterReader(chapterIdx);
@@ -14838,6 +14840,7 @@ function openTimelineSearchHit(event,chapterIdx,query,ordinal){
     ?desktopChapterSegments(parseChapters(data.find(d=>d.id===detailId)?.bookNote||'')[chapterIdx])
     :tlSheetSegs;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(stillCurrent&&!stillCurrent())return;
     const body=reader||document.getElementById('tlSheetBody');
     let remaining=ordinal,target=null,localOrdinal=0;
     for(let i=0;i<segments.length;i++){
@@ -17573,7 +17576,14 @@ function syncSearchNoResult(count){
   if(no&&!_wasNoResult) haptic('warn');
   _wasNoResult=no;
 }
-function onSearch(v){memoSearchCollapsed.clear();curSearch=v;syncSearchInputs(v);syncSearchClear();render();scrollResultsTop();showDetailHits();}
+function clearDetailSearchMarks(){
+  const root=document.getElementById('dtBody');
+  if(!root||!detailId||!desktopChapterLayout.matches)return;
+  // 只移除搜索标记，保留章节展开状态、滚动位置和编辑内容。
+  root.querySelectorAll('mark.shl,mark.timeline-jump-mark').forEach(mark=>mark.replaceWith(...mark.childNodes));
+  root.querySelectorAll('.timeline-jump-target').forEach(el=>el.classList.remove('timeline-jump-target'));
+}
+function onSearch(v){if(v!==curSearch)clearDetailSearchMarks();memoSearchCollapsed.clear();curSearch=v;syncSearchInputs(v);syncSearchClear();render();scrollResultsTop();showDetailHits();}
 function syncSearchClear(){
   const btn=document.querySelector('.sclear');
   if(btn) btn.style.display=curSearch?'inline-flex':'none';
@@ -17588,6 +17598,7 @@ function syncSearchInputs(v){
   if(bb&&bb.value!==v) bb.value=v;
 }
 function clearSearch(){
+  clearDetailSearchMarks();
   detailHits.hidden=true;
   detailHits.replaceChildren();
   memoSearchCollapsed.clear();
