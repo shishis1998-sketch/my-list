@@ -1771,7 +1771,7 @@ body.cal-open .content{display:none!important;}
 .cal-day.cal-other{color:var(--text-muted);}
 .cal-day.cal-other .cal-daynum{color:var(--text-muted);opacity:.5;}
 .cal-day.cal-other .cal-badges{opacity:.45;}   /* 上/下月的类目点淡化 */
-/* 日历和食记仅高亮选中日期；今天保留「今」字标识。 */
+/* 日历和饮食仅高亮选中日期；今天保留「今」字标识。 */
 .cal-day.cal-selected{background:transparent;box-shadow:none;}
 .cal-day.cal-selected .cal-daynum{color:var(--accent);font-weight:700;opacity:1;background:var(--accent-light);box-shadow:inset 0 0 0 1px var(--accent-mid);}
 .cal-daynum{font-size:var(--fs-caption);width:28px;height:28px;margin:1px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--text-primary);line-height:1;font-family:var(--en);}
@@ -4010,7 +4010,7 @@ body.cal-open.cal-view-heat .main{overflow:visible;}
 #calViewHeat .hm-composition-list li+li{border-top:var(--bd) solid var(--border);}
 #calViewHeat .hm-composition-dot{width:10px;height:10px;border-radius:50%;background:var(--food-color);flex:none;}
 #calViewHeat .hm-composition-list strong{margin-inline-start:auto;}
-/* 统计卡改回迷你月历：一行三张，每张仍代表一个标签或食记。
+/* 统计卡改回迷你月历：一行三张，每张仍代表一个标签或饮食。
    月历按周一开头排列，日期数字直接放进格内；有记录的日期用主题色填充。 */
 :is(#calViewHeat,#heatSearchDrawer) .hm-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   column-gap:var(--sp-8);row-gap:clamp(14px,3vh,24px);}
@@ -5968,7 +5968,7 @@ body.cal-view-period #pvEditFab{display:grid;}
 #mfSheet .mfsheet-body:has(textarea) .mfsheet-label{align-self:start;padding-top:var(--sp-12);}
 @media(max-width:900px){#mfSheet .mfsheet-body{padding-top:var(--sp-14);padding-left:var(--sp-20);padding-right:var(--sp-20);}}
 
-/* 食记内容点击菜单：沿用书籍 / 日记的竖向操作菜单，不再使用左右并排按钮。 */
+/* 饮食内容点击菜单：沿用书籍 / 日记的竖向操作菜单，不再使用左右并排按钮。 */
 #calNotePreviewModal.food-actions{z-index:120 !important;padding:0;background:transparent;}
 #calNotePreviewModal.food-actions.open{animation:none;}
 #calNotePreviewModal.food-actions.open .mbox{animation:mboxPopIn var(--nav-dur) var(--nav-ease);}
@@ -5984,8 +5984,8 @@ body.cal-view-period #pvEditFab{display:grid;}
 }
 .food-action-icon{width:21px;height:21px;flex:0 0 21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .food-action-label{min-width:0;}
-/* 食记只保留日期和简短内容，沿用取消/完成抽屉。 */
-/* 日历底栏为 115；食记抽屉必须盖过它，避免内容框底部被遮住。 */
+/* 饮食只保留日期和简短内容，沿用取消/完成抽屉。 */
+/* 日历底栏为 115；饮食抽屉必须盖过它，避免内容框底部被遮住。 */
 #noteModal.food-editor{z-index:120;}
 #noteModal.food-editor .mbody > :not(#nf-title-group):not(#nf-body-group),
 #noteModal.food-editor .fmt-bar,
@@ -7626,7 +7626,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
           <div class="cal-vtoggle" id="calRecordSwitch" data-hover="off" role="group" aria-label="记录视图">
             <span class="cvt-thumb" aria-hidden="true"></span>
             <button type="button" class="cvt on" data-pane="calendar" aria-pressed="true" aria-controls="calDayCard" onclick="setCalRecordPane('calendar');renderCal();renderWeekCard()">日历</button>
-            <button type="button" class="cvt" data-pane="food" aria-pressed="false" aria-controls="calFoodCard" onclick="setCalRecordPane('food');renderCal();renderWeekCard()">食记</button>
+            <button type="button" class="cvt" data-pane="food" aria-pressed="false" aria-controls="calFoodCard" onclick="setCalRecordPane('food');renderCal();renderWeekCard()">饮食</button>
           </div>
           <button type="button" class="cal-navbtn cal-todaybtn" onclick="calJumpToToday(this)" aria-label="回到今天" title="回到今天">今</button>
           <button class="cal-navbtn cal-searchbtn" id="calSearchBtn" aria-haspopup="dialog" aria-controls="calSearchDrawer" onclick="toggleCalSearch()" aria-label="搜索">
@@ -7670,7 +7670,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
       <section class="cal-card cal-day-card cal-food-card" id="calFoodCard" aria-labelledby="calFoodTitle" hidden>
         <header class="cal-day-card-header">
           <button type="button" class="cal-card-date cal-card-toggle" id="calFoodTitle" aria-controls="calFoodBody" aria-expanded="true"><svg class="cal-card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>今天吃了什么</span></button>
-          <div class="cal-day-filters" id="calFoodFilters" role="group" aria-label="食记日期筛选">
+          <div class="cal-day-filters" id="calFoodFilters" role="group" aria-label="饮食日期筛选">
             <button type="button" data-filter="all" aria-pressed="true">全部</button>
             <button type="button" data-filter="current" aria-pressed="false">今日</button>
             <button type="button" data-filter="history" aria-pressed="false">那年今日</button>
@@ -7710,7 +7710,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>
             </button>
             <div class="home-filter" id="homeFilter">
-              <button class="home-filter-btn" id="homeFilterBtn" aria-controls="homeFilterMenu" aria-expanded="false" onclick="PV.toggleHomeFilter(event)" aria-label="筛选标签或食记">
+              <button class="home-filter-btn" id="homeFilterBtn" aria-controls="homeFilterMenu" aria-expanded="false" onclick="PV.toggleHomeFilter(event)" aria-label="筛选标签或饮食">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16M7 12h10M10 19h4"/></svg>
                 <span class="home-filter-label" id="homeFilterLabel" hidden></span>
               </button>
@@ -7821,7 +7821,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
             <button class="cal-navbtn" onclick="PV.heatShift(-1)" aria-label="上一月"><svg class="app-chevron nav-chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
             <button class="cal-navbtn" onclick="PV.heatShift(1)" aria-label="下一月"><svg class="app-chevron nav-chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
             <div class="hm-filter" id="hmFilter">
-              <button class="hm-filter-btn" id="hmFilterBtn" aria-controls="hmFilterMenu" aria-expanded="false" onclick="PV.toggleHeatFilter(event)" aria-label="筛选标签或食记" aria-pressed="false">
+              <button class="hm-filter-btn" id="hmFilterBtn" aria-controls="hmFilterMenu" aria-expanded="false" onclick="PV.toggleHeatFilter(event)" aria-label="筛选标签或饮食" aria-pressed="false">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/><circle cx="8" cy="5" r="3" fill="var(--surface)"/><circle cx="16" cy="12" r="3" fill="var(--surface)"/><circle cx="8" cy="19" r="3" fill="var(--surface)"/></svg>
                 <span class="hm-filter-label" id="hmFilterLabel"></span>
               </button>
@@ -7938,7 +7938,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
     <div class="media-search-content" id="hmSearchResults"></div>
     <div class="media-search-box">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
-      <input id="hmSearchInput" type="search" placeholder="搜索标签、食记或日历" aria-label="搜索统计" oninput="PV.setHeatSearch(this.value)" autocomplete="off" enterkeyhint="search">
+      <input id="hmSearchInput" type="search" placeholder="搜索标签、饮食或日历" aria-label="搜索统计" oninput="PV.setHeatSearch(this.value)" autocomplete="off" enterkeyhint="search">
       <button type="button" class="search-clear" aria-label="清空搜索" onmousedown="event.preventDefault()" onclick="clearDrawerSearch(this)">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
       </button>
@@ -8349,7 +8349,7 @@ svg:is(.app-icon-edit,.app-icon-delete){fill:none!important;stroke:currentColor;
         <textarea id="nf-body" class="note-body" rows="6" placeholder="开始写点什么…&#10;&#10;格式提示：&#10;# 这是标题&#10;**粗体文字**&#10;*斜体文字*&#10;__下划线文字__&#10;- 列表项"></textarea>
         <div class="nf-thumb" id="nf-thumb"></div>
       </div>
-      <div id="food-history" role="group" aria-label="历史食记建议" hidden></div>
+      <div id="food-history" role="group" aria-label="历史饮食建议" hidden></div>
       <div class="fmt-bar" id="nfKeyboardToolbar" role="toolbar" aria-label="正文格式">
         <div class="nf-format-group" role="group" aria-label="文字格式">
         <button type="button" class="fmt-btn" onclick="noteFmt('h')" title="标题">H</button>
@@ -11004,7 +11004,7 @@ window.PV = (function(){
   let heatHistoryDepth = 0;
   let heatHistoryLeaving = false;
   let heatReturnScroll = null;
-  const heatSearchScopes = [['全部', '全部'], ['食记', '食记'], ['日历', '日历'], ['标签', '统计']];
+  const heatSearchScopes = [['全部', '全部'], ['饮食', '饮食'], ['日历', '日历'], ['标签', '统计']];
   let heatSearchScope = '全部';
   let heatSearchQuery = '';
   let heatSearchSelection = null;
@@ -11072,7 +11072,7 @@ window.PV = (function(){
     const menu = document.getElementById('hmFilterMenu');
     if (!wrap || !btn || !menu) return;
     wrap.style.display = '';
-    const names = ['全部', '标签', '食记'];
+    const names = ['全部', '标签', '饮食'];
     if (!names.includes(heatTypeFilter)) heatTypeFilter = '全部';
     const optionClass = heatMobileActions.matches ? 'bb-sortopt' : 'hm-filter-item';
     menu.innerHTML = names.map(name =>
@@ -11094,7 +11094,7 @@ window.PV = (function(){
     if (label) { label.textContent = active ? heatTypeFilter : ''; label.style.transform = ''; }
     requestAnimationFrame(alignHeatFilterText);
     btn.setAttribute('aria-pressed', String(active));
-    btn.setAttribute('aria-label', active ? '当前筛选：' + heatTypeFilter : '筛选标签或食记');
+    btn.setAttribute('aria-label', active ? '当前筛选：' + heatTypeFilter : '筛选标签或饮食');
   }
 
   function setHeatMore(open){
@@ -11192,7 +11192,7 @@ window.PV = (function(){
     document.getElementById('heatSearchTitle').textContent=query?'搜索结果':'搜索统计';
     if(query)renderHeatSearchResults(results,query.toLocaleLowerCase());
     else{
-      results.innerHTML=searchDrawerEmpty('搜索统计','输入关键词，搜索标签、食记或日历记录。');
+      results.innerHTML=searchDrawerEmpty('搜索统计','输入关键词，搜索标签、饮食或日历记录。');
       setSearchResultFeedback('hmSearchInput','',0);
     }
     results.scrollTop=0;
@@ -11329,7 +11329,7 @@ window.PV = (function(){
     const dim = new Date(cardYear, cardMonth, 0).getDate();
     const firstDayOffset = (new Date(cardYear, cardMonth - 1, 1).getDay() + 6) % 7;
     return (searchResult ? '' : '<div class="hm-cards">') + cardList.map(c => {
-      const frequency = Number(c.type === '食记' ? c.count : c.days.length) || 0;
+      const frequency = Number(c.type === '饮食' ? c.count : c.days.length) || 0;
       let cells = '<span class="hm-day blank" aria-hidden="true"></span>'.repeat(firstDayOffset);
       for (let d = 1; d <= dim; d++) {
         const on = c.days.includes(d);
@@ -11342,13 +11342,13 @@ window.PV = (function(){
         (searchResult ? `<h4 class="hm-search-month">${cardMonth} 月</h4>` : '') +
         '<div class="hm-card-hd">' +
           (searchResult ? '' : `<span class="hm-card-name">${escapeHtml(c.tag)}</span>`) +
-          `<span class="hm-card-meta">本月 ${c.type === '食记' ? `<b>${c.count}</b> 次 · ` : ''}<b>${c.days.length}</b> 天</span>` +
+          `<span class="hm-card-meta">本月 ${c.type === '饮食' ? `<b>${c.count}</b> 次 · ` : ''}<b>${c.days.length}</b> 天</span>` +
         '</div>' +
         `<div class="hm-month-grid">${cells}</div></div>`;
     }).join('') + (searchResult ? '' : '</div>');
   }
 
-  // 搜索态不受顶部年月限制：扫描全部经期标签与全部食记，再按年月分组。
+  // 搜索态不受顶部年月限制：扫描全部经期标签与全部饮食，再按年月分组。
   function renderGlobalHeatSearch(box, normalizedQuery){
     const months = new Map();
     const getMonth = (y, m) => {
@@ -11379,7 +11379,7 @@ window.PV = (function(){
       const match = /^(\d{4})\/(\d{2})\/(\d{2})$/.exec(note.title || '');
       if (!match) return;
       const y = Number(match[1]), m = Number(match[2]), d = Number(match[3]);
-      foodNames(note.body, true).forEach(name => addDay(y, m, d, name, '食记', 1));
+      foodNames(note.body, true).forEach(name => addDay(y, m, d, name, '饮食', 1));
     });
 
     const groups = [...months.values()].map(group => {
@@ -11387,8 +11387,8 @@ window.PV = (function(){
         ...card,
         days:[...card.days].sort((a, b) => a - b)
       })).sort((a, b) => {
-        const af = a.type === '食记' ? a.count : a.days.length;
-        const bf = b.type === '食记' ? b.count : b.days.length;
+        const af = a.type === '饮食' ? a.count : a.days.length;
+        const bf = b.type === '饮食' ? b.count : b.days.length;
         return (bf - af) || (b.days.length - a.days.length);
       });
       return {...group, cards};
@@ -11418,8 +11418,8 @@ window.PV = (function(){
       return groups.length;
     }
     const resultCount = groups.reduce((sum, group) => sum + group.cards.reduce(
-      (total, card) => total + (card.type === '食记' ? card.count : card.days.length), 0), 0);
-    const resultUnit = heatSearchSelection.type === '食记' ? '次' : '天';
+      (total, card) => total + (card.type === '饮食' ? card.count : card.days.length), 0), 0);
+    const resultUnit = heatSearchSelection.type === '饮食' ? '次' : '天';
     box.innerHTML = `<div class="hm-search-summary" tabindex="-1">找到 ${groups.length} 个月 · 共 ${resultCount} ${resultUnit}</div>` +
       [...new Set(groups.map(group => group.year))].map(year =>
         '<section class="hm-search-year">' +
@@ -11459,7 +11459,7 @@ window.PV = (function(){
 
   const heatSections = {
     calendar: {title:'条目日历', description:'查看各条目的记录日期和次数', icon:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>'},
-    food: {title:'饮食组成', description:'查看食记中各类食物的占比', icon:'<path d="M11 3a9 9 0 1 0 10 10H11zM15 3v6h6a8 8 0 0 0-6-6z"/>'}
+    food: {title:'饮食组成', description:'查看饮食中各类食物的占比', icon:'<path d="M11 3a9 9 0 1 0 10 10H11zM15 3v6h6a8 8 0 0 0-6-6z"/>'}
   };
   function heatIcon(path, size = 20){
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
@@ -11629,7 +11629,7 @@ window.PV = (function(){
   }
   function heatCompositionHtml(counts){
     const total = counts.reduce((sum, item) => sum + item.count, 0);
-    if (!total) return '<div class="hm-empty"><p>这个月还没有食记</p></div>';
+    if (!total) return '<div class="hm-empty"><p>这个月还没有饮食</p></div>';
     const visibleCategories = [...counts.entries()].filter(([, item]) => item.count);
     let cumulative = 0;
     const slices = visibleCategories.map(([, item]) => {
@@ -11639,7 +11639,7 @@ window.PV = (function(){
     });
     return '<section class="hm-composition" aria-label="食物类别占比">' +
       `<div class="hm-composition-chart" style="background:${slices.length === 1 ? visibleCategories[0][1].color : `conic-gradient(${slices.join(',')})`}">` +
-      `<div class="hm-composition-total"><strong>${total} 条</strong><span>食记条目</span></div></div>` +
+      `<div class="hm-composition-total"><strong>${total} 条</strong><span>饮食条目</span></div></div>` +
       '<ul class="hm-composition-list">' + visibleCategories.map(([index, item]) =>
         `<li><button class="hm-section-link hm-food-category" id="hmFoodCategory-${index}" type="button" onclick="PV.showHeatFoodCategory(${index})">` +
         `<span class="hm-composition-dot" style="--food-color:${item.color}"></span><span>${item.label}</span>` +
@@ -11691,7 +11691,7 @@ window.PV = (function(){
       const y = Number(match[1]), m = Number(match[2]), d = Number(match[3]);
       if (y !== heatYear || m !== heatMonth || d < 1 || d > dim) return;
       foodNames(note.body, true).forEach(name => {
-        if (!foodGroups.has(name)) foodGroups.set(name, { tag: name, type: '食记', count: 0, days: new Map(), isFruit: isHeatFruitName(name) });
+        if (!foodGroups.has(name)) foodGroups.set(name, { tag: name, type: '饮食', count: 0, days: new Map(), isFruit: isHeatFruitName(name) });
         const group = foodGroups.get(name);
         group.count++;
         group.days.set(d, (group.days.get(d) || 0) + 1);
@@ -11710,16 +11710,16 @@ window.PV = (function(){
       ? [...cards]
       : cards.filter(card => card.type === heatTypeFilter)
     ).sort((a, b) => {
-      // 第一排序：卡片上显示的主频率降序（食记看次数，标签看天数）。
+      // 第一排序：卡片上显示的主频率降序（饮食看次数，标签看天数）。
       // 第二排序：主频率相同时，实际出现天数更多的排在前面。
       // 两项都相同则由稳定排序保留原始记录顺序。
-      const aFrequency = a.type === '食记' ? a.count : a.days.length;
-      const bFrequency = b.type === '食记' ? b.count : b.days.length;
+      const aFrequency = a.type === '饮食' ? a.count : a.days.length;
+      const bFrequency = b.type === '饮食' ? b.count : b.days.length;
       return (bFrequency - aFrequency) || (b.days.length - a.days.length);
     });
 
     // 总结与下方卡片共用同一批统计结果和筛选条件。
-    const topFood = visibleCards.filter(card => card.type === '食记')
+    const topFood = visibleCards.filter(card => card.type === '饮食')
       .sort((a, b) => b.count - a.count)[0];
     const topTag = visibleCards.filter(card => card.type === '标签')[0];
     const now = new Date();
@@ -11733,7 +11733,7 @@ window.PV = (function(){
     const foodSummary = '<section class="hm-summary" aria-label="本月总结">' +
       '<div class="hm-summary-item"><span class="hm-summary-label">本月最常吃</span>' +
         `<span class="hm-summary-value" title="${topFood ? escapeAttr(topFood.tag) : '暂无'}">${topFood ? escapeHtml(topFood.tag) : '暂无'}</span>` +
-        `<span class="hm-summary-count">${topFood ? `${topFood.count} 次 · ${topFood.days.length} 天` : '本月还没有重复食记'}</span></div>` +
+        `<span class="hm-summary-count">${topFood ? `${topFood.count} 次 · ${topFood.days.length} 天` : '本月还没有重复饮食'}</span></div>` +
       '<div class="hm-summary-item"><span class="hm-summary-label">本月水果</span>' +
         `<span class="hm-summary-value" title="${topFruitGroup ? escapeAttr(topFruitGroup.tag) : '暂无'}">${topFruitGroup ? escapeHtml(topFruitGroup.tag) : '暂无'}</span>` +
         `<span class="hm-summary-count">${topFruitGroup ? `${topFruitGroup.count} 次 · ${topFruitGroup.days.size} 天` : '本月还没有水果记录'}</span></div>` +
@@ -11761,8 +11761,8 @@ window.PV = (function(){
     }
     if (!visibleCards.length) {
       box.innerHTML = summary + heading + '<div class="hm-empty"><div class="hm-empty-ic">🌱</div>' +
-        `<p>${heatTypeFilter === '全部' ? '这个月还没有标签或符合条件的食记' : heatTypeFilter === '食记' ? '这个月还没有出现2次及以上的食记内容' : '这个月还没有标签记录'}</p>` +
-        `<small>${heatTypeFilter === '标签' ? '在「经期」里添加标签后，这里就会显示统计' : heatTypeFilter === '食记' ? '同一内容在本月记录2次及以上，就会显示统计' : '记录经期标签，或在本月记录同一食记内容2次及以上'}</small></div>`;
+        `<p>${heatTypeFilter === '全部' ? '这个月还没有标签或符合条件的饮食' : heatTypeFilter === '饮食' ? '这个月还没有出现2次及以上的饮食内容' : '这个月还没有标签记录'}</p>` +
+        `<small>${heatTypeFilter === '标签' ? '在「经期」里添加标签后，这里就会显示统计' : heatTypeFilter === '饮食' ? '同一内容在本月记录2次及以上，就会显示统计' : '记录经期标签，或在本月记录同一饮食内容2次及以上'}</small></div>`;
       return;
     }
     box.innerHTML = summary + heading + heatCardsHtml(visibleCards, heatYear, heatMonth);
@@ -19613,7 +19613,7 @@ function openFoodEntry(id){
   setFoodEditor(true);
   renderNoteSubSelect('食记');document.getElementById('nf-sub').value='食记';
   if(!id)document.getElementById('nf-title').value=(calSelDate||calToday()).replace(/-/g,'/');
-  document.getElementById('nm-title').textContent=id?'编辑食记':'添加食记';
+  document.getElementById('nm-title').textContent=id?'编辑饮食':'添加饮食';
   applyMemoEditorMode();nmOpenSnap=noteFormSnap();
   setTimeout(()=>document.getElementById('nf-body').focus(),80);
 }
@@ -20429,7 +20429,7 @@ function renderCal(){
   // 周一开始: 把 getDay() (0=周日..6=周六) 转成 (0=周一..6=周日)
   const startWeekday=(firstDay.getDay()+6)%7;
 
-  // 食记分段只显示有食记的日期；日历分段继续显示分类标记。
+  // 饮食分段只显示有饮食的日期；日历分段继续显示分类标记。
   const foodPane=isCalFoodPane();
   const items=[];
   const mediaOn=!foodPane&&calCatVisible('media');
@@ -20546,7 +20546,7 @@ function makeCalCell(day,isOther,dateStr,isToday,isSel,lanes,hasFood){
       const badges=document.createElement('div');badges.className='cal-badges';
       colors.slice(0,5).forEach(col=>{                  // 最多 5 个点，避免格子拥挤
         const d=document.createElement('span');d.className='cal-dot';d.style.background=col;
-        if(col==='var(--accent)'){d.title='有食记';d.setAttribute('aria-label','有食记');}
+        if(col==='var(--accent)'){d.title='有饮食';d.setAttribute('aria-label','有饮食');}
         badges.appendChild(d);
       });
       cell.appendChild(badges);
@@ -21089,7 +21089,7 @@ function renderCalFoodCard(){
     if(noteYear===year)recs.push(rec);
     else (otherByYear[noteYear]??=[]).push(rec);
   });
-  document.getElementById('calFoodAdd').setAttribute('aria-label',`添加 ${year}/${month}/${day} 的食记`);
+  document.getElementById('calFoodAdd').setAttribute('aria-label',`添加 ${year}/${month}/${day} 的饮食`);
   renderCalDayFilters('calFoodFilters',calFoodFilter);
   renderCalTimeline(document.getElementById('calFoodList'),calFoodFilter,recs,otherByYear,Number(year),true);
 }
@@ -24100,7 +24100,7 @@ function saveNote(){
   const existing=dated&&notes.find(n=>n.id===editNoteId&&n.subCat===sub);
   // 旧记录使用创建日期兜底。只改正文或标签时保留原标题。
   const title=existing&&rawTitle===noteRecordDateISO(existing)?existing.title||'':dateTitle;
-  if(foodEditor&&!document.getElementById('nf-body').value.trim()){toast('请填写食记内容');return false;}
+  if(foodEditor&&!document.getElementById('nf-body').value.trim()){toast('请填写饮食内容');return false;}
   const isMemo=(sub==='备忘');
   const now=Date.now();
   let body='', fields=null, customFields=null, localOnly=false;
