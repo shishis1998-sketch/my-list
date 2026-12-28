@@ -3763,8 +3763,8 @@ body.cal-view-period .cal-modal{overflow-y:visible;-webkit-overflow-scrolling:to
   scrollbar-width:none;-ms-overflow-style:none;}
 body.cal-view-period .cal-modal::-webkit-scrollbar{display:none;}
 @media (max-width:900px), (pointer:coarse){
-  /* 月历内容较短时仍可滚动一小段，方便浏览器收起工具栏。 */
-  body.cal-view-period .cal-view.open:has(#calViewPeriod:not(.pv-year)){min-height:calc(100dvh + 48px);}
+  /* 与外层 .main 的 100vh 对齐，工具栏展开时也保留超过最大视口的滚动余量。 */
+  body.cal-view-period .cal-view.open:has(#calViewPeriod:not(.pv-year)){min-height:calc(100vh + 8px);min-height:calc(100lvh + 8px);}
 }
 body.cal-view-period #calViewPeriod{flex:0 0 auto;overflow:visible;min-height:0;padding-top:0;}   /* 顶部间距改由首卡 margin 提供，使「视图切换→首卡」与卡片间距一致 */
 .cal-vtoggle{position:relative;display:inline-flex;background:var(--border);border-radius:999px;padding:3px;}
@@ -5500,10 +5500,11 @@ body.cal-view-period #pvEditFab{display:grid;}
     --tag-low:var(--surface-2);--tag-mid:#39393F;--tag-high:#505058;--tag-text:#F2F2F5;}
   #calViewPeriod .calendar-container.month-view .day-meta::before{display:none;}
   #calViewPeriod .calendar-container.month-view .day-tag{
-    box-sizing:border-box;padding:2px;border-radius:999px;text-align:center;text-wrap:balance;
+    box-sizing:border-box;padding:2px;border-radius:999px;text-align:center;text-wrap:balance;}
+  #calViewPeriod :is(.calendar-container.month-view .day-tag,.dc-chip:not(.dc-more)){
     color:var(--tag-text);background:var(--tag-low);}
-  #calViewPeriod .calendar-container.month-view .day-tag[data-level="中"]{background:var(--tag-mid);}
-  #calViewPeriod .calendar-container.month-view .day-tag[data-level="高"]{background:var(--tag-high);}
+  #calViewPeriod :is(.calendar-container.month-view .day-tag,.dc-chip)[data-level="中"]{background:var(--tag-mid);}
+  #calViewPeriod :is(.calendar-container.month-view .day-tag,.dc-chip)[data-level="高"]{background:var(--tag-high);}
 }
 #calViewPeriod #pvLabelsToggle{width:100%;box-sizing:border-box;padding:0;border:0;
   border-top:1px solid var(--border-soft);background:transparent;color:inherit;cursor:pointer;touch-action:manipulation;}
@@ -5610,7 +5611,8 @@ body.cal-view-period #pvEditFab{display:grid;}
      min-height 对得上，正文行高以后怎么调都不会把卡片顶高 */
   line-height:20px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-/* 标签跟着左边大字的色系走：经期/点滴日粉红，排卵/易孕期淡蓝，没记录的日子保持灰。
+@media (width > 900px) and (pointer:fine){
+/* 桌面标签跟着左边大字的色系走：经期/点滴日粉红，排卵/易孕期淡蓝，没记录的日子保持灰。
    一张卡里因此只会出现一个色系——红标签配蓝的「排卵日」会直接打架。
    经期档用的就是「本月状态记录」里 .sym-tag 的那两个变量：同一个标签名在两处
    长得一样，这次改动本质是把状态卡并回既有样式，不是新加一种胶囊。
@@ -5619,6 +5621,7 @@ body.cal-view-period #pvEditFab{display:grid;}
    的 min-height 对齐，多一圈 1px 边框就会把卡片顶高 2px。 */
 #calViewPeriod .dc-chip.is-period{background:var(--brand-soft);color:var(--brand-dark);}
 #calViewPeriod .dc-chip.is-ovu{background:var(--ovu-soft);color:var(--ovu-on-soft);}
+}
 /* +N / 收起：卡片里唯一可点的元素，只切换展开态，不改选中日。
    字号/行高交给 .dc-chip，免得按钮比旁边的标签矮一点点。
    不带 is-period / is-ovu，因此始终是灰的：它是控件不是标签，
@@ -5680,7 +5683,9 @@ body.cal-view-period #pvEditFab{display:grid;}
 /* 状态卡的经期标签：夜间 --brand-dark(#C24259) 压在 --brand-soft(#301A20) 上只有
    3.3:1，12px 字看不清；提一档到 --brand(#DE5F76) 拿到 4.6:1。
    白天两者是 6.2:1，不用动。 */
-:root[data-mode="dark"] #calViewPeriod .dc-chip.is-period{color:var(--brand);}
+@media (width > 900px) and (pointer:fine){
+  :root[data-mode="dark"] #calViewPeriod .dc-chip.is-period{color:var(--brand);}
+}
 /* 热力图色阶：浅绿阶在深底上糊成一片，整体压深并把空格改成深灰 */
 :root[data-mode="dark"] #calViewPeriod .heatmap-page{
   --hm0:#26262A;--hm1:#25443A;--hm2:#356B57;--hm3:#3E8A6C;--hm4:#57AE8B;
@@ -9038,11 +9043,15 @@ window.PV = (function(){
       const syms = Array.isArray(list)
         ? list.filter(matchesHomeSymFilter).sort((a, b) => String(a).localeCompare(String(b), 'zh-CN-u-co-pinyin', { sensitivity: 'base' }))
         : [];
+      return symptomChipsHtml(syms, key, 'day-tag');
+    }
+
+    function symptomChipsHtml(syms, key, className) {
       const levels = SYMPTOM_LEVELS[key];
       return syms.map(name => {
         const level = levels?.[name];
         const attr = severityOptions.includes(level) ? ` data-level="${level}" title="${level}"` : '';
-        return `<span class="day-tag"${attr}>${escapeHtml(name)}</span>`;
+        return `<span class="${className}"${attr}>${escapeHtml(name)}</span>`;
       }).join('');
     }
 
@@ -10378,7 +10387,7 @@ window.PV = (function(){
       const key = `${a.y}-${a.m}-${a.d}`;
       if (key !== lastAnchorKey) { lastAnchorKey = key; symsExpanded = false; }
 
-      // 左边大字：有经期记录先说经期，否则说推算结果，都没有才说没记录
+      const symptoms = getSym(a.y, a.m, a.d);
       const st = getDayStatus(a.y, a.m, a.d);
       const fk = fertKind(a.y, a.m, a.d);
       let main = '', cls = '';
@@ -10387,15 +10396,11 @@ window.PV = (function(){
       else if (fk === 'predp')         main = '预计经期';
       else if (fk === 'ovu')           { main = '排卵日';   cls = ' ovu'; }
       else if (fk === 'fertile')       { main = '易孕期';   cls = ' ovu'; }
-      else                             { main = '这天没有记录'; cls = ' quiet'; }
+      else                             { main = symptoms.length ? '这天症状' : '这天没有记录'; cls = ' quiet'; }
 
       // 右边：当天症状。排不下的由 clampDaySyms 在插入 DOM 后量着收。
-      // 胶囊配色跟着左边大字走，所以直接由 cls 推：空 = 大字是品牌红
-      //（经期 / 点滴 / 预计经期三档），' ovu' = 蓝，' quiet' = 灰不加类。
-      // 用 cls 而不是重新判 st.kind，是为了让两者永远不可能对不上
       const chipCls = cls === '' ? ' is-period' : cls === ' ovu' ? ' is-ovu' : '';
-      const chips = getSym(a.y, a.m, a.d)
-        .map(n => `<span class="dc-chip${chipCls}">${escapeHtml(n)}</span>`).join('');
+      const chips = symptomChipsHtml(symptoms, key, 'dc-chip' + chipCls);
 
       const card = document.createElement('div');
       card.className = 'dc-card';
