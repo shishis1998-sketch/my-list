@@ -24076,7 +24076,7 @@ function cancelNoteModal(){
 }
 function completeNoteModal(){
   // 校验不通过时留在编辑窗口；保存成功才关闭。
-  if((!editNoteId||noteFormSnap()!==nmOpenSnap)&&saveNote()===false) return;
+  if((!editNoteId||noteFormSnap()!==nmOpenSnap)&&saveNote({showYear:true})===false) return;
   nmOpenSnap='';
   document.getElementById('noteModal').classList.remove('open');
 }
@@ -24090,7 +24090,8 @@ function renderNoteSubSelect(cur){
   document.getElementById('nf-sub').innerHTML=subs.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
 }
 
-function saveNote(){
+function saveNote({showYear=false}={}){
+  let openingYear=false;
   const sub=foodEditor?'食记':document.getElementById('nf-sub').value;
   const rawTitle=document.getElementById('nf-title').value.trim();
   const isDiary=!foodEditor&&sub==='日记';
@@ -24175,12 +24176,25 @@ function saveNote(){
       if(calFoodFilter==='history')calFoodFilter='current';
     }
     notes.unshift(newNote);
+    if(showYear&&dated&&sub==='收集'&&isNoteMode()&&curNoteSub===sub){
+      curNoteMonth=noteMonthKey(newNote).slice(0,4)+'-all';
+      curFilterTags=[];
+      curSearch='';
+      syncSearchInputs('');
+      syncSearchClear();
+      if(isDesktopNoteIndex())desktopNoteIndexStateForSub().tags.clear();
+      openingYear=true;
+    }
     // 新增后把 editNoteId 切换到刚创建的笔记，以便继续编辑
     editNoteId=newNote.id;
     toast(foodEditor?'已添加':'已添加笔记');
   }
   persistNotes();
   render();
+  if(openingYear){
+    if(isDesktopNoteIndex())document.getElementById('noteMonthPaneScroll').scrollTop=0;
+    else scrollResultsTop();
+  }
   if(foodEditor)refreshFoodCalendar();
   return true;
 }
