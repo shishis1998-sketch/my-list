@@ -2994,6 +2994,7 @@ body.rel-graph-open{overflow:hidden;}body.rel-graph-open .bottombar{display:none
 .note-preview .pv-h3{font-weight:600;}
 /* 收集卡片走块级富文本：取消 pre-wrap（块自己处理换行） */
 .note-card.collect .note-preview{white-space:normal;}
+.note-card.collect .note-preview :is(.rt-p,.rt-h1,.rt-h2,.rt-h3,.rt-ul li){white-space:pre-wrap;}
 /* 时间线段落里若有富文本块（<p>/<h*>/<ul>）：取消容器的 pre-wrap */
 .tl-pbody.has-rt{white-space:normal;}
 .tl-pbody .rt-h1,.tl-pbody .rt-h3{color:var(--text-primary);}
