@@ -5583,7 +5583,7 @@ body.cal-view-period #pvEditFab{display:grid;}
 #calViewPeriod #pvExtras > *{margin:0 !important;}
 /* 分区标题：距日历卡 24px（原卡片下距 12px + 顶部留白 12px），距记录卡 12px。 */
 #calViewPeriod .dc-section-title{margin:0;padding:12px 16px 0;
-  color:var(--text-primary);font-size:var(--fs-title);font-weight:700;line-height:var(--lh-tight);}
+  color:var(--text-primary);font-size:var(--fs-sub);font-weight:600;line-height:var(--lh-normal);}
 
 /* ── 当天状态卡：日历卡下方的一行摘要（方案 A）──────────────
    外部间距全部继承 #pvExtras（页边距 14 / 卡间距 12 / 子元素禁带 margin），
@@ -10272,7 +10272,7 @@ window.PV = (function(){
       // 这里不再往日历下方注入常驻色板/状态栏/信息栏。
       const host = extras || cal;
 
-      // 日历下方显示「这天记录」标题和当天状态卡。
+      // 日历下方显示日期和星期标题和当天状态卡。
       mountDayCard(host);
 
       updateSelectedHighlight();
@@ -10375,18 +10375,19 @@ window.PV = (function(){
       return { y: year, m: viewMonth, d: 1 };
     }
 
-    // 只替换状态卡本身：整轮 render() 会收起底部弹窗，编辑当天时不能用
+    // 同步日期标题并替换状态卡，避免整轮 render() 收起底部弹窗。
     function refreshDayCard() {
       const old = document.querySelector('#pvExtras .dc-card');
       if (!old) return;
-      const card = buildDayCard();
+      const card = buildDayCard(document.getElementById('pvDayRecordTitle'));
       old.replaceWith(card);
       clampDaySyms(card);   // 已在 DOM 里，可以量了
     }
 
-    function buildDayCard() {
+    function buildDayCard(title) {
       const a = cardAnchor();
       const base = new Date(a.y, a.m - 1, a.d);
+      title.textContent = `${a.m}月${a.d}日 周${'日一二三四五六'[base.getDay()]}`;
       // 换了一天就收回去：上一天展开着，不该让下一天也顶开
       const key = `${a.y}-${a.m}-${a.d}`;
       if (key !== lastAnchorKey) { lastAnchorKey = key; symsExpanded = false; }
@@ -10467,9 +10468,8 @@ window.PV = (function(){
       const title = document.createElement('h2');
       title.className = 'dc-section-title';
       title.id = 'pvDayRecordTitle';
-      title.textContent = '这天记录';
       host.appendChild(title);
-      const card = buildDayCard();
+      const card = buildDayCard(title);
       host.appendChild(card);
       clampDaySyms(card);
       return card;
