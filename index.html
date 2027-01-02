@@ -10503,6 +10503,7 @@ window.PV = (function(){
       haptic('tap');
       writeSymptomLevel(`${y}-${m}-${d}`, name, symptomLevel(name) === level ? '' : level);
       updateSymDot(y, m, d);
+      refreshDayCard();
       markUnsaved();
       renderDaySheetBody();
     }
